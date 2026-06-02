@@ -8,6 +8,7 @@ import { BlendFunction } from "postprocessing";
 import { KernelSize } from "postprocessing";
 import * as THREE from "three";
 import { useReducedMotion } from "@/components/providers/ReducedMotionProvider";
+import { useSound } from "@/components/providers/SoundProvider";
 
 const SPACESHIP = "/models/spaceship.glb";
 const PLANET = "/models/planet.glb";
@@ -289,6 +290,9 @@ function BackgroundSpaceScene({ scrollProgress, isReduced }: { scrollProgress: n
   
   const currentScroll = useRef(0);
   const localTime = useRef(0);
+  
+  const { playSfx } = useSound();
+  const hasPlayedImpact = useRef(false);
 
   // Travel path limits
   const ASTEROID_START   = { x: 4.5, y: -0.3, z: 1.5 };  // from right, lower
@@ -369,6 +373,14 @@ function BackgroundSpaceScene({ scrollProgress, isReduced }: { scrollProgress: n
     const exploding = p >= 0.12 && p < 0.24;
     const ef = THREE.MathUtils.clamp((p - 0.12) / 0.12, 0, 1);
     const EX = ASTEROID_EXPLODE.x, EY = ASTEROID_EXPLODE.y, EZ = ASTEROID_EXPLODE.z;
+
+    // Trigger Impact SFX once per scroll pass
+    if (p >= 0.12 && !hasPlayedImpact.current) {
+      playSfx("impact");
+      hasPlayedImpact.current = true;
+    } else if (p < 0.10) {
+      hasPlayedImpact.current = false;
+    }
 
     // Procedural fireball — cluster of emissive blobs that billow out & fade (bloom = fire)
     if (explosionGroupRef.current) {
@@ -652,6 +664,9 @@ function ForegroundSpaceScene({ scrollProgress, isReduced }: { scrollProgress: n
   const localTime = useRef(0);
   const easterEggTime = useRef(0);
   
+  const { playSfx } = useSound();
+  const hasPlayedLaser = useRef(false);
+  
   // Preload spaceship animations
   const { scene: shipScene, animations: shipAnims } = useGLTF(SPACESHIP);
   const { actions: shipActions } = useAnimations(shipAnims, spaceshipRef);
@@ -923,8 +938,24 @@ function ForegroundSpaceScene({ scrollProgress, isReduced }: { scrollProgress: n
 
     // 3. Firing Lasers
     if (laserRef.current) {
-      const isFiring = (p >= 0.08 && p < 0.13) || (easterEggTime.current > 1.0 && easterEggTime.current < 1.3);
+      const isScrollFiring = p >= 0.08 && p < 0.13;
+      const isEggFiring = easterEggTime.current > 1.0 && easterEggTime.current < 1.3;
+      const isFiring = isScrollFiring || isEggFiring;
+      
       laserRef.current.visible = isFiring;
+
+      // Trigger Laser SFX once per scroll pass
+      if (isScrollFiring && !hasPlayedLaser.current) {
+        playSfx("laser");
+        hasPlayedLaser.current = true;
+      } else if (p < 0.06 || p > 0.15) {
+        hasPlayedLaser.current = false; // Reset when out of range
+      }
+
+      if (isEggFiring && easterEggTime.current > 1.25 && !hasPlayedLaser.current) {
+        playSfx("laser");
+        hasPlayedLaser.current = true;
+      }
 
       if (laserLightRef.current) {
         laserLightRef.current.intensity = isFiring ? 8 + Math.sin(t * 40) * 4 : 0;

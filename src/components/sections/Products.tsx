@@ -366,8 +366,9 @@ function HorizontalSlide({
 
             {/* Premium Minimalist Text CTA Link */}
             <motion.button
-              onClick={() => {
+              onTap={() => {
                 playSfx("click");
+                playSfx("warp");
                 onWarp();
               }}
               onMouseEnter={() => playSfx("hover")}
@@ -441,6 +442,7 @@ export function Products() {
   const xTranslation = useTransform(scrollYProgress, [0, 1], ["0%", "-75%"]);
 
   const triggerWarp = useCallback((url: string) => {
+    console.log("Products: triggerWarp called with URL:", url);
     setWarpUrl(url);
     setWarpActive(true);
   }, []);

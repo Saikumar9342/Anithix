@@ -13,10 +13,17 @@ export function WarpEffect({ active, onComplete }: WarpEffectProps) {
   const startTimeRef = useRef<number>(0);
 
   const run = useCallback(() => {
+    console.log("WarpEffect: run() called. Starting hyperspace animation!");
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas) {
+      console.warn("WarpEffect: canvasRef is null!");
+      return;
+    }
     const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    if (!ctx) {
+      console.warn("WarpEffect: Could not get 2d context!");
+      return;
+    }
 
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
