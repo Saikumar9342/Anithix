@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState, Suspense, Component, type ReactNode, useMemo } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { useGLTF, useAnimations, Environment, useProgress } from "@react-three/drei";
+import { useGLTF, useAnimations, Environment } from "@react-three/drei";
+import { EffectComposer, Bloom, Vignette } from "@react-three/postprocessing";
+import { KernelSize } from "postprocessing";
 import * as THREE from "three";
 
 const SPACESHIP = "/models/spaceship.glb";
@@ -107,6 +109,130 @@ function StarDust({ opacity }: { opacity: number }) {
   );
 }
 
+// ── Deep Layered Starfield ───────────────────────────────────────────────────
+// Three parallax depth layers of stars that drift slowly + react subtly to scroll.
+function DeepStarfield({ scrollProgress }: { scrollProgress: number }) {
+  const groupRef = useRef<THREE.Group>(null);
+
+  // Build 3 layers: far (tiny dim), mid, near (few bright)
+  const layers = useMemo(() => {
+    const make = (count: number, spread: number, depth: number, sizeBase: number, tint: THREE.Color) => {
+      const pos = new Float32Array(count * 3);
+      const col = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        pos[i * 3]     = (Math.random() - 0.5) * spread;
+        pos[i * 3 + 1] = (Math.random() - 0.5) * spread;
+        pos[i * 3 + 2] = -depth - Math.random() * spread * 0.5;
+        // slight per-star color variance toward white/blue/violet
+        const v = 0.7 + Math.random() * 0.3;
+        col[i * 3]     = THREE.MathUtils.lerp(tint.r, 1, Math.random() * 0.5) * v;
+        col[i * 3 + 1] = THREE.MathUtils.lerp(tint.g, 1, Math.random() * 0.5) * v;
+        col[i * 3 + 2] = THREE.MathUtils.lerp(tint.b, 1, Math.random() * 0.5) * v;
+      }
+      return { pos, col, sizeBase };
+    };
+    return [
+      make(900, 60, 18, 0.06, new THREE.Color("#8b9bff")), // far
+      make(450, 45, 10, 0.10, new THREE.Color("#c4b5fd")), // mid
+      make(160, 35, 4,  0.16, new THREE.Color("#ffffff")), // near bright
+    ];
+  }, []);
+
+  useFrame((state, delta) => {
+    if (!groupRef.current) return;
+    // Very slow rotation + scroll-driven parallax push
+    groupRef.current.rotation.z += delta * 0.005;
+    groupRef.current.rotation.y = scrollProgress * 0.3;
+    // gentle breathing drift
+    groupRef.current.position.y = Math.sin(state.clock.elapsedTime * 0.08) * 0.5;
+  });
+
+  return (
+    <group ref={groupRef}>
+      {layers.map((layer, li) => (
+        <points key={li}>
+          <bufferGeometry>
+            <bufferAttribute attach="attributes-position" args={[layer.pos, 3]} />
+            <bufferAttribute attach="attributes-color" args={[layer.col, 3]} />
+          </bufferGeometry>
+          <pointsMaterial
+            vertexColors
+            size={layer.sizeBase}
+            transparent
+            opacity={0.9}
+            sizeAttenuation
+            depthWrite={false}
+            blending={THREE.AdditiveBlending}
+          />
+        </points>
+      ))}
+    </group>
+  );
+}
+
+// ── Volumetric Nebula Clouds ─────────────────────────────────────────────────
+// Soft additive billboards that drift behind the planet for depth + color wash.
+function NebulaCloud({
+  position, scale, color, opacity, speed,
+}: {
+  position: [number, number, number];
+  scale: number;
+  color: string;
+  opacity: number;
+  speed: number;
+}) {
+  const ref = useRef<THREE.Sprite>(null);
+
+  // Radial-gradient sprite texture generated once
+  const texture = useMemo(() => {
+    const size = 256;
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = size;
+    const ctx = canvas.getContext("2d")!;
+    const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    grad.addColorStop(0, "rgba(255,255,255,0.55)");
+    grad.addColorStop(0.35, "rgba(255,255,255,0.18)");
+    grad.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+    const tex = new THREE.CanvasTexture(canvas);
+    return tex;
+  }, []);
+
+  useFrame((state) => {
+    if (!ref.current) return;
+    const t = state.clock.elapsedTime;
+    ref.current.position.x = position[0] + Math.sin(t * speed) * 0.6;
+    ref.current.position.y = position[1] + Math.cos(t * speed * 0.7) * 0.4;
+    const mat = ref.current.material as THREE.SpriteMaterial;
+    mat.opacity = opacity * (0.8 + Math.sin(t * speed * 1.3) * 0.2);
+  });
+
+  return (
+    <sprite ref={ref} position={position} scale={[scale, scale, 1]}>
+      <spriteMaterial
+        map={texture}
+        color={color}
+        transparent
+        opacity={opacity}
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+      />
+    </sprite>
+  );
+}
+
+function Nebula() {
+  return (
+    <group position={[0, 0, -12]}>
+      <NebulaCloud position={[-6, 3, 0]}  scale={14} color="#6d28d9" opacity={0.18} speed={0.05} />
+      <NebulaCloud position={[7, -2, -2]} scale={16} color="#3b0764" opacity={0.16} speed={0.04} />
+      <NebulaCloud position={[2, 5, -4]}  scale={12} color="#1e3a8a" opacity={0.13} speed={0.06} />
+      <NebulaCloud position={[-3, -5, 1]} scale={13} color="#581c87" opacity={0.14} speed={0.045} />
+    </group>
+  );
+}
+
 // ── Debris Data Seed ─────────────────────────────────────────────────────────
 const DEBRIS_COUNT = 80;
 function seeded(n: number) {
@@ -124,41 +250,6 @@ const DEBRIS_DATA = Array.from({ length: DEBRIS_COUNT }, (_, i) => {
   return { radius, speed, phase, inclination, scale, heat };
 });
 
-// ── Global Loader Overlay (runs outside Canvas to avoid setState warnings) ────
-function GlobalLoader() {
-  const { active, progress } = useProgress();
-  const [visible, setVisible] = useState(true);
-
-  // Smooth fade-out delay when loaded
-  useEffect(() => {
-    if (!active) {
-      const timer = setTimeout(() => setVisible(false), 800);
-      return () => clearTimeout(timer);
-    } else {
-      setVisible(true);
-    }
-  }, [active]);
-
-  if (!visible) return null;
-
-  return (
-    <div 
-      className="absolute inset-0 flex flex-col items-center justify-center bg-[#05020c] z-50 pointer-events-auto transition-opacity duration-700"
-      style={{ opacity: active ? 1 : 0 }}
-    >
-      <div className="flex flex-col items-center gap-4">
-        {/* Animated premium glassmorphic spinner */}
-        <div className="relative w-16 h-16 flex items-center justify-center">
-          <div className="absolute inset-0 border-2 border-violet-500/10 rounded-full" />
-          <div className="absolute inset-0 border-2 border-t-violet-500 rounded-full animate-spin" />
-        </div>
-        <div className="mono text-violet-400 text-xs tracking-[0.3em] uppercase select-none mt-2">
-          Initializing space system... {Math.round(progress)}%
-        </div>
-      </div>
-    </div>
-  );
-}
 
 // ── Cinematic R3F Background Scene Controller ────────────────────────────────
 function BackgroundSpaceScene({ scrollProgress }: { scrollProgress: number }) {
@@ -167,11 +258,12 @@ function BackgroundSpaceScene({ scrollProgress }: { scrollProgress: number }) {
   const asteroidGlowRef = useRef<THREE.Mesh>(null);
   const explosionLightRef = useRef<THREE.PointLight>(null);
   const explosionGroupRef = useRef<THREE.Group>(null);
+  const flashCoreRef = useRef<THREE.Mesh>(null);
+  const shockwaveRef = useRef<THREE.Mesh>(null);
   const debrisRefs    = useRef<(THREE.Group | null)[]>(Array(DEBRIS_COUNT).fill(null));
   const impactParticlesRef = useRef<THREE.Points>(null);
   
   const currentScroll = useRef(0);
-  const shakeT = useRef(0);
 
   // Travel path limits
   const ASTEROID_START   = { x: 4.5, y: -0.3, z: 1.5 };  // from right, lower
@@ -241,26 +333,61 @@ function BackgroundSpaceScene({ scrollProgress }: { scrollProgress: number }) {
       glowMat.opacity = isAsteroidAlive ? 0.1 + easedAsteroid * 0.4 : 0;
     }
 
-    // 3. Explosion
+    // 3. Explosion — fully procedural: white core flash + emissive fireball blobs + shockwave
     const exploding = p >= 0.12 && p < 0.24;
     const ef = THREE.MathUtils.clamp((p - 0.12) / 0.12, 0, 1);
     const EX = ASTEROID_EXPLODE.x, EY = ASTEROID_EXPLODE.y, EZ = ASTEROID_EXPLODE.z;
 
+    // Procedural fireball — cluster of emissive blobs that billow out & fade (bloom = fire)
     if (explosionGroupRef.current) {
       explosionGroupRef.current.visible = exploding;
       if (exploding) {
-        const s = ef < 0.3 ? (ef / 0.3) * 0.55 : 0.55;
-        explosionGroupRef.current.scale.setScalar(s);
+        const grow = ef < 0.25 ? (ef / 0.25) * 0.7 : 0.7 + (ef - 0.25) * 0.3;
+        const fade = ef > 0.45 ? 1 - (ef - 0.45) / 0.55 : 1;
         explosionGroupRef.current.position.set(EX, EY, EZ);
-        explosionGroupRef.current.rotation.y += delta * 0.5;
-        if (ef > 0.5) {
-          const fade = 1 - (ef - 0.5) / 0.5;
-          explosionGroupRef.current.scale.setScalar(0.55 * fade);
-        }
+        explosionGroupRef.current.rotation.y += delta * 0.6;
+        explosionGroupRef.current.scale.setScalar(grow);
+        // fade each blob's emissive material
+        explosionGroupRef.current.children.forEach((child) => {
+          const mesh = child as THREE.Mesh;
+          const m = mesh.material as THREE.MeshStandardMaterial;
+          if (m) {
+            m.opacity = fade;
+            m.emissiveIntensity = (3 + (1 - ef) * 5) * fade;
+          }
+        });
       }
     }
+
+    // Core flash — a blinding white-hot sphere on the first frames (bloom turns it to a flare)
+    if (flashCoreRef.current) {
+      const flashActive = ef < 0.35;
+      flashCoreRef.current.visible = exploding && flashActive;
+      if (flashActive) {
+        const f = ef / 0.35;
+        flashCoreRef.current.position.set(EX, EY, EZ);
+        flashCoreRef.current.scale.setScalar(0.15 + f * 0.7);
+        const m = flashCoreRef.current.material as THREE.MeshBasicMaterial;
+        m.opacity = Math.pow(1 - f, 1.5);
+      }
+    }
+
+    // Shockwave ring — thin torus expanding outward, fades as it grows
+    if (shockwaveRef.current) {
+      shockwaveRef.current.visible = exploding;
+      if (exploding) {
+        const r = 0.1 + ef * 1.8;
+        shockwaveRef.current.position.set(EX, EY, EZ);
+        shockwaveRef.current.scale.set(r, r, r);
+        shockwaveRef.current.lookAt(state.camera.position);
+        const m = shockwaveRef.current.material as THREE.MeshBasicMaterial;
+        m.opacity = Math.max(0, (1 - ef) * 0.7);
+      }
+    }
+
     if (explosionLightRef.current) {
-      explosionLightRef.current.intensity = exploding ? Math.max(0, (1 - ef) * 30) : 0;
+      // Bright on first frames, decays fast for a real "flash" feel
+      explosionLightRef.current.intensity = exploding ? Math.max(0, Math.pow(1 - ef, 2) * 40) : 0;
       explosionLightRef.current.position.set(EX, EY, EZ);
     }
 
@@ -289,16 +416,18 @@ function BackgroundSpaceScene({ scrollProgress }: { scrollProgress: number }) {
     }
 
     // 5. Camera Shake (Perfect synchronization with foreground)
-    const shakeAmt = p > 0.12 && p < 0.22 
-      ? (1 - Math.abs(p - 0.16) / 0.06) * 0.22 : 0;
-      
-    if (shakeAmt > 0) {
-      shakeT.current += delta * 80;
-      state.camera.position.x = Math.sin(shakeT.current * 1.8) * shakeAmt;
-      state.camera.position.y = Math.cos(shakeT.current * 2.5) * shakeAmt * 0.6;
+    // Sharp impact shake — brief, small, decays fast. Driven by shared clock `t`
+    // so the two canvases shake in perfect lockstep (no double-vision wobble).
+    const shakeWindow = p > 0.13 && p < 0.18;
+    const shakeEnv = shakeWindow ? Math.pow(1 - (p - 0.13) / 0.05, 2) : 0;
+    const shakeAmt = shakeEnv * 0.05;
+
+    if (shakeAmt > 0.0005) {
+      state.camera.position.x = Math.sin(t * 55) * shakeAmt;
+      state.camera.position.y = Math.cos(t * 70) * shakeAmt * 0.6;
     } else {
-      state.camera.position.x = THREE.MathUtils.lerp(state.camera.position.x, 0, delta * 8);
-      state.camera.position.y = THREE.MathUtils.lerp(state.camera.position.y, 0, delta * 8);
+      state.camera.position.x = THREE.MathUtils.lerp(state.camera.position.x, 0, delta * 6);
+      state.camera.position.y = THREE.MathUtils.lerp(state.camera.position.y, 0, delta * 6);
     }
 
     // 6. Asteroid Remnants
@@ -340,7 +469,11 @@ function BackgroundSpaceScene({ scrollProgress }: { scrollProgress: number }) {
       <pointLight position={[0, 6, 6]} intensity={3.5} color="#c084fc" />
       <directionalLight position={[4, 5, 5]} intensity={2.5} color="#38bdf8" />
       <directionalLight position={[0, 4, 8]} intensity={3.0} color="#ffffff" />
-      
+
+      {/* Deep parallax starfield + volumetric nebula */}
+      <DeepStarfield scrollProgress={scrollProgress} />
+      <Nebula />
+
       <group ref={planetRef} position={[PLANET_START.x, PLANET_START.y, PLANET_START.z]}>
         <ModelBoundary fallback={<FallbackSphere color="#8b5cf6" size={PLANET_SCALE} />}>
           <GLB path={PLANET} scale={1} />
@@ -366,11 +499,40 @@ function BackgroundSpaceScene({ scrollProgress }: { scrollProgress: number }) {
       </group>
 
       <pointLight ref={explosionLightRef} position={[2.2, 0.5, 1.3]} intensity={0} color="#ff8c3a" distance={8} />
+      {/* Procedural fireball — emissive blob cluster (bloom renders this as real fire) */}
       <group ref={explosionGroupRef} visible={false}>
-        <ModelBoundary fallback={<mesh><sphereGeometry args={[0.3,8,8]} /><meshStandardMaterial color="#ff6600" emissive="#ff3300" emissiveIntensity={4} transparent opacity={0.8} /></mesh>}>
-          <GLB path="/models/explosion.glb" scale={0.4} />
-        </ModelBoundary>
+        {Array.from({ length: 9 }).map((_, i) => {
+          const a = seeded(i * 4) * Math.PI * 2;
+          const r = 0.12 + seeded(i * 4 + 1) * 0.28;
+          const bx = Math.cos(a) * r;
+          const by = (seeded(i * 4 + 2) - 0.5) * 0.5;
+          const bz = Math.sin(a) * r * 0.6;
+          const sz = 0.18 + seeded(i * 4 + 3) * 0.22;
+          // gradient from white-hot center → orange → deep red edge
+          const col = i < 3 ? "#fff0c0" : i < 6 ? "#ff8a2b" : "#ff3d12";
+          return (
+            <mesh key={i} position={[bx, by, bz]} scale={sz}>
+              <sphereGeometry args={[1, 12, 12]} />
+              <meshStandardMaterial
+                color={col} emissive={col} emissiveIntensity={4}
+                transparent opacity={1} toneMapped={false} depthWrite={false}
+              />
+            </mesh>
+          );
+        })}
       </group>
+
+      {/* White-hot core flash — bloom turns this into a blinding flare */}
+      <mesh ref={flashCoreRef} visible={false}>
+        <sphereGeometry args={[1, 16, 16]} />
+        <meshBasicMaterial color="#fff3e0" transparent opacity={0} toneMapped={false} depthWrite={false} />
+      </mesh>
+
+      {/* Expanding shockwave ring */}
+      <mesh ref={shockwaveRef} visible={false}>
+        <ringGeometry args={[0.7, 1, 48]} />
+        <meshBasicMaterial color="#ffb070" transparent opacity={0} side={THREE.DoubleSide} toneMapped={false} depthWrite={false} />
+      </mesh>
 
       <points ref={impactParticlesRef} visible={false}>
         <bufferGeometry>
@@ -411,6 +573,18 @@ function BackgroundSpaceScene({ scrollProgress }: { scrollProgress: number }) {
       <StarDust opacity={terrainOpacity} />
 
       <Environment preset="night" />
+
+      {/* Cinematic post-processing — bloom makes the explosion, lava-debris & planet glow */}
+      <EffectComposer multisampling={0}>
+        <Bloom
+          intensity={1.1}
+          luminanceThreshold={0.55}
+          luminanceSmoothing={0.3}
+          mipmapBlur
+          kernelSize={KernelSize.LARGE}
+        />
+        <Vignette eskil={false} offset={0.25} darkness={0.85} />
+      </EffectComposer>
     </>
   );
 }
@@ -421,9 +595,8 @@ function ForegroundSpaceScene({ scrollProgress }: { scrollProgress: number }) {
   const thrustersRef = useRef<THREE.Group>(null);
   const laserRef      = useRef<THREE.Group>(null);
   const laserLightRef = useRef<THREE.PointLight>(null);
-  
+
   const currentScroll = useRef(0);
-  const shakeT = useRef(0);
   
   // Preload spaceship animations
   const { scene: shipScene, animations: shipAnims } = useGLTF(SPACESHIP);
@@ -446,17 +619,17 @@ function ForegroundSpaceScene({ scrollProgress }: { scrollProgress: number }) {
     const p = currentScroll.current;
     const t = state.clock.getElapsedTime();
 
-    // 1. Camera Shake (Perfect synchronization with background)
-    const shakeAmt = p > 0.12 && p < 0.22 
-      ? (1 - Math.abs(p - 0.16) / 0.06) * 0.22 : 0;
-      
-    if (shakeAmt > 0) {
-      shakeT.current += delta * 80;
-      state.camera.position.x = Math.sin(shakeT.current * 1.8) * shakeAmt;
-      state.camera.position.y = Math.cos(shakeT.current * 2.5) * shakeAmt * 0.6;
+    // 1. Camera Shake — identical t-driven formula to background = perfect lockstep
+    const shakeWindow = p > 0.13 && p < 0.18;
+    const shakeEnv = shakeWindow ? Math.pow(1 - (p - 0.13) / 0.05, 2) : 0;
+    const shakeAmt = shakeEnv * 0.05;
+
+    if (shakeAmt > 0.0005) {
+      state.camera.position.x = Math.sin(t * 55) * shakeAmt;
+      state.camera.position.y = Math.cos(t * 70) * shakeAmt * 0.6;
     } else {
-      state.camera.position.x = THREE.MathUtils.lerp(state.camera.position.x, 0, delta * 8);
-      state.camera.position.y = THREE.MathUtils.lerp(state.camera.position.y, 0, delta * 8);
+      state.camera.position.x = THREE.MathUtils.lerp(state.camera.position.x, 0, delta * 6);
+      state.camera.position.y = THREE.MathUtils.lerp(state.camera.position.y, 0, delta * 6);
     }
 
     // 2. Spaceship Scroll Flight Path & Thruster Scale
@@ -762,6 +935,17 @@ function ForegroundSpaceScene({ scrollProgress }: { scrollProgress: number }) {
       </group>
 
       <Environment preset="night" />
+
+      {/* Bloom on foreground — makes laser beams + thruster flames glow hot */}
+      <EffectComposer multisampling={0}>
+        <Bloom
+          intensity={1.4}
+          luminanceThreshold={0.4}
+          luminanceSmoothing={0.4}
+          mipmapBlur
+          kernelSize={KernelSize.LARGE}
+        />
+      </EffectComposer>
     </>
   );
 }
@@ -820,7 +1004,6 @@ export function SpaceCanvas() {
             <ForegroundSpaceScene scrollProgress={scrollProgress} />
           </Suspense>
         </Canvas>
-        <GlobalLoader />
       </div>
     </>
   );
@@ -831,4 +1014,3 @@ useGLTF.preload(SPACESHIP);
 useGLTF.preload(PLANET);
 useGLTF.preload(ASTEROID);
 useGLTF.preload(DEBRIS);
-useGLTF.preload("/models/explosion.glb");

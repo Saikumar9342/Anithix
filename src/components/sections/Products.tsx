@@ -1,10 +1,9 @@
 "use client";
 
-import { useRef, useState, useCallback } from "react";
+import { useRef, useState, useCallback, useEffect } from "react";
 import { motion, useScroll, useTransform, useSpring, useMotionValue } from "framer-motion";
 import { JellyText } from "@/components/animations/JellyText";
 import { WarpEffect } from "@/components/animations/WarpEffect";
-import { Sparkles, ArrowRight } from "lucide-react";
 
 function VisualShowcase({
   imageSrc,
@@ -119,6 +118,92 @@ function VisualShowcase({
         />
       </motion.div>
     </motion.div>
+  );
+}
+
+// One progress segment — driven by a plain DOM ref via a scroll listener.
+// No framer MotionValues bound to the element (avoids WAAPI offset crash entirely).
+function ProgressSegment({ index, scrollYProgress }: { index: number; scrollYProgress: any }) {
+  const fillRef = useRef<HTMLDivElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const start = 0.16 + index * 0.27;
+    const end = start + 0.27;
+    const apply = (v: number) => {
+      const fill = Math.max(0, Math.min(1, (v - start) / (end - start)));
+      if (fillRef.current) fillRef.current.style.transform = `scaleX(${fill})`;
+      // dim segments outside their active window
+      const op = v < start - 0.05 || v > end + 0.05 ? 0.3 : 1;
+      if (wrapRef.current) wrapRef.current.style.opacity = String(op);
+    };
+    apply(scrollYProgress.get());
+    return scrollYProgress.on("change", apply);
+  }, [scrollYProgress, index]);
+
+  return (
+    <div
+      ref={wrapRef}
+      style={{
+        width: "46px",
+        height: "2px",
+        background: "rgba(255,255,255,0.12)",
+        position: "relative",
+        borderRadius: "2px",
+        overflow: "hidden",
+        opacity: 0.3,
+      }}
+    >
+      <div
+        ref={fillRef}
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          bottom: 0,
+          width: "100%",
+          transformOrigin: "left center",
+          transform: "scaleX(0)",
+          background: "linear-gradient(90deg, #a78bfa, #ffffff)",
+          boxShadow: "0 0 8px rgba(167,139,250,0.6)",
+          borderRadius: "2px",
+        }}
+      />
+    </div>
+  );
+}
+
+// Scroll progress rail — 3 segment bars that track the horizontal product scroll
+function ProductProgress({ scrollYProgress }: { scrollYProgress: any }) {
+  return (
+    <div
+      style={{
+        position: "absolute",
+        bottom: "2.4rem",
+        left: "50%",
+        transform: "translateX(-50%)",
+        display: "flex",
+        alignItems: "center",
+        gap: "1.2rem",
+        zIndex: 30,
+        pointerEvents: "none",
+      }}
+    >
+      <ProgressSegment index={0} scrollYProgress={scrollYProgress} />
+      <ProgressSegment index={1} scrollYProgress={scrollYProgress} />
+      <ProgressSegment index={2} scrollYProgress={scrollYProgress} />
+      <span
+        style={{
+          fontFamily: "var(--font-space), monospace",
+          fontSize: "0.62rem",
+          letterSpacing: "0.25em",
+          color: "rgba(255,255,255,0.4)",
+          marginLeft: "0.4rem",
+        }}
+      >
+        EXPLORE — SCROLL
+      </span>
+    </div>
   );
 }
 
@@ -431,7 +516,7 @@ export function Products() {
                       }}
                     >
                       Each built with obsession. Not just tools, but entire universes
-                      crafted for creators, developers, and visionaries. Scroll down to witness the swoosh of our ecosystem.
+                      crafted for creators, developers, and visionaries. Scroll to journey through the ecosystem.
                     </p>
                   </div>
                 </div>
@@ -583,6 +668,9 @@ export function Products() {
               </div>
             </HorizontalSlide>
           </motion.div>
+
+          {/* Scroll progress rail */}
+          <ProductProgress scrollYProgress={scrollYProgress} />
         </section>
       </div>
     </>

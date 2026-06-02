@@ -100,19 +100,33 @@ export function Preloader() {
           {/* Subtle starfield backdrop */}
           <StarField position="absolute" opacity={0.35} count={100} />
 
+          {/* Radial vignette glow behind logo */}
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              background:
+                "radial-gradient(circle at 50% 48%, rgba(124,58,237,0.14) 0%, transparent 55%)",
+              pointerEvents: "none",
+            }}
+          />
+
+        
+
           {/* Minimalist Centered Container */}
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "2.4rem" }}>
-            
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "2rem", position: "relative" }}>
+
             {/* Elegant letter fade reveal */}
             <h1
               style={{
                 fontFamily: "var(--font-space), sans-serif",
                 fontWeight: 700,
-                fontSize: "clamp(2.5rem, 7vw, 4.5rem)",
-                letterSpacing: "0.24em",
+                fontSize: "clamp(2.5rem, 7vw, 4.8rem)",
+                letterSpacing: "0.26em",
                 textTransform: "uppercase",
                 margin: 0,
                 display: "flex",
+                position: "relative",
               }}
             >
               {LETTERS.map((ch, i) => {
@@ -124,12 +138,12 @@ export function Preloader() {
                     key={i}
                     style={{
                       display: "inline-block",
-                      color: activeLetter ? "#ffffff" : "rgba(255, 255, 255, 0.08)",
-                      textShadow: activeLetter ? "0 0 20px rgba(255,255,255,0.25)" : "none"
+                      color: activeLetter ? "#ffffff" : "rgba(255, 255, 255, 0.07)",
+                      textShadow: activeLetter ? "0 0 28px rgba(196,181,253,0.45)" : "none",
                     }}
                     animate={{
                       opacity: activeLetter ? 1 : 0.4,
-                      y: activeLetter ? 0 : 3,
+                      y: activeLetter ? 0 : 4,
                     }}
                     transition={{ duration: 0.45, ease: "easeOut" }}
                   >
@@ -139,24 +153,52 @@ export function Preloader() {
               })}
             </h1>
 
-            {/* Ultra-thin loading bar + percentage */}
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "1rem" }}>
-              <div style={{ width: "160px", height: "1px", background: "rgba(255,255,255,0.06)", position: "relative" }}>
+            {/* Tagline */}
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 0.45 }}
+              transition={{ delay: 0.4, duration: 1 }}
+              style={{
+                margin: 0,
+                marginTop: "-0.6rem",
+                fontFamily: "var(--font-space), monospace",
+                fontSize: "0.66rem",
+                letterSpacing: "0.4em",
+                textTransform: "uppercase",
+                color: "rgba(255,255,255,0.5)",
+              }}
+            >
+              Intelligent Products
+            </motion.p>
+
+            {/* Loading bar with violet→white gradient + percentage */}
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.9rem", marginTop: "0.5rem" }}>
+              <div style={{ width: "220px", height: "2px", background: "rgba(255,255,255,0.07)", position: "relative", borderRadius: "2px", overflow: "hidden" }}>
                 <motion.div
-                  style={{ 
+                  style={{
                     position: "absolute",
                     left: 0,
                     top: 0,
-                    height: "100%", 
-                    background: "rgba(255, 255, 255, 0.8)",
-                    boxShadow: "0 0 8px rgba(255, 255, 255, 0.4)"
+                    height: "100%",
+                    background: "linear-gradient(90deg, #7c3aed 0%, #c4b5fd 60%, #ffffff 100%)",
+                    boxShadow: "0 0 12px rgba(196,181,253,0.6)",
+                    borderRadius: "2px",
                   }}
                   animate={{ width: `${progressVal}%` }}
                   transition={{ ease: "easeOut", duration: 0.15 }}
                 />
               </div>
-              <div style={{ fontFamily: "var(--font-space), monospace", fontWeight: 400, fontSize: "0.8rem", color: "rgba(255, 255, 255, 0.4)", letterSpacing: "0.15em" }}>
-                {progressVal}%
+              <div
+                style={{
+                  fontFamily: "var(--font-space), monospace",
+                  fontWeight: 500,
+                  fontSize: "0.8rem",
+                  color: "rgba(255, 255, 255, 0.55)",
+                  letterSpacing: "0.25em",
+                  fontVariantNumeric: "tabular-nums",
+                }}
+              >
+                {String(progressVal).padStart(3, "0")}%
               </div>
             </div>
 

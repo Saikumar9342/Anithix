@@ -248,8 +248,8 @@ export function Contact() {
                           outline: "none",
                           transition: "all 0.3s ease",
                         }}
-                        onFocus={(e) => (e.target.style.borderColor = "var(--accent)")}
-                        onBlur={(e) => (e.target.style.borderColor = "rgba(255,255,255,0.08)")}
+                        onFocus={(e) => { e.target.style.borderColor = "var(--accent)"; e.target.style.boxShadow = "0 0 0 3px rgba(124,58,237,0.15)"; }}
+                        onBlur={(e) => { e.target.style.borderColor = "rgba(255,255,255,0.08)"; e.target.style.boxShadow = "none"; }}
                       />
                     </div>
                     <div>
@@ -284,8 +284,8 @@ export function Contact() {
                           outline: "none",
                           transition: "all 0.3s ease",
                         }}
-                        onFocus={(e) => (e.target.style.borderColor = "var(--accent)")}
-                        onBlur={(e) => (e.target.style.borderColor = "rgba(255,255,255,0.08)")}
+                        onFocus={(e) => { e.target.style.borderColor = "var(--accent)"; e.target.style.boxShadow = "0 0 0 3px rgba(124,58,237,0.15)"; }}
+                        onBlur={(e) => { e.target.style.borderColor = "rgba(255,255,255,0.08)"; e.target.style.boxShadow = "none"; }}
                       />
                     </div>
                   </div>
@@ -373,32 +373,52 @@ export function Contact() {
                         outline: "none",
                         transition: "all 0.3s ease",
                       }}
-                      onFocus={(e) => (e.target.style.borderColor = "var(--accent)")}
-                      onBlur={(e) => (e.target.style.borderColor = "rgba(255,255,255,0.08)")}
+                      onFocus={(e) => { e.target.style.borderColor = "var(--accent)"; e.target.style.boxShadow = "0 0 0 3px rgba(124,58,237,0.15)"; }}
+                      onBlur={(e) => { e.target.style.borderColor = "rgba(255,255,255,0.08)"; e.target.style.boxShadow = "none"; }}
                     />
                   </div>
 
                   <button
                     type="submit"
+                    className="group"
                     style={{
                       width: "100%",
                       background: "var(--accent)",
                       color: "var(--bg)",
-                      padding: "1rem",
+                      padding: "1.05rem",
                       borderRadius: "100px",
                       fontSize: "0.9rem",
                       fontWeight: 700,
                       textTransform: "uppercase",
-                      letterSpacing: "0.1em",
+                      letterSpacing: "0.12em",
                       border: "none",
                       cursor: "pointer",
-                      boxShadow: "0 10px 30px rgba(124, 58, 237, 0.2)",
-                      transition: "transform 0.25s ease",
+                      boxShadow: "0 10px 30px rgba(124, 58, 237, 0.25)",
+                      transition: "transform 0.25s ease, box-shadow 0.25s ease",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "0.6rem",
                     }}
-                    onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.01)")}
-                    onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.transform = "scale(1.015)";
+                      e.currentTarget.style.boxShadow = "0 14px 44px rgba(124, 58, 237, 0.5)";
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.transform = "scale(1)";
+                      e.currentTarget.style.boxShadow = "0 10px 30px rgba(124, 58, 237, 0.25)";
+                    }}
                   >
-                    Send message
+                    <span>Send message</span>
+                    <span
+                      style={{
+                        display: "inline-block",
+                        transition: "transform 0.25s ease",
+                      }}
+                      className="group-hover:translate-x-1"
+                    >
+                      →
+                    </span>
                   </button>
                 </form>
               )}

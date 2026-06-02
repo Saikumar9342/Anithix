@@ -16,15 +16,42 @@ export function Footer() {
 
       <div className="wrap relative z-10">
         <div className="flex flex-col md:flex-row justify-between gap-16 mb-24">
-          
+
           {/* Brand Info */}
           <div>
             <div style={{ fontSize: "1.5rem", fontWeight: 800, letterSpacing: "0.1em", color: "var(--ink)", marginBottom: "1.5rem" }}>
               ANITHIX
             </div>
-            <p style={{ color: "var(--ink-3)", lineHeight: 1.6, maxWidth: "300px" }}>
+            <p style={{ color: "var(--ink-3)", lineHeight: 1.6, maxWidth: "300px", marginBottom: "1.8rem" }}>
               Building the next generation of intelligent software, automation platforms, and developer tools.
             </p>
+
+            {/* Availability status badge */}
+            <div
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.6rem",
+                padding: "0.5rem 1rem",
+                borderRadius: "100px",
+                border: "1px solid rgba(134,210,164,0.25)",
+                background: "rgba(134,210,164,0.06)",
+              }}
+            >
+              <span
+                style={{
+                  width: 7,
+                  height: 7,
+                  borderRadius: "50%",
+                  background: "#86d2a4",
+                  boxShadow: "0 0 10px #86d2a4",
+                  animation: "pulsedot 1.8s ease-in-out infinite",
+                }}
+              />
+              <span style={{ fontSize: "0.72rem", letterSpacing: "0.12em", textTransform: "uppercase", color: "rgba(134,210,164,0.9)", fontFamily: "var(--font-space), monospace" }}>
+                Available for collaboration
+              </span>
+            </div>
           </div>
 
           {/* Links */}
@@ -50,6 +77,29 @@ export function Footer() {
               </ul>
             </div>
           </div>
+        </div>
+
+        {/* Email CTA */}
+        <div style={{ textAlign: "center", marginBottom: "5rem" }}>
+          <div style={{ fontSize: "0.72rem", letterSpacing: "0.3em", textTransform: "uppercase", color: "var(--ink-4)", marginBottom: "1.2rem", fontFamily: "var(--font-space), monospace" }}>
+            Start a conversation
+          </div>
+          <a
+            href={`mailto:${SITE_CONFIG.email}`}
+            style={{
+              fontSize: "clamp(1.6rem, 4vw, 3rem)",
+              fontWeight: 700,
+              letterSpacing: "-0.02em",
+              color: "var(--ink)",
+              textDecoration: "none",
+              transition: "color 0.3s ease, text-shadow 0.3s ease",
+              display: "inline-block",
+            }}
+            onMouseEnter={(e) => { e.currentTarget.style.color = "var(--accent)"; e.currentTarget.style.textShadow = "0 0 40px rgba(124,58,237,0.5)"; }}
+            onMouseLeave={(e) => { e.currentTarget.style.color = "var(--ink)"; e.currentTarget.style.textShadow = "none"; }}
+          >
+            {SITE_CONFIG.email}
+          </a>
         </div>
 
         {/* Massive Typography */}
