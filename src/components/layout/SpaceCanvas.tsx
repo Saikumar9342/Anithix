@@ -253,6 +253,28 @@ const DEBRIS_DATA = Array.from({ length: DEBRIS_COUNT }, (_, i) => {
 });
 
 
+// ── Atmosphere Shader ────────────────────────────────────────────────────────
+const AtmosphereShader = {
+  uniforms: {
+    color: { value: new THREE.Color("#8b5cf6") },
+  },
+  vertexShader: `
+    varying vec3 vNormal;
+    void main() {
+      vNormal = normalize(normalMatrix * normal);
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: `
+    uniform vec3 color;
+    varying vec3 vNormal;
+    void main() {
+      float intensity = pow(0.7 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 3.5);
+      gl_FragColor = vec4(color, 1.0) * intensity * 1.5;
+    }
+  `,
+};
+
 // ── Cinematic R3F Background Scene Controller ────────────────────────────────
 function BackgroundSpaceScene({ scrollProgress, isReduced }: { scrollProgress: number, isReduced: boolean }) {
   const planetRef = useRef<THREE.Group>(null);
@@ -266,6 +288,7 @@ function BackgroundSpaceScene({ scrollProgress, isReduced }: { scrollProgress: n
   const impactParticlesRef = useRef<THREE.Points>(null);
   
   const currentScroll = useRef(0);
+  const localTime = useRef(0);
 
   // Travel path limits
   const ASTEROID_START   = { x: 4.5, y: -0.3, z: 1.5 };  // from right, lower
@@ -297,7 +320,12 @@ function BackgroundSpaceScene({ scrollProgress, isReduced }: { scrollProgress: n
   useFrame((state, delta) => {
     currentScroll.current = THREE.MathUtils.lerp(currentScroll.current, scrollProgress, 0.08);
     const p = currentScroll.current;
-    const t = state.clock.getElapsedTime();
+    
+    // Time Dilation (Slow-Mo Impact at p = 0.11 -> 0.15)
+    const isImpactZone = p > 0.11 && p < 0.15;
+    const timeScale = isImpactZone ? 0.15 : 1.0;
+    localTime.current += delta * timeScale;
+    const t = localTime.current;
 
     // 1. Planet
     if (planetRef.current) {
@@ -488,6 +516,16 @@ function BackgroundSpaceScene({ scrollProgress, isReduced }: { scrollProgress: n
         <ModelBoundary fallback={<FallbackSphere color="#8b5cf6" size={PLANET_SCALE} />}>
           <GLB path={PLANET} scale={1} />
         </ModelBoundary>
+        {/* Planet Fresnel Atmosphere Rim-light */}
+        <mesh scale={1.03}>
+          <sphereGeometry args={[PLANET_SCALE, 64, 64]} />
+          <shaderMaterial
+            args={[AtmosphereShader]}
+            transparent
+            blending={THREE.AdditiveBlending}
+            depthWrite={false}
+          />
+        </mesh>
       </group>
 
       <group ref={asteroidRef} position={[ASTEROID_START.x, ASTEROID_START.y, ASTEROID_START.z]}>
@@ -581,7 +619,6 @@ function BackgroundSpaceScene({ scrollProgress, isReduced }: { scrollProgress: n
 
       <Terrain opacity={terrainOpacity} />
       <StarDust opacity={terrainOpacity} />
-
       <Environment preset="night" />
 
       {/* Cinematic post-processing — bloom makes the explosion, lava-debris & planet glow */}
@@ -612,6 +649,8 @@ function ForegroundSpaceScene({ scrollProgress, isReduced }: { scrollProgress: n
   const laserLightRef = useRef<THREE.PointLight>(null);
 
   const currentScroll = useRef(0);
+  const localTime = useRef(0);
+  const easterEggTime = useRef(0);
   
   // Preload spaceship animations
   const { scene: shipScene, animations: shipAnims } = useGLTF(SPACESHIP);
@@ -626,13 +665,24 @@ function ForegroundSpaceScene({ scrollProgress, isReduced }: { scrollProgress: n
     }
   }, [shipActions]);
 
+  useEffect(() => {
+    const handler = () => { easterEggTime.current = 2.0; };
+    window.addEventListener("easterEgg", handler);
+    return () => window.removeEventListener("easterEgg", handler);
+  }, []);
+
   // Asteroid explosion center for blasters focus
   const ASTEROID_EXPLODE = { x: 2.2, y: -0.6, z: 1.3 };
 
   useFrame((state, delta) => {
     currentScroll.current = THREE.MathUtils.lerp(currentScroll.current, scrollProgress, 0.08);
     const p = currentScroll.current;
-    const t = state.clock.getElapsedTime();
+    
+    // Time Dilation
+    const isImpactZone = p > 0.11 && p < 0.15;
+    const timeScale = isImpactZone ? 0.15 : 1.0;
+    localTime.current += delta * timeScale;
+    const t = localTime.current;
 
     // 1. Camera Shake + Mouse Parallax
     const shakeWindow = p > 0.13 && p < 0.18;
@@ -845,6 +895,14 @@ function ForegroundSpaceScene({ scrollProgress, isReduced }: { scrollProgress: n
       const factorSwoop = (p - 0.20) / 0.60;
       sRotZ = THREE.MathUtils.lerp(-0.25 * Math.sin(factorSwoop * Math.PI * 2), loopRotZ, mergeFactor) + scrollVelocityBank;
 
+      // Easter Egg Override
+      if (easterEggTime.current > 0 && !isReduced) {
+        easterEggTime.current -= delta;
+        const progress = 1.0 - (easterEggTime.current / 2.0); // 0 to 1 over 2s
+        const ease = 1 - Math.pow(1 - progress, 4); // expoOut
+        sRotZ += ease * Math.PI * 4; // Two barrel rolls
+      }
+
       targetScaleZ = THREE.MathUtils.lerp(1.2, loopScaleZ, mergeFactor);
       targetScaleXY = THREE.MathUtils.lerp(1.0, loopScaleXY, mergeFactor);
       currentScale = 0.07;
@@ -865,7 +923,7 @@ function ForegroundSpaceScene({ scrollProgress, isReduced }: { scrollProgress: n
 
     // 3. Firing Lasers
     if (laserRef.current) {
-      const isFiring = p >= 0.08 && p < 0.13;
+      const isFiring = (p >= 0.08 && p < 0.13) || (easterEggTime.current > 1.0 && easterEggTime.current < 1.3);
       laserRef.current.visible = isFiring;
 
       if (laserLightRef.current) {

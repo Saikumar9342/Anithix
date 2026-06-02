@@ -47,11 +47,11 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
       }
     };
 
-    ambientRef.current = safeHowl("/sounds/ambient.mp3", { loop: true, volume: 0.15 });
+    ambientRef.current = safeHowl("/sounds/space_ambient.mp3", { loop: true, volume: 0.15 });
     
     sfxRefs.current = {
       hover: safeHowl("/sounds/hover.mp3", { volume: 0.1 }),
-      click: safeHowl("/sounds/click.mp3", { volume: 0.4 }),
+      click: safeHowl("/sounds/mouse_click.mp3", { volume: 0.4 }),
       laser: safeHowl("/sounds/laser.mp3", { volume: 0.3 }),
       impact: safeHowl("/sounds/impact.mp3", { volume: 0.8 }),
     };

@@ -2,6 +2,7 @@
 
 import { SITE_CONFIG } from "@/lib/constants";
 import { JellyText } from "@/components/animations/JellyText";
+import { Counter } from "@/components/animations/Counter";
 
 export function Footer() {
   return (
@@ -25,6 +26,18 @@ export function Footer() {
             <p style={{ color: "var(--ink-3)", lineHeight: 1.6, maxWidth: "300px", marginBottom: "1.8rem" }}>
               Building the next generation of intelligent software, automation platforms, and developer tools.
             </p>
+
+            {/* Kinetic Counters */}
+            <div style={{ display: "flex", gap: "2rem", marginBottom: "2rem" }}>
+              <div>
+                <Counter from={0} to={3} delay={0.2} suffix=" Products" className="text-xl font-bold text-[#8b5cf6]" style={{ fontFamily: "var(--font-space), monospace" }} />
+                <div style={{ fontSize: "0.65rem", color: "rgba(255,255,255,0.4)", textTransform: "uppercase", letterSpacing: "0.2em", marginTop: "0.3rem" }}>Ecosystem</div>
+              </div>
+              <div>
+                <Counter from={0} to={85} delay={0.4} suffix="k+ Lines" className="text-xl font-bold text-[#8b5cf6]" style={{ fontFamily: "var(--font-space), monospace" }} />
+                <div style={{ fontSize: "0.65rem", color: "rgba(255,255,255,0.4)", textTransform: "uppercase", letterSpacing: "0.2em", marginTop: "0.3rem" }}>Codebase</div>
+              </div>
+            </div>
 
             {/* Availability status badge */}
             <div
@@ -107,6 +120,13 @@ export function Footer() {
           <h2 style={{ fontSize: "clamp(4rem, 18vw, 20rem)", fontWeight: 800, letterSpacing: "-0.04em", color: "rgba(255,255,255,0.03)", userSelect: "none", lineHeight: 0.8 }}>
             <JellyText text="ANITHIX" />
           </h2>
+          {/* Easter Egg Trigger */}
+          <div 
+            onClick={() => window.dispatchEvent(new CustomEvent('easterEgg'))}
+            style={{ position: 'absolute', bottom: '0', right: '10%', width: '15vw', height: '15vw', cursor: 'crosshair', zIndex: 100 }}
+            data-cursor="hover"
+            aria-label="Secret Trigger"
+          />
         </div>
 
         {/* Bottom Bar */}
