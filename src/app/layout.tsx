@@ -47,6 +47,7 @@ import { Preloader } from "@/components/layout/Preloader";
 import { CosmicBackground } from "@/components/layout/CosmicBackground";
 import { WarpToTop } from "@/components/layout/WarpToTop";
 import { ReducedMotionProvider } from "@/components/providers/ReducedMotionProvider";
+import { SoundProvider } from "@/components/providers/SoundProvider";
 import { CustomCursor } from "@/components/layout/CustomCursor";
 import { ScrollProgress } from "@/components/layout/ScrollProgress";
 
@@ -55,12 +56,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={`${hankenGrotesk.variable} ${spaceGrotesk.variable}`}>
       <body suppressHydrationWarning>
         <ReducedMotionProvider>
-          <CustomCursor />
-          <ScrollProgress />
-          <CosmicBackground />
-          <Preloader />
-          {children}
-          <WarpToTop />
+          <SoundProvider>
+            <CustomCursor />
+            <ScrollProgress />
+            <CosmicBackground />
+            <Preloader />
+            {children}
+            <WarpToTop />
+          </SoundProvider>
         </ReducedMotionProvider>
       </body>
     </html>

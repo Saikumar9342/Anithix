@@ -1,10 +1,11 @@
 "use client";
 
 import { useRef, useState, useCallback, useEffect } from "react";
-import { motion, useScroll, useTransform, useSpring, useMotionValue } from "framer-motion";
+import { motion, useScroll, useTransform, useSpring, useMotionValue, useVelocity } from "framer-motion";
 import { JellyText } from "@/components/animations/JellyText";
 import { WarpEffect } from "@/components/animations/WarpEffect";
 import { MaskHeading } from "@/components/animations/MaskHeading";
+import { useSound } from "@/components/providers/SoundProvider";
 
 function VisualShowcase({
   imageSrc,
@@ -232,6 +233,8 @@ function HorizontalSlide({
   scrollYProgress: any;
   children: React.ReactNode;
 }) {
+  const { playSfx } = useSound();
+  
   // Card Centers in products horizontal scroll
   const cardCenters = [0.28, 0.62, 0.92];
   const center = cardCenters[index - 1];
@@ -267,6 +270,11 @@ function HorizontalSlide({
   const visualX = useSpring(visualWindX, springVisual);
   const visualY = useSpring(visualWindY, springVisual);
 
+  // Velocity reactivity (skewing text on fast scroll)
+  const scrollVelocity = useVelocity(scrollYProgress);
+  const rawSkew = useTransform(scrollVelocity, [-2, 2], [10, -10]);
+  const skew = useSpring(rawSkew, { stiffness: 50, damping: 15, mass: 1 });
+
   return (
     <div
       style={{
@@ -294,6 +302,7 @@ function HorizontalSlide({
           style={{
             x: textX,
             y: textY,
+            skewY: skew,
           }}
         >
           {/* Scrim behind text for contrast */}
@@ -357,7 +366,11 @@ function HorizontalSlide({
 
             {/* Premium Minimalist Text CTA Link */}
             <motion.button
-              onClick={onWarp}
+              onClick={() => {
+                playSfx("click");
+                onWarp();
+              }}
+              onMouseEnter={() => playSfx("hover")}
               whileTap={{ scale: 0.98 }}
               style={{
                 display: "inline-flex",

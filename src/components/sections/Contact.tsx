@@ -7,10 +7,12 @@ import { useReveal } from "@/hooks/useReveal";
 import { JellyText } from "@/components/animations/JellyText";
 import { BlackHole } from "@/components/animations/BlackHole";
 import { MaskHeading } from "@/components/animations/MaskHeading";
+import { useSound } from "@/components/providers/SoundProvider";
 
 export function Contact() {
   const containerRef = useRef<HTMLDivElement>(null);
   const revealRef = useReveal();
+  const { playSfx } = useSound();
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -27,6 +29,7 @@ export function Contact() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    playSfx("impact"); // Form submit SFX
     setSubmitted(true);
     setTimeout(() => setSubmitted(false), 7000);
   };
@@ -326,7 +329,11 @@ export function Contact() {
                         <button
                           key={type}
                           type="button"
-                          onClick={() => setForm({ ...form, type: type.toLowerCase() })}
+                          onClick={() => {
+                            playSfx("click");
+                            setForm({ ...form, type: type.toLowerCase() });
+                          }}
+                          onMouseEnter={() => playSfx("hover")}
                           style={{
                             padding: "0.65rem 1.3rem",
                             borderRadius: "100px",
@@ -399,6 +406,16 @@ export function Contact() {
                   <button
                     type="submit"
                     className="group"
+                    onClick={() => playSfx("click")}
+                    onMouseEnter={(e) => {
+                      playSfx("hover");
+                      e.currentTarget.style.transform = "scale(1.015)";
+                      e.currentTarget.style.boxShadow = "0 14px 44px rgba(124, 58, 237, 0.5)";
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.transform = "scale(1)";
+                      e.currentTarget.style.boxShadow = "0 10px 30px rgba(124, 58, 237, 0.25)";
+                    }}
                     style={{
                       width: "100%",
                       background: "var(--accent)",
@@ -417,14 +434,6 @@ export function Contact() {
                       alignItems: "center",
                       justifyContent: "center",
                       gap: "0.6rem",
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.transform = "scale(1.015)";
-                      e.currentTarget.style.boxShadow = "0 14px 44px rgba(124, 58, 237, 0.5)";
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.transform = "scale(1)";
-                      e.currentTarget.style.boxShadow = "0 10px 30px rgba(124, 58, 237, 0.25)";
                     }}
                   >
                     <span>Send message</span>

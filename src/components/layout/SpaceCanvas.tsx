@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, Suspense, Component, type ReactNode, useMemo } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useGLTF, useAnimations, Environment } from "@react-three/drei";
-import { EffectComposer, Bloom, Vignette } from "@react-three/postprocessing";
+import { EffectComposer, Bloom, Vignette, Noise, ChromaticAberration, DepthOfField } from "@react-three/postprocessing";
+import { BlendFunction } from "postprocessing";
 import { KernelSize } from "postprocessing";
 import * as THREE from "three";
 import { useReducedMotion } from "@/components/providers/ReducedMotionProvider";
@@ -418,19 +419,23 @@ function BackgroundSpaceScene({ scrollProgress, isReduced }: { scrollProgress: n
       }
     }
 
-    // 5. Camera Shake (Perfect synchronization with foreground)
+    // 5. Camera Shake (Perfect synchronization with foreground) + Mouse Parallax
     // Sharp impact shake — brief, small, decays fast. Driven by shared clock `t`
     // so the two canvases shake in perfect lockstep (no double-vision wobble).
     const shakeWindow = p > 0.13 && p < 0.18;
     const shakeEnv = shakeWindow ? Math.pow(1 - (p - 0.13) / 0.05, 2) : 0;
     const shakeAmt = isReduced ? 0 : shakeEnv * 0.05;
 
+    // Mouse Parallax (Far layer moves less than foreground)
+    const targetCamX = isReduced ? 0 : (state.pointer.x * 0.3);
+    const targetCamY = isReduced ? 0 : (state.pointer.y * 0.3);
+
     if (shakeAmt > 0.0005) {
-      state.camera.position.x = Math.sin(t * 55) * shakeAmt;
-      state.camera.position.y = Math.cos(t * 70) * shakeAmt * 0.6;
+      state.camera.position.x = targetCamX + Math.sin(t * 55) * shakeAmt;
+      state.camera.position.y = targetCamY + Math.cos(t * 70) * shakeAmt * 0.6;
     } else {
-      state.camera.position.x = THREE.MathUtils.lerp(state.camera.position.x, 0, delta * 6);
-      state.camera.position.y = THREE.MathUtils.lerp(state.camera.position.y, 0, delta * 6);
+      state.camera.position.x = THREE.MathUtils.lerp(state.camera.position.x, targetCamX, delta * 4);
+      state.camera.position.y = THREE.MathUtils.lerp(state.camera.position.y, targetCamY, delta * 4);
     }
 
     // 6. Asteroid Remnants
@@ -582,6 +587,7 @@ function BackgroundSpaceScene({ scrollProgress, isReduced }: { scrollProgress: n
       {/* Cinematic post-processing — bloom makes the explosion, lava-debris & planet glow */}
       {!isReduced && (
         <EffectComposer multisampling={0}>
+          <DepthOfField focusDistance={0.02} focalLength={0.15} bokehScale={1.5} />
           <Bloom
             intensity={1.1}
             luminanceThreshold={0.55}
@@ -589,6 +595,8 @@ function BackgroundSpaceScene({ scrollProgress, isReduced }: { scrollProgress: n
             mipmapBlur
             kernelSize={KernelSize.LARGE}
           />
+          <Noise opacity={0.03} blendFunction={BlendFunction.OVERLAY} />
+          <ChromaticAberration offset={new THREE.Vector2(0.0004, 0.0004)} blendFunction={BlendFunction.NORMAL} />
           <Vignette eskil={false} offset={0.25} darkness={0.85} />
         </EffectComposer>
       )}
@@ -626,17 +634,21 @@ function ForegroundSpaceScene({ scrollProgress, isReduced }: { scrollProgress: n
     const p = currentScroll.current;
     const t = state.clock.getElapsedTime();
 
-    // 1. Camera Shake — identical t-driven formula to background = perfect lockstep
+    // 1. Camera Shake + Mouse Parallax
     const shakeWindow = p > 0.13 && p < 0.18;
     const shakeEnv = shakeWindow ? Math.pow(1 - (p - 0.13) / 0.05, 2) : 0;
     const shakeAmt = isReduced ? 0 : shakeEnv * 0.05;
 
+    // Mouse Parallax (Foreground moves more than far layer for 3D separation)
+    const targetCamX = isReduced ? 0 : (state.pointer.x * 0.6);
+    const targetCamY = isReduced ? 0 : (state.pointer.y * 0.6);
+
     if (shakeAmt > 0.0005) {
-      state.camera.position.x = Math.sin(t * 55) * shakeAmt;
-      state.camera.position.y = Math.cos(t * 70) * shakeAmt * 0.6;
+      state.camera.position.x = targetCamX + Math.sin(t * 55) * shakeAmt;
+      state.camera.position.y = targetCamY + Math.cos(t * 70) * shakeAmt * 0.6;
     } else {
-      state.camera.position.x = THREE.MathUtils.lerp(state.camera.position.x, 0, delta * 6);
-      state.camera.position.y = THREE.MathUtils.lerp(state.camera.position.y, 0, delta * 6);
+      state.camera.position.x = THREE.MathUtils.lerp(state.camera.position.x, targetCamX, delta * 5);
+      state.camera.position.y = THREE.MathUtils.lerp(state.camera.position.y, targetCamY, delta * 5);
     }
 
     // 2. Spaceship Scroll Flight Path & Thruster Scale
@@ -823,10 +835,15 @@ function ForegroundSpaceScene({ scrollProgress, isReduced }: { scrollProgress: n
       sy = THREE.MathUtils.lerp(scrollSy, loopSy, mergeFactor);
       sz = THREE.MathUtils.lerp(scrollSz, loopSz, mergeFactor);
       
+      // Ship banking derived from scroll delta (velocity) to lean into the turn
+      // We calculate a pseudo-velocity from the loop t step
+      // In a real scenario you'd track scrollDelta, but here we can derive it from p.
+      const scrollVelocityBank = isReduced ? 0 : (state.pointer.x * -0.4); // Add pointer bank too
+
       sRotX = THREE.MathUtils.lerp(Math.sin(t * 2.0) * 0.03, loopRotX, mergeFactor);
       sRotY = THREE.MathUtils.lerp(-Math.PI * 0.4, loopRotY, mergeFactor);
       const factorSwoop = (p - 0.20) / 0.60;
-      sRotZ = THREE.MathUtils.lerp(-0.25 * Math.sin(factorSwoop * Math.PI * 2), loopRotZ, mergeFactor);
+      sRotZ = THREE.MathUtils.lerp(-0.25 * Math.sin(factorSwoop * Math.PI * 2), loopRotZ, mergeFactor) + scrollVelocityBank;
 
       targetScaleZ = THREE.MathUtils.lerp(1.2, loopScaleZ, mergeFactor);
       targetScaleXY = THREE.MathUtils.lerp(1.0, loopScaleXY, mergeFactor);
@@ -953,6 +970,7 @@ function ForegroundSpaceScene({ scrollProgress, isReduced }: { scrollProgress: n
             mipmapBlur
             kernelSize={KernelSize.LARGE}
           />
+          <Noise opacity={0.035} blendFunction={BlendFunction.OVERLAY} />
         </EffectComposer>
       )}
     </>

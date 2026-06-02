@@ -4,9 +4,12 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NAV_LINKS } from "@/lib/constants";
+import { SoundToggle } from "@/components/ui/SoundToggle";
+import { useSound } from "@/components/providers/SoundProvider";
 
 export function Navbar() {
   const pathname = usePathname();
+  const { playSfx } = useSound();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -61,7 +64,9 @@ export function Navbar() {
                   color: isActive(link.href) ? "var(--ink)" : "var(--ink-2)",
                   letterSpacing: "0.3px",
                 }}
+                onClick={() => playSfx("click")}
                 onMouseEnter={(e) => {
+                  playSfx("hover");
                   if (!isActive(link.href)) {
                     e.currentTarget.style.color = "var(--ink)";
                   }
@@ -89,13 +94,16 @@ export function Navbar() {
             ))}
           </nav>
 
-          {/* CTA */}
-          <div className="hidden sm:flex items-center gap-3 flex-shrink-0">
+          {/* CTA & Sound */}
+          <div className="hidden sm:flex items-center gap-6 flex-shrink-0">
+            <SoundToggle />
             <Link
               href="/contact"
               className="btn btn-solid px-6 py-2"
               data-magnetic
               data-cursor="hover"
+              onClick={() => playSfx("click")}
+              onMouseEnter={() => playSfx("hover")}
               style={{ background: "var(--accent)", color: "var(--bg)", fontSize: "0.9rem" }}
             >
               Get in touch
