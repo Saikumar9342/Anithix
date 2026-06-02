@@ -2,6 +2,7 @@
 
 import { useRef, useEffect } from "react";
 import { motion, useScroll, useTransform, useMotionValue } from "framer-motion";
+import { MaskHeading } from "@/components/animations/MaskHeading";
 
 const PRODUCTS = [
   { name: "Graviton", role: "AI Workspace", color: "#a78bfa", desc: "Multi-provider AI in one editorial interface." },
@@ -68,15 +69,26 @@ export function Hero() {
           }}
         />
 
+        {/* Scrim behind hero text */}
+        <div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
+          <div className="w-[800px] h-[800px] rounded-full" style={{ background: "radial-gradient(circle, rgba(8,8,10,0.55) 0%, transparent 60%)", filter: "blur(40px)" }} />
+        </div>
+
         {/* Hero headline */}
         <div
           ref={heroPanelRef}
           className="absolute inset-0 z-20 flex flex-col items-center justify-center pointer-events-none text-center px-6"
         >
-          <motion.h1
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.1, delay: 0.45 }}
+          <MaskHeading
+            text={
+              <>
+                We build<br />
+                <span style={{ color: "var(--accent)" }}>intelligent</span><br />
+                products.
+              </>
+            }
+            as="h1"
+            delay={0.45}
             style={{
               fontSize: "clamp(3.8rem, 8vw, 8rem)",
               fontWeight: 900,
@@ -84,13 +96,7 @@ export function Hero() {
               letterSpacing: "-0.04em",
               textShadow: "0 0 80px rgba(0,0,0,0.8)",
             }}
-          >
-            We build
-            <br />
-            <span style={{ color: "var(--accent)" }}>intelligent</span>
-            <br />
-            products.
-          </motion.h1>
+          />
           <motion.p
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -146,6 +152,8 @@ export function Hero() {
             width: "min(50vw, 580px)",
           }}
         >
+          {/* Scrim behind after-impact text */}
+          <div className="absolute inset-0 z-[-1] pointer-events-none" style={{ background: "radial-gradient(circle at right center, rgba(8,8,10,0.7) 0%, transparent 90%)" }} />
           {/* Label */}
           <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", marginBottom: "1.4rem" }}>
             <div style={{ width: "2rem", height: "1px", background: "#ff7b3a" }} />
@@ -158,13 +166,20 @@ export function Hero() {
           </div>
 
           {/* Headline */}
-          <h2 style={{
-            fontSize: "clamp(2.8rem, 4vw, 4.2rem)", fontWeight: 900,
-            lineHeight: 1.0, letterSpacing: "-0.04em", marginBottom: "1.4rem",
-          }}>
-            From collision,<br />
-            <span style={{ color: "#ff7b3a" }}>creation.</span>
-          </h2>
+          <MaskHeading
+            text={
+              <>
+                From collision,<br />
+                <span style={{ color: "#ff7b3a" }}>creation.</span>
+              </>
+            }
+            as="h2"
+            animateOnce={false}
+            style={{
+              fontSize: "clamp(2.8rem, 4vw, 4.2rem)", fontWeight: 900,
+              lineHeight: 1.0, letterSpacing: "-0.04em", marginBottom: "1.4rem",
+            }}
+          />
 
           <p style={{
             fontSize: "0.9rem", lineHeight: 1.7,
@@ -208,7 +223,7 @@ export function Hero() {
           </div>
 
           {/* CTA */}
-          <a href="#products" style={{
+          <a href="#products" data-magnetic data-cursor="hover" className="group" style={{
             display: "inline-flex", alignItems: "center", gap: "0.5rem",
             marginTop: "2rem", fontSize: "0.78rem", fontWeight: 700,
             letterSpacing: "0.12em", textTransform: "uppercase",
@@ -216,8 +231,14 @@ export function Hero() {
             padding: "0.85rem 1.8rem", borderRadius: "100px",
             pointerEvents: "auto", textDecoration: "none",
             width: "fit-content",
+            position: "relative",
+            overflow: "hidden"
           }}>
-            Explore the suite →
+            <span className="relative z-10 flex items-center gap-2">
+              Explore the suite 
+              <span className="inline-block transition-transform duration-300 group-hover:translate-x-1.5">→</span>
+            </span>
+            <div className="absolute inset-0 bg-white/20 translate-y-[100%] transition-transform duration-300 group-hover:translate-y-0" />
           </a>
         </div>
       </section>

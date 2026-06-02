@@ -6,6 +6,7 @@ import { SITE_CONFIG } from "@/lib/constants";
 import { useReveal } from "@/hooks/useReveal";
 import { JellyText } from "@/components/animations/JellyText";
 import { BlackHole } from "@/components/animations/BlackHole";
+import { MaskHeading } from "@/components/animations/MaskHeading";
 
 export function Contact() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -146,19 +147,30 @@ export function Contact() {
         <div className="wrap relative z-10 w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           
           {/* Left Column: Title (Span 5) */}
-          <div ref={revealRef} className="lg:col-span-5 flex flex-col items-start text-left">
-            <h2
-              className="display-massive"
+          <div ref={revealRef} className="lg:col-span-5 flex flex-col items-start text-left relative">
+            {/* Scrim behind text for contrast */}
+            <div className="absolute inset-0 z-[-1] pointer-events-none" style={{ transform: "scale(1.5)", background: "radial-gradient(circle at left center, rgba(8,8,10,0.65) 0%, transparent 70%)", filter: "blur(20px)" }} />
+            
+            <MaskHeading
+              text={
+                <>
+                  <JellyText text="Let's build" />
+                  <JellyText text="something great." style={{ color: "var(--accent)" }} />
+                </>
+              }
+              as="h2"
+              animateOnce={false}
               style={{
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "flex-start",
                 lineHeight: 1.0,
+                fontSize: "clamp(2.6rem, 6.5vw, 5.5rem)",
+                fontWeight: 600,
+                letterSpacing: "-0.035em",
+                textTransform: "uppercase",
               }}
-            >
-              <JellyText text="Let's build" />
-              <JellyText text="something great." style={{ color: "var(--accent)" }} />
-            </h2>
+            />
             <p
               className="lede reveal-d1"
               style={{
@@ -218,6 +230,7 @@ export function Contact() {
                   >
                     <div>
                       <label
+                        htmlFor="contact-name"
                         className="eyebrow"
                         style={{
                           display: "flex",
@@ -232,6 +245,7 @@ export function Contact() {
                         Name
                       </label>
                       <input
+                        id="contact-name"
                         type="text"
                         required
                         value={form.name}
@@ -254,6 +268,7 @@ export function Contact() {
                     </div>
                     <div>
                       <label
+                        htmlFor="contact-email"
                         className="eyebrow"
                         style={{
                           display: "flex",
@@ -268,6 +283,7 @@ export function Contact() {
                         Email
                       </label>
                       <input
+                        id="contact-email"
                         type="email"
                         required
                         value={form.email}
@@ -341,6 +357,7 @@ export function Contact() {
 
                   <div style={{ marginBottom: "2rem" }}>
                     <label
+                      htmlFor="contact-message"
                       className="eyebrow"
                       style={{
                         display: "flex",
@@ -355,6 +372,7 @@ export function Contact() {
                       Message
                     </label>
                     <textarea
+                      id="contact-message"
                       required
                       rows={4}
                       value={form.message}

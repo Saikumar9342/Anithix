@@ -46,15 +46,22 @@ export const viewport: Viewport = {
 import { Preloader } from "@/components/layout/Preloader";
 import { CosmicBackground } from "@/components/layout/CosmicBackground";
 import { WarpToTop } from "@/components/layout/WarpToTop";
+import { ReducedMotionProvider } from "@/components/providers/ReducedMotionProvider";
+import { CustomCursor } from "@/components/layout/CustomCursor";
+import { ScrollProgress } from "@/components/layout/ScrollProgress";
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${hankenGrotesk.variable} ${spaceGrotesk.variable}`}>
       <body suppressHydrationWarning>
-        <CosmicBackground />
-        <Preloader />
-        {children}
-        <WarpToTop />
+        <ReducedMotionProvider>
+          <CustomCursor />
+          <ScrollProgress />
+          <CosmicBackground />
+          <Preloader />
+          {children}
+          <WarpToTop />
+        </ReducedMotionProvider>
       </body>
     </html>
   );

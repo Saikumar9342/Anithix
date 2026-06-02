@@ -6,6 +6,7 @@ import { useGLTF, useAnimations, Environment } from "@react-three/drei";
 import { EffectComposer, Bloom, Vignette } from "@react-three/postprocessing";
 import { KernelSize } from "postprocessing";
 import * as THREE from "three";
+import { useReducedMotion } from "@/components/providers/ReducedMotionProvider";
 
 const SPACESHIP = "/models/spaceship.glb";
 const PLANET = "/models/planet.glb";
@@ -252,7 +253,7 @@ const DEBRIS_DATA = Array.from({ length: DEBRIS_COUNT }, (_, i) => {
 
 
 // ── Cinematic R3F Background Scene Controller ────────────────────────────────
-function BackgroundSpaceScene({ scrollProgress }: { scrollProgress: number }) {
+function BackgroundSpaceScene({ scrollProgress, isReduced }: { scrollProgress: number, isReduced: boolean }) {
   const planetRef = useRef<THREE.Group>(null);
   const asteroidRef = useRef<THREE.Group>(null);
   const asteroidGlowRef = useRef<THREE.Mesh>(null);
@@ -299,7 +300,7 @@ function BackgroundSpaceScene({ scrollProgress }: { scrollProgress: number }) {
 
     // 1. Planet
     if (planetRef.current) {
-      planetRef.current.rotation.y += delta * 0.05;
+      if (!isReduced) planetRef.current.rotation.y += delta * 0.05;
       const driftFactor = THREE.MathUtils.clamp(p / 0.20, 0, 1);
       const easedDrift = 1 - Math.pow(1 - driftFactor, 3);
       planetRef.current.position.x = THREE.MathUtils.lerp(PLANET_START.x, PLANET_END.x, easedDrift);
@@ -322,9 +323,11 @@ function BackgroundSpaceScene({ scrollProgress }: { scrollProgress: number }) {
       asteroidRef.current.visible = isAsteroidAlive;
       asteroidRef.current.position.set(ax, ay, az);
       asteroidRef.current.scale.setScalar(0.55);
-      const spin = 0.3 + easedAsteroid * 1.2;
-      asteroidRef.current.rotation.x += delta * spin;
-      asteroidRef.current.rotation.z += delta * spin * 0.6;
+      if (!isReduced) {
+        const spin = 0.3 + easedAsteroid * 1.2;
+        asteroidRef.current.rotation.x += delta * spin;
+        asteroidRef.current.rotation.z += delta * spin * 0.6;
+      }
     }
 
     if (asteroidGlowRef.current) {
@@ -420,7 +423,7 @@ function BackgroundSpaceScene({ scrollProgress }: { scrollProgress: number }) {
     // so the two canvases shake in perfect lockstep (no double-vision wobble).
     const shakeWindow = p > 0.13 && p < 0.18;
     const shakeEnv = shakeWindow ? Math.pow(1 - (p - 0.13) / 0.05, 2) : 0;
-    const shakeAmt = shakeEnv * 0.05;
+    const shakeAmt = isReduced ? 0 : shakeEnv * 0.05;
 
     if (shakeAmt > 0.0005) {
       state.camera.position.x = Math.sin(t * 55) * shakeAmt;
@@ -453,8 +456,10 @@ function BackgroundSpaceScene({ scrollProgress }: { scrollProgress: number }) {
           planetY + ry * radiusMultiplier,
           planetZ + rz * radiusMultiplier
         );
-        dr.rotation.x += delta * 1.5;
-        dr.rotation.y += delta * 0.8;
+        if (!isReduced) {
+          dr.rotation.x += delta * 1.5;
+          dr.rotation.y += delta * 0.8;
+        }
         dr.scale.setScalar(d.scale * scaleIn * PLANET_SCALE);
       }
     });
@@ -575,22 +580,24 @@ function BackgroundSpaceScene({ scrollProgress }: { scrollProgress: number }) {
       <Environment preset="night" />
 
       {/* Cinematic post-processing — bloom makes the explosion, lava-debris & planet glow */}
-      <EffectComposer multisampling={0}>
-        <Bloom
-          intensity={1.1}
-          luminanceThreshold={0.55}
-          luminanceSmoothing={0.3}
-          mipmapBlur
-          kernelSize={KernelSize.LARGE}
-        />
-        <Vignette eskil={false} offset={0.25} darkness={0.85} />
-      </EffectComposer>
+      {!isReduced && (
+        <EffectComposer multisampling={0}>
+          <Bloom
+            intensity={1.1}
+            luminanceThreshold={0.55}
+            luminanceSmoothing={0.3}
+            mipmapBlur
+            kernelSize={KernelSize.LARGE}
+          />
+          <Vignette eskil={false} offset={0.25} darkness={0.85} />
+        </EffectComposer>
+      )}
     </>
   );
 }
 
 // ── Cinematic R3F Foreground Scene Controller ────────────────────────────────
-function ForegroundSpaceScene({ scrollProgress }: { scrollProgress: number }) {
+function ForegroundSpaceScene({ scrollProgress, isReduced }: { scrollProgress: number, isReduced: boolean }) {
   const spaceshipRef = useRef<THREE.Group>(null);
   const thrustersRef = useRef<THREE.Group>(null);
   const laserRef      = useRef<THREE.Group>(null);
@@ -622,7 +629,7 @@ function ForegroundSpaceScene({ scrollProgress }: { scrollProgress: number }) {
     // 1. Camera Shake — identical t-driven formula to background = perfect lockstep
     const shakeWindow = p > 0.13 && p < 0.18;
     const shakeEnv = shakeWindow ? Math.pow(1 - (p - 0.13) / 0.05, 2) : 0;
-    const shakeAmt = shakeEnv * 0.05;
+    const shakeAmt = isReduced ? 0 : shakeEnv * 0.05;
 
     if (shakeAmt > 0.0005) {
       state.camera.position.x = Math.sin(t * 55) * shakeAmt;
@@ -937,15 +944,17 @@ function ForegroundSpaceScene({ scrollProgress }: { scrollProgress: number }) {
       <Environment preset="night" />
 
       {/* Bloom on foreground — makes laser beams + thruster flames glow hot */}
-      <EffectComposer multisampling={0}>
-        <Bloom
-          intensity={1.4}
-          luminanceThreshold={0.4}
-          luminanceSmoothing={0.4}
-          mipmapBlur
-          kernelSize={KernelSize.LARGE}
-        />
-      </EffectComposer>
+      {!isReduced && (
+        <EffectComposer multisampling={0}>
+          <Bloom
+            intensity={1.4}
+            luminanceThreshold={0.4}
+            luminanceSmoothing={0.4}
+            mipmapBlur
+            kernelSize={KernelSize.LARGE}
+          />
+        </EffectComposer>
+      )}
     </>
   );
 }
@@ -953,6 +962,7 @@ function ForegroundSpaceScene({ scrollProgress }: { scrollProgress: number }) {
 // ── Global Canvas Wrap Export with Split-Canvas Architecture ─────────────────
 export function SpaceCanvas() {
   const [scrollProgress, setScrollProgress] = useState(0);
+  const isReduced = useReducedMotion();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -983,7 +993,7 @@ export function SpaceCanvas() {
           dpr={[1, 2]}
         >
           <Suspense fallback={null}>
-            <BackgroundSpaceScene scrollProgress={scrollProgress} />
+            <BackgroundSpaceScene scrollProgress={scrollProgress} isReduced={isReduced} />
           </Suspense>
         </Canvas>
       </div>
@@ -1001,7 +1011,7 @@ export function SpaceCanvas() {
           dpr={[1, 2]}
         >
           <Suspense fallback={null}>
-            <ForegroundSpaceScene scrollProgress={scrollProgress} />
+            <ForegroundSpaceScene scrollProgress={scrollProgress} isReduced={isReduced} />
           </Suspense>
         </Canvas>
       </div>

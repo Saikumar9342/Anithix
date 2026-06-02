@@ -4,6 +4,7 @@ import { useRef, useState, useCallback, useEffect } from "react";
 import { motion, useScroll, useTransform, useSpring, useMotionValue } from "framer-motion";
 import { JellyText } from "@/components/animations/JellyText";
 import { WarpEffect } from "@/components/animations/WarpEffect";
+import { MaskHeading } from "@/components/animations/MaskHeading";
 
 function VisualShowcase({
   imageSrc,
@@ -289,14 +290,17 @@ function HorizontalSlide({
         
         {/* Left/Right Text Panel Wrapper */}
         <motion.div
-          className={`lg:col-span-5 flex flex-col items-start ${alignRight ? "lg:order-2" : "lg:order-1"}`}
+          className={`lg:col-span-5 flex flex-col items-start relative ${alignRight ? "lg:order-2" : "lg:order-1"}`}
           style={{
             x: textX,
             y: textY,
           }}
         >
+          {/* Scrim behind text for contrast */}
+          <div className="absolute inset-0 z-[-1] pointer-events-none" style={{ transform: "scale(1.5)", background: "radial-gradient(circle at center, rgba(8,8,10,0.7) 0%, transparent 65%)", filter: "blur(20px)" }} />
+
           {/* Cardless Clean Typography */}
-          <div className="w-full flex flex-col items-start text-left select-none relative">
+          <div className="w-full flex flex-col items-start text-left select-none relative z-10">
             <span
               style={{
                 fontSize: "0.75rem",
@@ -312,7 +316,10 @@ function HorizontalSlide({
               {String(index).padStart(2, "0")} // {title.toUpperCase()}
             </span>
 
-            <h3
+            <MaskHeading
+              text={title}
+              as="h3"
+              animateOnce={false}
               style={{
                 fontSize: "clamp(2.5rem, 5vw, 4.2rem)",
                 lineHeight: 1.05,
@@ -321,9 +328,7 @@ function HorizontalSlide({
                 letterSpacing: "-0.03em",
                 color: "#fff",
               }}
-            >
-              {title}
-            </h3>
+            />
 
             <p
               style={{

@@ -55,6 +55,8 @@ export function Navbar() {
                 key={link.href}
                 href={link.href}
                 className="text-sm font-400 transition-all duration-300 relative"
+                data-magnetic
+                data-cursor="hover"
                 style={{
                   color: isActive(link.href) ? "var(--ink)" : "var(--ink-2)",
                   letterSpacing: "0.3px",
@@ -92,6 +94,8 @@ export function Navbar() {
             <Link
               href="/contact"
               className="btn btn-solid px-6 py-2"
+              data-magnetic
+              data-cursor="hover"
               style={{ background: "var(--accent)", color: "var(--bg)", fontSize: "0.9rem" }}
             >
               Get in touch
