@@ -1,0 +1,28 @@
+export const PRODUCT_IDS = Object.freeze(['atom','orbis','graviton','lumen','forge','univault','pulse']);
+const enums = {
+  navigation:['sidebar','top','main','mega'],density:['compact','comfortable','spacious'],
+  radius:['square','soft','rounded'],layout:['balanced','media-first','list-first'],motion:['standard','reduced'],
+  cardStyle:['outlined','filled','elevated'],buttonStyle:['solid','outline'],inputStyle:['outlined','filled'],
+  tabStyle:['underline','pill','segmented'],chipStyle:['solid','outline'],modalStyle:['dialog','sheet'],
+  tableStyle:['plain','striped'],loadingStyle:['skeleton','spinner']
+};
+export const UI_ENUMS=Object.freeze(Object.fromEntries(Object.entries(enums).map(([k,v])=>[k,Object.freeze(v)])));
+export const MAX_UI_CHARS=16384;
+const map=(v)=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&(Object.getPrototypeOf(v)===Object.prototype||Object.getPrototypeOf(v)===null);
+export function validateUiProduct(v){
+  if(!map(v))throw Error('Invalid UI product');
+  const result={};
+  for(const key of Object.keys(v)){if(!Object.hasOwn(UI_ENUMS,key)||typeof v[key]!=='string'||!UI_ENUMS[key].includes(v[key]))throw Error('Unknown UI field or option');}
+  for(const key of Object.keys(UI_ENUMS))if(Object.hasOwn(v,key))result[key]=v[key];
+  return result;
+}
+export function validateUiProducts(v){
+  if(!map(v)||Object.keys(v).some(k=>!PRODUCT_IDS.includes(k)))throw Error('Unknown UI product');
+  return Object.fromEntries(PRODUCT_IDS.filter(k=>Object.hasOwn(v,k)).map(id=>[id,validateUiProduct(v[id])]));
+}
+export function validateUiSnapshot(v){
+  if(!map(v)||Object.keys(v).length!==4||!['schemaVersion','revision','publishedAt','products'].every(k=>Object.hasOwn(v,k))||v.schemaVersion!==1||!Number.isSafeInteger(v.revision)||v.revision<=0||typeof v.publishedAt!=='string'||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z$/.test(v.publishedAt)||new Date(v.publishedAt).toISOString()!==v.publishedAt)throw Error('Invalid UI snapshot');
+  const result={schemaVersion:1,revision:v.revision,publishedAt:v.publishedAt,products:validateUiProducts(v.products)};
+  if(JSON.stringify(result).length>MAX_UI_CHARS)throw Error('UI snapshot exceeds limit');
+  return result;
+}
