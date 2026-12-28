@@ -1,22 +1,3 @@
-"use client";
-
-import dynamic from "next/dynamic";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { SmoothScroll } from "@/components/layout/SmoothScroll";
-import { CursorGlowClient } from "@/components/animations/CursorGlowClient";
-
-const AILab = dynamic(() => import("@/components/sections/AILab").then((m) => ({ default: m.AILab })));
-
-export default function AILabPage() {
-  return (
-    <SmoothScroll>
-      <CursorGlowClient />
-      <Navbar />
-      <main style={{ paddingTop: "4.5rem" }}>
-        <AILab />
-      </main>
-      <Footer />
-    </SmoothScroll>
-  );
-}
+import {InfoPage,InfoCards} from '@/components/brand/InfoPage';
+export const metadata={title:'AI Lab'};
+export default function AILabPage(){return <InfoPage kicker="AI LAB / EXPLORATION" title="Curiosity into" accent="experiments" description="A space for product ideas and research directions. These are exploratory themes, not claims of trained proprietary models, production deployment or audited benchmarks."><InfoCards items={[{label:'EXPLORATION',title:'Conversational interfaces',description:'Study responsive chats, streaming answers, provider switching and clear error states.'},{label:'EXPLORATION',title:'Creative workflows',description:'Explore idea generation, media review and human approval before publishing.'},{label:'EXPLORATION',title:'Developer-assisted creation',description:'Investigate code and scaffolding workflows with explicit developer review.'},{label:'EXPLORATION',title:'Personal organization',description:'Develop intuitive ways to plan, review and track personal information while minimizing exposure.'}]}/></InfoPage>}

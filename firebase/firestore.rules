@@ -1,0 +1,97 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function googleVerified() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function ownerRecord() {
+      let record = get(/databases/$(database)/documents/brandOwners/$(request.auth.uid)).data;
+      return record.enabled == true && record.uid == request.auth.uid;
+    }
+    function isOwner() { return googleVerified() && ownerRecord(); }
+    function color(c) { return c is string && c.matches('^#[0-9a-fA-F]{6}$'); }
+    // Exact keys without paired hasAll/hasOnly calls: every required property is
+    // accessed and type/enum checked; the map cardinality excludes unknown fields.
+    function safeProduct(p) {
+      let icon = p.get('iconPng', '');
+      let name = p.displayName;
+      let description = p.description;
+      return p is map && p.size() == (icon == '' ? 7 : 8)
+        && name is string && name.size() > 0 && name.size() <= 32
+        && description is string && description.size() > 0 && description.size() <= 240
+        && p.iconKey in ['atom','orbit','gravity','layers','vault','gamepad','book','file','spark','glance']
+        && color(p.primaryColor) && color(p.accentColor)
+        && p.headingFont in ['jersey-15','system'] && p.motion in ['standard','reduced']
+        && (icon == '' || (icon is string && icon.size() <= 24576 && icon.matches('^data:image/png;base64,iVBORw0KGgo[A-Za-z0-9+/]*={0,2}$')));
+    }
+    function approvedId(id) { return id in ['atom','orbis','graviton','lumen','forge','univault','pulse']; }
+    function stageMatches(uid, id, base, product) {
+      let d = get(/databases/$(database)/documents/brandDraftStage/$(uid)/products/$(id)).data;
+      return d.baseRevision == base && d.product == product;
+    }
+    function stagedProducts(uid, base, p) {
+      return p is map && p.size() == 7
+        && stageMatches(uid,'atom',base,p.atom) && stageMatches(uid,'orbis',base,p.orbis)
+        && stageMatches(uid,'graviton',base,p.graviton) && stageMatches(uid,'lumen',base,p.lumen)
+        && stageMatches(uid,'forge',base,p.forge) && stageMatches(uid,'univault',base,p.univault)
+        && stageMatches(uid,'pulse',base,p.pulse);
+    }
+    function snapshotMetadata(s) {
+      return s.size() == 5 && s.schemaVersion == 1 && s.revision is int && s.revision > 0
+        && s.versionId is string && s.versionId.matches('^[A-Za-z0-9_-]{1,64}$')
+        && s.publishedAt == request.time && s.products is map;
+    }
+    function nextRevision(s) {
+      return (!exists(/databases/$(database)/documents/brandPublished/current) && s.revision == 1)
+        || (exists(/databases/$(database)/documents/brandPublished/current)
+            && s.revision == get(/databases/$(database)/documents/brandPublished/current).data.revision + 1);
+    }
+    function draftMatches(s) {
+      let draft = get(/databases/$(database)/documents/brandDrafts/$(request.auth.uid)).data;
+      return draft.schemaVersion == 1 && draft.baseRevision == s.revision - 1 && draft.products == s.products;
+    }
+    function validDraft(uid,d) {
+      return d.size() == 4 && d.schemaVersion == 1 && d.baseRevision is int && d.baseRevision >= 0
+        && d.updatedAt == request.time && stagedProducts(uid,d.baseRevision,d.products);
+    }
+    match /brandOwners/{uid} {
+      allow get: if googleVerified() && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+    // Each staging write is independently validated; staged products are not
+    // public and never visible as the saved owner draft until all seven match.
+    match /brandDraftStage/{uid}/products/{productId} {
+      allow get: if isOwner() && request.auth.uid == uid && approvedId(productId);
+      allow list, delete: if false;
+      allow create, update: if isOwner() && request.auth.uid == uid && approvedId(productId)
+        && request.resource.data.size() == 2
+        && request.resource.data.baseRevision is int && request.resource.data.baseRevision >= 0
+        && safeProduct(request.resource.data.product);
+    }
+    match /brandDrafts/{uid} {
+      allow get: if isOwner() && request.auth.uid == uid;
+      allow list: if false;
+      allow create, update: if isOwner() && request.auth.uid == uid && validDraft(uid,request.resource.data);
+      allow delete: if false;
+    }
+    match /brandPublished/current {
+      allow get: if true;
+      allow list, delete: if false;
+      // A publication must be identical to a previously validated owner draft.
+      // Do not re-run all seven nested product checks twice in each atomic pair:
+      // Firestore caps per-request rule expression evaluation at 1,000.
+      allow create, update: if isOwner() && snapshotMetadata(request.resource.data) && nextRevision(request.resource.data)
+        && draftMatches(request.resource.data)
+        && !exists(/databases/$(database)/documents/brandVersions/$(request.resource.data.versionId))
+        && getAfter(/databases/$(database)/documents/brandVersions/$(request.resource.data.versionId)).data == request.resource.data;
+    }
+    match /brandVersions/{versionId} {
+      allow get, list: if isOwner();
+      allow create: if isOwner() && snapshotMetadata(request.resource.data) && request.resource.data.versionId == versionId
+        && getAfter(/databases/$(database)/documents/brandPublished/current).data == request.resource.data;
+      allow update, delete: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

@@ -1,22 +1,4 @@
-"use client";
-
-import dynamic from "next/dynamic";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { SmoothScroll } from "@/components/layout/SmoothScroll";
-import { CursorGlowClient } from "@/components/animations/CursorGlowClient";
-
-const Ecosystem = dynamic(() => import("@/components/sections/Ecosystem").then((m) => ({ default: m.Ecosystem })));
-
-export default function EcosystemPage() {
-  return (
-    <SmoothScroll>
-      <CursorGlowClient />
-      <Navbar />
-      <main style={{ paddingTop: "4.5rem" }}>
-        <Ecosystem />
-      </main>
-      <Footer />
-    </SmoothScroll>
-  );
-}
+import {InfoPage,InfoCards} from '@/components/brand/InfoPage';
+import {ProductAtlas} from '@/components/brand/ProductAtlas';
+export const metadata={title:'Ecosystem'};
+export default function EcosystemPage(){return <InfoPage kicker="CONNECTED BY DESIGN" title="Different tools." accent="One language" description="A coherent product family, with distinct identities and a shared visual foundation. Each tool keeps its own purpose and workflow. This is a design ecosystem, not a claim of shared accounts or synchronized private data."><InfoCards items={[{label:'IDENTITY',title:'Shared signatures',description:'Jersey 15 brand typography, consistent interaction patterns and a recognizable design system.'},{label:'WORKFLOWS',title:'Independent products',description:'Creators, developers and learners can discover the tool that serves their particular need.'},{label:'RELEASES',title:'Clear availability',description:'Product previews and prototypes are labeled separately from available experiences. Proposed subdomains are not live links.'}]}/><ProductAtlas/></InfoPage>}

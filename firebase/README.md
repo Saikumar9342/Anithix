@@ -1,0 +1,21 @@
+# Firebase brand adapter
+
+Only configured dedicated `anithix-studio` Spark project. `.env.local` values are the registered web app settings, not service account credentials:
+- `NEXT_PUBLIC_ANITHIX_BRAND_CLOUD=1`
+- `NEXT_PUBLIC_FIREBASE_API_KEY=...`
+- `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=anithix-studio.firebaseapp.com`
+- `NEXT_PUBLIC_FIREBASE_PROJECT_ID=anithix-studio`
+- `NEXT_PUBLIC_FIREBASE_APP_ID=...`
+
+Never set `NEXT_PUBLIC_ANITHIX_BRAND_PREVIEW=1` in production. Real cloud admin route renders sign-in before owner authorization; official Google provider only. Firebase Client SDK initialized lazily, session-only authentication persistence; no analytics/Storage/billing. Existing private user app data is not part of the brand service. Browser does not know service credentials. Do not copy Firebase Admin credentials into client env. Before ANY writes, owner must sign in using the verified intended account and the exact UID must be manually verified in Firebase Auth; trusted console/Admin SDK then provisions only `brandOwners/{verifiedOwnerUid}` with `{ uid: verifiedOwnerUid, enabled: true }`. Never let a client create membership or infer owner from email. The dedicated Firestore rules passed the emulator suite and are activated with explicit owner approval. Owner sign-in and private draft persistence were verified. Keep all other projects and data untouched. Do not use a public wildcard write rule. A configured environment or login does not imply owner permission. The app's Cloud controls remain blocked until actual membership verified.
+
+Current schema aligns with `brand-consumer.mjs`: displayName, description, local icon key, primaryColor, accentColor, headingFont, motion. Real published doc adds only immutable version ID and native server timestamp, filtered by same-origin `GET /api/brand/v1` to the consumer's schema/versioned JSON. The 7 approved public IDs are the entire hosted schema; preview-only/private app IDs cannot be published by the rules. No untrusted remote URLs, executable markup or arbitrary CSS, no account records. Local full preview has extra background/surface/text/radius tokens that are NOT transmitted by the hosted MVP. Hosted icon uploads use optional iconPng in compact metadata; no Firebase Storage or Blaze needed.
+
+A draft save stages 7 independently validated owner-only product records; the final owner-only draft snapshot is written only when all seven staged records exactly match its revision and contents. Partial or concurrent staging mismatch cannot change the prior saved draft. This keeps strict validation within Firestore’s 1,000-expression budget. A publish is a single owner-authorized Firestore transaction writing `brandPublished/current` and a new immutable version; it must match the saved owner draft and increment the version. Rules use `getAfter` to require the matching immutable snapshot in the same transaction. A restore creates a new revision; existing history is never rewritten. Public endpoint uses bounded same-origin consumer with safe fallback when config/server/rules unavailable. No auth tokens sent to public fetch route. Check project configuration, registered exact authorized origins, local contract tests, Firestore emulator allow/deny tests, then authenticated owner sign-in and live owner-only draft/publish/restore in an isolated test environment before deploying to production. No live rule write or auth test happened in this patch.
+
+Local-only verification (requires an official Firebase CLI version compatible with your installed Java; latest CLI currently requires Java 25, the older CLI supports Java 21; and rules-unit-testing v5):
+`npm install --no-save --package-lock=false firebase-tools@14.22.0 @firebase/rules-unit-testing@5`
+`npx firebase emulators:exec --project demo-anithix-brand --config firebase/emulator.json --only firestore "node --test firebase/rules.test.mjs"`
+The project ID starts with demo- and the tests seed only the local emulator via its security-rules-disabled test harness.
+
+Optional compact iconPng: browser re-encodes trusted raster pixels to a bounded 128×128 PNG, server/consumer validates structure; rules enforce exact field names, type, size and PNG base64 signature prefix. Rules do not decode PNG or independently validate CRC; readers reject malformed payloads. No paid storage.

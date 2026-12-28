@@ -1,0 +1,1 @@
+Source release candidate for Anithix Studio. Public product catalog contains seven verified descriptions. Private preview data excluded. Firebase owner sign-in and private draft persistence verified; no product deployment or domain cutover in this branch. See firebase/README.md for configuration and tests.

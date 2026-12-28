@@ -17,7 +17,9 @@
   --ink-5:  rgba(245,244,242,0.12);
   --accent: #c4bcff;
   --live:   #86d2a4;
-  --font:   var(--font-hanken), "Hanken Grotesk", system-ui, -apple-system, sans-serif;
+  --font: system-ui, -apple-system, sans-serif;
+  --font-space: "Space Grotesk";
+  --font-display: var(--font-jersey), system-ui, sans-serif;
   --mono:   ui-monospace, "SF Mono", "Geist Mono", Menlo, monospace;
   --maxw:   1440px;
   --pad:    clamp(1.25rem, 4vw, 3.5rem);
@@ -404,3 +406,6 @@ img, canvas { display: block; max-width: 100%; }
   from { transform: rotate(0deg); }
   to { transform: rotate(-360deg); }
 }
+
+.display,.display-massive,.h-sec,h1,h2 { font-family: var(--font-display); font-weight:400; }
+@media (prefers-reduced-motion:reduce){ *, *::before,*::after {scroll-behavior:auto !important;animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;} }

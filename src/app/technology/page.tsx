@@ -1,22 +1,3 @@
-"use client";
-
-import dynamic from "next/dynamic";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { SmoothScroll } from "@/components/layout/SmoothScroll";
-import { CursorGlowClient } from "@/components/animations/CursorGlowClient";
-
-const Technology = dynamic(() => import("@/components/sections/Technology").then((m) => ({ default: m.Technology })));
-
-export default function TechnologyPage() {
-  return (
-    <SmoothScroll>
-      <CursorGlowClient />
-      <Navbar />
-      <main style={{ paddingTop: "4.5rem" }}>
-        <Technology />
-      </main>
-      <Footer />
-    </SmoothScroll>
-  );
-}
+import {InfoPage,InfoCards} from '@/components/brand/InfoPage';
+export const metadata={title:'Technology'};
+export default function TechnologyPage(){return <InfoPage kicker="TECHNOLOGY" title="A thoughtful" accent="stack" description="Product stacks vary with the problem. The technologies below describe approaches used across the inspected projects, not a guarantee that every product uses every technology."><InfoCards items={[{label:'FRONTEND',title:'Responsive application interfaces',description:'React, Next.js and TypeScript for web experiences; Flutter for selected mobile prototypes.'},{label:'SERVICES',title:'Purpose-built APIs',description:'Node.js, Express and FastAPI support selected product workflows.'},{label:'DATA',title:'Structured persistence',description:'PostgreSQL, Supabase and Firebase are used in selected projects. Account and product data remain separated by application.'},{label:'AI',title:'Model integrations',description:'Selected products integrate configured model providers, including local model runtimes. Availability depends on setup.'},{label:'OPERATIONS',title:'Release and review',description:'Validate builds, retain sensible fallbacks, and review permissions before exposing new capabilities.'}]}/></InfoPage>}

@@ -1,22 +1,3 @@
-"use client";
-
-import dynamic from "next/dynamic";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { SmoothScroll } from "@/components/layout/SmoothScroll";
-import { CursorGlowClient } from "@/components/animations/CursorGlowClient";
-
-const Founder = dynamic(() => import("@/components/sections/Founder").then((m) => ({ default: m.Founder })));
-
-export default function FounderPage() {
-  return (
-    <SmoothScroll>
-      <CursorGlowClient />
-      <Navbar />
-      <main style={{ paddingTop: "4.5rem" }}>
-        <Founder />
-      </main>
-      <Footer />
-    </SmoothScroll>
-  );
-}
+import {InfoPage,InfoCards,InfoLink} from '@/components/brand/InfoPage';
+export const metadata={title:'Founder'};
+export default function FounderPage(){return <InfoPage kicker="BEHIND THE STUDIO" title="Ideas into" accent="practice" description="Anithix brings a developer's curiosity to product design: build, test, learn and iterate."><InfoCards items={[{label:'ENGINEERING',title:'Build from the interface outward',description:'Treat user experience, visual design, accessible controls and reliable implementation as one craft.'},{label:'EXPERIMENTS',title:'Learn by creating',description:'Explore AI-assisted products and developer utilities through practical prototypes.'},{label:'GROWTH',title:'Improve in public',description:'A product release status should tell users what is available today and what remains an exploration.'}]}/><div className="info-cta"><div><h2>See the work.</h2><p>Projects and their current states are documented in the catalog.</p></div><InfoLink href="/products">Explore projects</InfoLink></div></InfoPage>}

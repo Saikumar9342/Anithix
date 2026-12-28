@@ -1,22 +1,3 @@
-"use client";
-
-import dynamic from "next/dynamic";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { SmoothScroll } from "@/components/layout/SmoothScroll";
-import { CursorGlowClient } from "@/components/animations/CursorGlowClient";
-
-const About = dynamic(() => import("@/components/sections/About").then((m) => ({ default: m.About })));
-
-export default function AboutPage() {
-  return (
-    <SmoothScroll>
-      <CursorGlowClient />
-      <Navbar />
-      <main style={{ paddingTop: "4.5rem" }}>
-        <About />
-      </main>
-      <Footer />
-    </SmoothScroll>
-  );
-}
+import {InfoPage,InfoCards,InfoLink} from '@/components/brand/InfoPage';
+export const metadata={title:'About'};
+export default function AboutPage(){return <InfoPage kicker="THE STUDIO" title="Built around" accent="people" description="Anithix is an independent studio exploring intelligent, useful software. Our products span creative workflows, AI workspaces, developer tools and personal productivity."><InfoCards items={[{label:'PURPOSE',title:'Useful before impressive',description:'Start with a real workflow, understand the person using it, and design a focused experience.'},{label:'CRAFT',title:'Clarity at every screen',description:'Thoughtful typography, sensible motion and responsive interfaces should make tools easier to understand and use.'},{label:'TRUST',title:'People remain in control',description:'Approvals, clear feedback and honest product status matter more than claims of automation or maturity.'}]}/><div className="info-cta"><div><h2>Discover the products.</h2><p>See each product's current status and illustrated workflow.</p></div><InfoLink href="/products">Explore the catalog</InfoLink></div></InfoPage>}

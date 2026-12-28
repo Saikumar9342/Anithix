@@ -1,20 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Hanken_Grotesk, Space_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
+import "@fontsource/space-grotesk/400.css";
 import "./globals.css";
-
-const hankenGrotesk = Hanken_Grotesk({
-  variable: "--font-hanken",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
-  display: "swap",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
+import "./brand.css";
+const jersey = localFont({src:"./fonts/Jersey15-Regular.ttf",variable:"--font-jersey",weight:"400",display:"swap"});
 
 export const metadata: Metadata = {
   title: {
@@ -43,28 +32,12 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-import { Preloader } from "@/components/layout/Preloader";
-import { CosmicBackground } from "@/components/layout/CosmicBackground";
-import { WarpToTop } from "@/components/layout/WarpToTop";
-import { ReducedMotionProvider } from "@/components/providers/ReducedMotionProvider";
-import { SoundProvider } from "@/components/providers/SoundProvider";
-import { CustomCursor } from "@/components/layout/CustomCursor";
-import { ScrollProgress } from "@/components/layout/ScrollProgress";
-
+import { BrandProvider } from "@/components/brand/BrandProvider";
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${hankenGrotesk.variable} ${spaceGrotesk.variable}`}>
+    <html lang="en" className={jersey.variable}>
       <body suppressHydrationWarning>
-        <ReducedMotionProvider>
-          <SoundProvider>
-            <CustomCursor />
-            <ScrollProgress />
-            <CosmicBackground />
-            <Preloader />
-            {children}
-            <WarpToTop />
-          </SoundProvider>
-        </ReducedMotionProvider>
+        <BrandProvider>{children}</BrandProvider>
       </body>
     </html>
   );

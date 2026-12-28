@@ -1,0 +1,3 @@
+import {notFound} from 'next/navigation';import {catalogForPreview,type ProductId} from '@/lib/brand-manifest';import {BrandHeader,BrandFooter} from '@/components/brand/BrandChrome';import {ProductDetail} from '@/components/brand/ProductAtlas';
+export function generateStaticParams(){return catalogForPreview().map(p=>({id:p.id}))}
+export default async function ProductPage({params}:{params:Promise<{id:string}>}){const {id}=await params; if(!catalogForPreview().some(p=>p.id===id))notFound();return <div className="brand-page"><BrandHeader/><main className="brand-main"><ProductDetail id={id as ProductId}/></main><BrandFooter/></div>}

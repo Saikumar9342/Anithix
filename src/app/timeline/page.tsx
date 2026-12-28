@@ -1,22 +1,3 @@
-"use client";
-
-import dynamic from "next/dynamic";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { SmoothScroll } from "@/components/layout/SmoothScroll";
-import { CursorGlowClient } from "@/components/animations/CursorGlowClient";
-
-const Timeline = dynamic(() => import("@/components/sections/Timeline").then((m) => ({ default: m.Timeline })));
-
-export default function TimelinePage() {
-  return (
-    <SmoothScroll>
-      <CursorGlowClient />
-      <Navbar />
-      <main style={{ paddingTop: "4.5rem" }}>
-        <Timeline />
-      </main>
-      <Footer />
-    </SmoothScroll>
-  );
-}
+import {InfoPage,InfoCards,InfoLink} from '@/components/brand/InfoPage';
+export const metadata={title:'Roadmap'};
+export default function TimelinePage(){return <InfoPage kicker="ROADMAP" title="Build, review," accent="grow" description="A living product studio. The roadmap separates publicly available experiences, developing prototypes and plans that still need verification."><InfoCards items={[{label:'AVAILABLE',title:'Orbis and Graviton',description:'Explore the existing public hosts. Each product has its own separate experience and requirements.'},{label:'IN REVIEW',title:'More tools in the catalog',description:'The portfolio, career and developer tools have local or preview workflows. Their proposed subdomains are not confirmed launches.'},{label:'PLANNED',title:'Shared brand control',description:'Centralized visual metadata and controlled releases are in development. Live owner authorization and publication need independent verification.'}]}/><div className="info-cta"><div><h2>Track product availability.</h2><p>Explore the catalog for each individual state.</p></div><InfoLink href="/products">View products</InfoLink></div></InfoPage>}
