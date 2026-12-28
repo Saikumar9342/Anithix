@@ -1,6 +1,7 @@
 import {PRODUCT_IDS,validateUiProducts,validateUiSnapshot,type UiProducts,type UiSnapshot,type UiProductId} from './ui-contract/ui-consumer.mjs';
 export const UI_CLOUD_ENABLED=process.env.NEXT_PUBLIC_ANITHIX_UI_CLOUD==='1';
 export const ORBIS_READY=process.env.NEXT_PUBLIC_ANITHIX_UI_ORBIS_READY==='1';
+export const EXPANDED_UI_READY=process.env.NEXT_PUBLIC_ANITHIX_UI_EXPANDED_READY==='1';
 export type CompleteUiProducts=Required<UiProducts>;
 export function emptyUiProducts():CompleteUiProducts{return Object.fromEntries(PRODUCT_IDS.map(id=>[id,{}])) as CompleteUiProducts}
 export function validateCompleteUiProducts(value:unknown):CompleteUiProducts {
