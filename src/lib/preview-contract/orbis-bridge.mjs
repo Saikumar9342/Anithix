@@ -1,0 +1,23 @@
+import {validateUiProduct} from '../ui-contract/ui-consumer.mjs';
+export const ORBIS_ORIGIN='https://orbis.anithix.com';
+export const STUDIO_ORIGIN='https://studio.anithix.com';
+export const BRIDGE_VERSION=1;
+const PRODUCT='orbis';
+const nonceOk=n=>typeof n==='string'&&/^[a-f0-9]{32}$/.test(n);
+const requestOk=n=>Number.isSafeInteger(n)&&n>0;
+const exact=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
+const base=['type','schemaVersion','nonce','productId'];
+export function previewUrl(nonce){if(!nonceOk(nonce))throw Error('Invalid preview nonce');const url=new URL('/studio-preview',ORBIS_ORIGIN);url.searchParams.set('nonce',nonce);return url.href}
+export function buildPreviewConfig(nonce,requestId,mode,settings){
+ if(!nonceOk(nonce)||!requestOk(requestId)||!['draft','published'].includes(mode))throw Error('Invalid preview message');
+ const config=mode==='draft'?validateUiProduct(settings):null;
+ return {type:'ANITHIX_UI_PREVIEW_CONFIG',schemaVersion:BRIDGE_VERSION,nonce,productId:PRODUCT,requestId,mode,config};
+}
+export function readPreviewEvent(event,frameWindow,nonce,pendingRequest){
+ if(!frameWindow||!nonceOk(nonce)||event?.origin!==ORBIS_ORIGIN||event.source!==frameWindow)return null;
+ const d=event.data;
+ if(!d||d.schemaVersion!==BRIDGE_VERSION||d.nonce!==nonce||d.productId!==PRODUCT)return null;
+ if(d.type==='ANITHIX_UI_PREVIEW_READY'&&exact(d,base))return 'ready';
+ if(d.type==='ANITHIX_UI_PREVIEW_APPLIED'&&exact(d,[...base,'requestId'])&&requestOk(d.requestId)&&d.requestId===pendingRequest)return 'applied';
+ return null;
+}
