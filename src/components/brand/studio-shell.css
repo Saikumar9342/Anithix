@@ -1,0 +1,25 @@
+.studio-shell.brand-page{background:#0b0e16;overflow:clip;min-height:100dvh}
+.studio-shell-top{height:61px;position:sticky;top:0;z-index:60;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #344259;padding:0 clamp(10px,2.4vw,40px);background:#111925}
+.studio-shell-brand,.studio-shell-end{display:flex;align-items:center;gap:10px;flex:none}.studio-shell-brand .brand-wordmark{font-size:1.75rem}.studio-shell-label{font-size:.65rem;letter-spacing:.11em;color:#b8c8e0;border-left:1px solid #4b5a72;padding-left:10px}
+.studio-shell-top nav{display:flex;gap:4px;align-items:center;border:1px solid #39455d;border-radius:9px;padding:4px;background:#0b1320}
+.studio-shell-top nav a{display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 13px;min-height:34px;color:#b7c8de;font-size:.8rem;border-radius:6px;white-space:nowrap}
+.studio-shell-top nav a[aria-current=page]{background:#343b58;color:#f1e9ff}
+.studio-private{display:flex;align-items:center;gap:5px;color:#a6e7d3;font-size:.72rem}
+.studio-help{position:relative}.studio-help summary{display:flex;list-style:none;align-items:center;justify-content:center;border:1px solid #40506a;background:#1b2738;border-radius:8px;color:#c5d5eb;width:36px;height:36px;cursor:pointer}.studio-help summary::-webkit-details-marker{display:none}.studio-help summary:focus-visible{outline:2px solid #c4baff;outline-offset:3px}.studio-help>div{position:absolute;right:0;top:42px;width:min(285px,calc(100vw - 24px));padding:15px;border:1px solid #576783;border-radius:10px;background:#192536;color:#c5d4e9;box-shadow:0 15px 30px #0008;font-size:.76rem}.studio-help p{margin-top:7px;line-height:1.55}
+.studio-shell .studio-shell-main{max-width:1760px;padding:17px clamp(10px,2.4vw,40px) 36px}
+.studio-shell .ui-console-heading h1,.studio-shell .admin-lead h1{font-size:clamp(2.2rem,3.5vw,3.35rem)}
+.studio-shell .ui-console-heading p{margin:4px 0}.studio-shell .ui-back{display:none}
+.studio-shell .ui-studio-v2 .ui-toolbar,.studio-shell .admin-console .admin-actions{top:61px}
+.studio-shell .ui-studio-v2 .ui-canvas,.studio-shell .ui-product-tree,.studio-shell .ui-studio-v2 .ui-inspector,.studio-shell .admin-console .admin-preview,.studio-shell .admin-console .admin-products{top:130px}
+.studio-shell .ui-studio-v2 .ui-inspector{max-height:calc(100dvh - 145px)}
+.studio-shell .ui-studio-v2 .ui-workbench{min-height:515px}
+.studio-shell .ui-toolbar-product select{min-height:33px;background:#1a2637;border:1px solid #435370;color:#e7edf9;border-radius:6px;padding:5px 9px;font-size:.8rem;width:135px;max-width:100%}
+.ui-property-tabs{display:flex;flex-wrap:wrap;gap:5px;margin:13px 0 6px}
+.ui-property-tabs button{padding:6px 8px;min-height:35px;flex:1 1 45%;background:#1b283b;color:#b9c8db;border:1px solid #394a62;border-radius:6px;font-size:.73rem;text-align:center}
+.ui-property-tabs button[aria-pressed=true]{color:#f0eaff;border-color:#786fa5;background:#303a56}
+.studio-shell .ui-inspector fieldset .ui-field-help{display:block}
+.studio-shell .ui-inspector fieldset label{margin:12px 0}.studio-shell .ui-inspector fieldset>legend{font-size:.71rem}
+.studio-shell .ui-history{margin-top:18px}
+@media(max-width:1100px){.studio-shell .ui-studio-v2 .ui-canvas,.studio-shell .ui-product-tree,.studio-shell .ui-studio-v2 .ui-inspector,.studio-shell .admin-console .admin-preview,.studio-shell .admin-console .admin-products{top:auto;max-height:none}.studio-shell .ui-studio-v2 .ui-inspector fieldset{display:block;width:100%;margin-right:0}.studio-shell .ui-property-tabs button{flex:1 1 20%}}
+@media(max-width:700px){.studio-shell-top{height:55px;gap:7px;padding:0 9px}.studio-shell-brand{gap:5px}.studio-shell-brand .brand-wordmark{font-size:1.42rem}.studio-shell-label,.studio-private{display:none}.studio-shell-top nav{gap:2px;padding:3px}.studio-shell-top nav a{padding:6px 9px;min-height:35px;font-size:.72rem}.studio-shell-top nav a svg{width:15px}.studio-shell-end{gap:3px}.studio-shell .ui-studio-v2 .ui-toolbar,.studio-shell .admin-console .admin-actions{top:55px}.studio-shell .ui-studio-v2 .ui-product-tree{display:none}.studio-shell .ui-studio-v2 .ui-canvas{border-radius:13px 13px 0 0}.studio-shell .ui-studio-v2 .ui-workbench{min-height:0}.studio-shell .ui-toolbar-product select{max-width:105px;width:auto}.studio-shell .ui-studio-v2 .ui-console-heading h1{font-size:2.5rem}.studio-shell .ui-property-tabs button{flex:1 1 44%}}
+@media(prefers-reduced-motion:reduce){.studio-shell *{animation:none!important;transition:none!important}}

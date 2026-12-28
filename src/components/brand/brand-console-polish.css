@@ -1,0 +1,36 @@
+/* Align Identity & Branding with UI Studio without changing configuration actions. */
+.brand-page:has(.admin-console){overflow:clip;background:#0b0e16}
+.brand-page:has(.admin-console) .admin-main{max-width:1760px;padding-inline:clamp(12px,2.4vw,40px);padding-top:28px}
+.admin-console .admin-lead{align-items:center}
+.admin-console .admin-lead h1{font-size:clamp(2.9rem,4.7vw,4.7rem);line-height:.92}
+.admin-console .admin-lead p:not(.brand-kicker){font-size:.87rem;line-height:1.45;margin:13px 0 8px}
+.admin-console .admin-lead .brand-kicker{margin:0 0 12px;font-size:.68rem}
+.admin-console .admin-status{min-width:145px;padding:11px 14px;background:#151e2d;border:1px solid #37465e}
+.admin-console .admin-status strong{font-size:2.15rem}
+.admin-console .demo-notice,.admin-console .admin-message{margin:12px 0;padding:10px 13px;min-height:40px}
+.admin-console .admin-actions{position:sticky;top:0;z-index:20;margin:10px 0;padding:8px;background:#111925;border:1px solid #35435a;border-radius:11px;box-shadow:0 7px 20px #0004}
+.admin-console .admin-actions button{min-height:40px;font-size:.78rem;padding:10px 13px}
+.admin-console .publish-review{position:relative;z-index:24}
+.admin-console .admin-layout{gap:0;grid-template-columns:minmax(160px,205px) minmax(0,.86fr) minmax(0,1.14fr);border:1px solid #2e3c51;border-radius:13px;background:#141d2b;align-items:start}
+.admin-console .admin-products,.admin-console .admin-fields,.admin-console .admin-preview{border:0;border-radius:0;background:#141d2b;padding:15px;min-width:0}
+.admin-console .admin-products{border-right:1px solid #2e3c51;border-top-left-radius:13px;border-bottom-left-radius:13px;padding:12px}
+.admin-console .admin-preview{border-left:1px solid #2e3c51;border-radius:0 13px 13px 0;background:#101824;background-image:radial-gradient(#60789e35 1px,transparent 1px);background-size:18px 18px}
+.admin-console .admin-section-title{margin-bottom:12px;font-size:.69rem;letter-spacing:.08em;color:#c1cfe6;padding-bottom:10px;border-bottom:1px solid #35435b}
+.admin-console .admin-products button{min-height:47px;padding:8px 7px;border-radius:7px;transition:background .18s}
+.admin-console .admin-products button:hover{background:#253348}
+.admin-console .admin-products button[aria-pressed=true]{background:#2a304b;border-color:#726c9a}
+.admin-console .admin-products button b{font-size:.81rem}
+.admin-console .admin-fields label{font-size:.78rem;margin:9px 0}
+.admin-console .admin-fields label>input:not([type=range]),.admin-console .admin-fields select,.admin-console .admin-fields textarea{background:#1a2737;border:1px solid #43536c;border-radius:7px;color:#e9f0fb}
+.admin-console .admin-fields label>input:not([type=range]),.admin-console .admin-fields select{min-height:39px;height:auto}
+.admin-console .admin-fields small{font-size:.7rem;line-height:1.45;color:#adbed7}
+.admin-console .icon-control{gap:9px;flex-wrap:wrap;margin:11px 0}
+.admin-console .icon-control .product-mark{width:47px;height:47px;border-radius:10px}
+.admin-console .upload-label{min-height:38px;justify-content:center;font-size:.77rem}
+.admin-console .color-control{background:#1a2638;border-color:#43536c}
+.admin-console .mini-app{border:1px solid #465671;box-shadow:0 15px 34px #0006;border-radius:12px}
+.admin-console .brand-history{background:#141d2b;border-color:#304158;border-radius:13px}
+@media(min-width:1131px){.admin-console .admin-preview,.admin-console .admin-products{position:sticky;top:65px}}
+@media(max-width:1130px){.admin-console .admin-layout{grid-template-columns:minmax(150px,190px) minmax(0,1fr)}.admin-console .admin-preview{grid-column:2;border-left:0;border-top:1px solid #33435d;border-radius:0 0 13px 0}}
+@media(max-width:700px){.admin-console .admin-layout{display:flex;flex-direction:column}.admin-console .admin-products,.admin-console .admin-fields,.admin-console .admin-preview{width:100%;border:0;border-radius:0;padding:12px}.admin-console .admin-products{display:flex;gap:6px;overflow-x:auto;align-items:center;padding:9px;border-radius:13px 13px 0 0;border-bottom:1px solid #304158}.admin-console .admin-products>.admin-section-title{display:none}.admin-console .admin-products button{min-width:120px;flex:none}.admin-console .admin-preview{border-top:1px solid #304158;border-radius:0 0 13px 13px}.admin-console .admin-lead h1{font-size:clamp(2.9rem,13vw,4rem)}.admin-console .admin-status{min-width:0;width:100%;align-items:center}.admin-console .admin-actions{gap:6px;flex-wrap:wrap}.admin-console .admin-actions>*{flex:1 1 0;min-width:0}.admin-console .admin-actions button{font-size:.72rem;padding:9px 8px}}
+@media(prefers-reduced-motion:reduce){.admin-console *{animation:none!important;transition:none!important}}

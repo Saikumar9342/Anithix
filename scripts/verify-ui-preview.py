@@ -16,6 +16,9 @@ with sync_playwright() as p:
  expect(page.get_by_role('heading',name='UI studio.')).to_be_visible()
  expect(page.get_by_text('Local simulation only.',exact=False)).to_be_visible()
  for label,value in [('Navigation','mega'),('Spacing density','compact'),('Corners','rounded'),('Content layout','list-first'),('Motion','reduced'),('Cards','elevated'),('Buttons','outline'),('Inputs','filled'),('Tabs','segmented'),('Status chips','solid'),('Modal','sheet'),('Table rows','striped'),('Loading','spinner')]:
+  if page.locator('.ui-property-tabs').count():
+   category = 'Structure' if label in ('Navigation','Spacing density','Content layout') else 'Surfaces' if label in ('Corners','Cards','Modal') else 'Controls' if label in ('Buttons','Inputs','Tabs','Status chips') else 'Feedback'
+   page.locator('.ui-property-tabs').get_by_role('button',name=category,exact=True).click()
   page.locator('.ui-inspector').get_by_label(label,exact=False).first.select_option(value)
  sample=page.locator('.ui-sample')
  for attr,value in [('navigation','mega'),('density','compact'),('radius','rounded'),('layout','list-first'),('motion','reduced'),('card-style','elevated'),('button-style','outline'),('input-style','filled'),('tab-style','segmented'),('chip-style','solid'),('modal-style','sheet'),('table-style','striped'),('loading-style','spinner')]: expect(sample).to_have_attribute('data-'+attr,value)
@@ -47,6 +50,8 @@ with sync_playwright() as p:
  # Unsupported apps are separate local previews, cannot become live configuration.
  page.get_by_role('button',name='Atom Simulation').click()
  expect(page.get_by_text('Preview only · not connected')).to_be_visible()
+ if page.locator('.ui-property-tabs').count():
+  page.locator('.ui-property-tabs').get_by_role('button',name='Structure',exact=True).click()
  page.locator('.ui-inspector').get_by_label('Navigation',exact=False).first.select_option('top')
  expect(sample).to_have_attribute('data-navigation','top')
  page.get_by_role('button',name='Orbis Simulation').click()
