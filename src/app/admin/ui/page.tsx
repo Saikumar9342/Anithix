@@ -1,8 +1,10 @@
-import {notFound} from 'next/navigation';
+import {notFound,redirect} from 'next/navigation';
 import {PREVIEW} from '@/lib/brand-manifest';
 import {CLOUD_BRAND_ENABLED} from '@/lib/brand-cloud-contract';
 import {UI_CLOUD_ENABLED} from '@/lib/ui-cloud-contract';
+import {SITE_MODE,STUDIO_ORIGIN} from '@/lib/site-mode';
 import {BrandHeader,BrandFooter} from '@/components/brand/BrandChrome';
+import {StudioChrome} from '@/components/brand/StudioChrome';
 import {UiConsole} from '@/components/brand/UiConsole';
 export const metadata={title:'UI studio',robots:{index:false,follow:false}};
-export default function AdminUiPage(){if(!PREVIEW&&(!CLOUD_BRAND_ENABLED||!UI_CLOUD_ENABLED))notFound();return <div className="brand-page"><BrandHeader/><main className="brand-main admin-main"><UiConsole/></main><BrandFooter/></div>}
+export default function AdminUiPage(){if(SITE_MODE==='public')redirect(STUDIO_ORIGIN+'/admin/ui');if(!PREVIEW&&(!CLOUD_BRAND_ENABLED||!UI_CLOUD_ENABLED))notFound();return SITE_MODE==='studio'?<StudioChrome><UiConsole/></StudioChrome>:<div className="brand-page"><BrandHeader/><main className="brand-main admin-main"><UiConsole/></main><BrandFooter/></div>}
