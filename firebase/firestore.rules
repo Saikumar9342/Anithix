@@ -96,16 +96,16 @@ service cloud.firestore {
     // UI configuration is isolated from the existing brand manifest and owner data.
     function safeUiProduct(p) {
       return p is map && p.keys().hasOnly(['navigation','density','radius','layout','motion','cardStyle','buttonStyle','inputStyle','tabStyle','chipStyle','modalStyle','tableStyle','loadingStyle'])
-        && p.get('navigation','sidebar') in ['sidebar','top','main','mega']
+        && p.get('navigation','sidebar') in ['sidebar','top','main','mega','rail','dock','split','compact']
         && p.get('density','comfortable') in ['compact','comfortable','spacious']
         && p.get('radius','soft') in ['square','soft','rounded']
         && p.get('layout','balanced') in ['balanced','media-first','list-first']
         && p.get('motion','standard') in ['standard','reduced']
-        && p.get('cardStyle','outlined') in ['outlined','filled','elevated']
-        && p.get('buttonStyle','solid') in ['solid','outline']
-        && p.get('inputStyle','outlined') in ['outlined','filled']
-        && p.get('tabStyle','underline') in ['underline','pill','segmented']
-        && p.get('chipStyle','solid') in ['solid','outline']
+        && p.get('cardStyle','outlined') in ['outlined','filled','elevated','flat','accent','inset','glass','framed']
+        && p.get('buttonStyle','solid') in ['solid','outline','soft','ghost','tonal','pill','raised','split-border']
+        && p.get('inputStyle','outlined') in ['outlined','filled','underline','soft','inset','strong','pill','minimal']
+        && p.get('tabStyle','underline') in ['underline','pill','segmented','bordered','solid','line-top','vertical','raised']
+        && p.get('chipStyle','solid') in ['solid','outline','soft','dot','mono','pill','square','strong']
         && p.get('modalStyle','dialog') in ['dialog','sheet']
         && p.get('tableStyle','plain') in ['plain','striped']
         && p.get('loadingStyle','skeleton') in ['skeleton','spinner'];

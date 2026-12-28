@@ -6,7 +6,13 @@ const enums = {
   tabStyle:['underline','pill','segmented'],chipStyle:['solid','outline'],modalStyle:['dialog','sheet'],
   tableStyle:['plain','striped'],loadingStyle:['skeleton','spinner']
 };
-export const UI_ENUMS=Object.freeze(Object.fromEntries(Object.entries(enums).map(([k,v])=>[k,Object.freeze(v)])));
+export const UI_BASE_ENUMS=Object.freeze(Object.fromEntries(Object.entries(enums).map(([k,v])=>[k,Object.freeze(v)])));
+const extra={navigation:['rail','dock','split','compact'],cardStyle:['flat','accent','inset','glass','framed'],buttonStyle:['soft','ghost','tonal','pill','raised','split-border'],tabStyle:['bordered','solid','line-top','vertical','raised'],inputStyle:['underline','soft','inset','strong','pill','minimal'],chipStyle:['soft','dot','mono','pill','square','strong']};
+export const UI_EXTRA_ENUMS=Object.freeze(Object.fromEntries(Object.entries(extra).map(([k,v])=>[k,Object.freeze(v)])));
+export const UI_ENUMS=Object.freeze(Object.fromEntries(Object.entries(UI_BASE_ENUMS).map(([k,v])=>[k,Object.freeze([...v,...(UI_EXTRA_ENUMS[k]||[])])])));
+export const isExpandedUiOption=(key,value)=>Object.hasOwn(UI_EXTRA_ENUMS,key)&&UI_EXTRA_ENUMS[key].includes(value);
+export const hasExpandedUiOptions=(product)=>Object.entries(validateUiProduct(product)).some(([key,value])=>isExpandedUiOption(key,value));
+export function assertExpandedUiAllowed(product,enabled){const expanded=hasExpandedUiOptions(product);if(expanded&&enabled!==true)throw Error('Expanded UI variants are not enabled for publication.');return true;}
 export const MAX_UI_CHARS=16384;
 const map=(v)=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&(Object.getPrototypeOf(v)===Object.prototype||Object.getPrototypeOf(v)===null);
 export function validateUiProduct(v){
