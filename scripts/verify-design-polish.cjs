@@ -17,8 +17,8 @@ const {chromium}=require('playwright');
  await page.getByRole('button',{name:'Grid view'}).click();assert.equal(await page.locator('.atlas-card').count(),original);
  await page.screenshot({path:'design-catalog-desktop.png',fullPage:true});
  for(const id of ['atom','orbis','graviton','lumen','forge','univault','pulse']){
-   await page.goto(base+'/products/'+id,{waitUntil:'domcontentloaded'});
-   assert.equal(await page.locator('.workflow-steps button').count(),3);
+   await page.goto(base+'/products/'+id,{waitUntil:'networkidle'});
+   assert.equal(await page.locator('.workflow-steps button').count(),3);await page.waitForTimeout(350);
    await page.getByRole('button',{name:'Next workflow step'}).click();
    assert.equal(await page.locator('.workflow-steps button').nth(1).getAttribute('aria-pressed'),'true');
    await page.locator('.workflow-steps button').nth(2).click();
@@ -42,7 +42,7 @@ const {chromium}=require('playwright');
  for(const width of [320,390,820]){
    await page.setViewportSize({width,height:900});
    for(const path of ['/products','/products/orbis','/admin/ui']){
-     await page.goto(base+path,{waitUntil:'domcontentloaded'});
+     await page.goto(base+path,{waitUntil:'networkidle'});
      if(path==='/admin/ui')await page.getByRole('button',{name:width<=390?'Mobile':'Tablet',exact:true}).click();
      const dim=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:innerWidth}));
      assert(dim.scroll<=dim.width+1,`Overflow at ${width} ${path}: ${JSON.stringify(dim)}`);
