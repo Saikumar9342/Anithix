@@ -92,6 +92,78 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/brandPublished/current).data == request.resource.data;
       allow update, delete: if false;
     }
+
+    // UI configuration is isolated from the existing brand manifest and owner data.
+    function safeUiProduct(p) {
+      return p is map && p.keys().hasOnly(['navigation','density','radius','layout','motion','cardStyle','buttonStyle','inputStyle','tabStyle','chipStyle','modalStyle','tableStyle','loadingStyle'])
+        && p.get('navigation','sidebar') in ['sidebar','top','main','mega']
+        && p.get('density','comfortable') in ['compact','comfortable','spacious']
+        && p.get('radius','soft') in ['square','soft','rounded']
+        && p.get('layout','balanced') in ['balanced','media-first','list-first']
+        && p.get('motion','standard') in ['standard','reduced']
+        && p.get('cardStyle','outlined') in ['outlined','filled','elevated']
+        && p.get('buttonStyle','solid') in ['solid','outline']
+        && p.get('inputStyle','outlined') in ['outlined','filled']
+        && p.get('tabStyle','underline') in ['underline','pill','segmented']
+        && p.get('chipStyle','solid') in ['solid','outline']
+        && p.get('modalStyle','dialog') in ['dialog','sheet']
+        && p.get('tableStyle','plain') in ['plain','striped']
+        && p.get('loadingStyle','skeleton') in ['skeleton','spinner'];
+    }
+    function uiStageMatches(uid,id,base,product) {
+      let d=get(/databases/$(database)/documents/uiDraftStage/$(uid)/products/$(id)).data;
+      return d.baseRevision == base && d.product == product;
+    }
+    function uiStaged(uid,base,p) {
+      return p is map && p.size()==7
+        && uiStageMatches(uid,'atom',base,p.atom) && uiStageMatches(uid,'orbis',base,p.orbis)
+        && uiStageMatches(uid,'graviton',base,p.graviton) && uiStageMatches(uid,'lumen',base,p.lumen)
+        && uiStageMatches(uid,'forge',base,p.forge) && uiStageMatches(uid,'univault',base,p.univault)
+        && uiStageMatches(uid,'pulse',base,p.pulse);
+    }
+    function uiNextRevision(s) {
+      return (!exists(/databases/$(database)/documents/uiPublished/current) && s.revision==1)
+        || (exists(/databases/$(database)/documents/uiPublished/current)
+          && s.revision==get(/databases/$(database)/documents/uiPublished/current).data.revision+1);
+    }
+    function uiDraftMatches(s) {
+      let d=get(/databases/$(database)/documents/uiDrafts/$(request.auth.uid)).data;
+      return d.schemaVersion==1 && d.baseRevision==s.revision-1 && d.products==s.products;
+    }
+    match /uiDraftStage/{uid}/products/{productId} {
+      allow get: if isOwner() && request.auth.uid==uid && approvedId(productId);
+      allow list,delete: if false;
+      allow create,update: if isOwner() && request.auth.uid==uid && approvedId(productId)
+        && request.resource.data.size()==2 && request.resource.data.baseRevision is int
+        && request.resource.data.baseRevision>=0 && request.resource.data.baseRevision<9007199254740991
+        && safeUiProduct(request.resource.data.product)
+        && (productId=='orbis' || request.resource.data.product.size()==0);
+    }
+    match /uiDrafts/{uid} {
+      allow get: if isOwner() && request.auth.uid==uid;
+      allow list,delete: if false;
+      allow create,update: if isOwner() && request.auth.uid==uid
+        && request.resource.data.size()==4 && request.resource.data.schemaVersion==1
+        && request.resource.data.baseRevision is int && request.resource.data.baseRevision>=0
+        && request.resource.data.baseRevision<9007199254740991 && request.resource.data.updatedAt==request.time
+        && uiStaged(uid,request.resource.data.baseRevision,request.resource.data.products);
+    }
+    match /uiPublished/current {
+      allow get: if true;
+      allow list,delete: if false;
+      allow create,update: if isOwner() && snapshotMetadata(request.resource.data)
+        && request.resource.data.revision<=9007199254740991 && uiNextRevision(request.resource.data)
+        && uiDraftMatches(request.resource.data)
+        && !exists(/databases/$(database)/documents/uiVersions/$(request.resource.data.versionId))
+        && getAfter(/databases/$(database)/documents/uiVersions/$(request.resource.data.versionId)).data==request.resource.data;
+    }
+    match /uiVersions/{versionId} {
+      allow get,list: if isOwner();
+      allow create: if isOwner() && snapshotMetadata(request.resource.data)
+        && request.resource.data.versionId==versionId
+        && getAfter(/databases/$(database)/documents/uiPublished/current).data==request.resource.data;
+      allow update,delete: if false;
+    }
     match /{document=**} { allow read, write: if false; }
   }
 }
