@@ -103,4 +103,6 @@
 
 /* Keep the full Graviton chat illustration visible on narrow cards. The
    example composer must not be clipped by the illustration's aspect ratio. */
-@media(max-width:1100px){.atlas-v2 .pv-graviton{min-height:228px}.detail-v2 .detail-demo .pv-graviton{min-height:255px}}
+@media(max-width:1100px){.atlas-v2 .pv-graviton{width:100%;min-height:228px}.detail-v2 .detail-demo .pv-graviton{width:calc(100% - 24px);min-height:255px}}
+
+@media(max-width:640px){.detail-v2 .detail-demo .pv-graviton{width:calc(100% - 14px)}}
