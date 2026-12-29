@@ -1,5 +1,7 @@
 'use client';
 import './identity-monochrome.css';
+import {Input} from '@/components/ui/input';
+import {StudioSelect} from '@/components/ui/studio-select';
 import {SignatureIcon} from '@/components/studio-platform/SignatureIcon';
 import {useEffect,useState,type ChangeEvent,type CSSProperties} from 'react';
 import type {User} from 'firebase/auth';
@@ -68,13 +70,13 @@ export function CloudBrandConsole({selectedProduct,onProductChange}:{selectedPro
     <section className="identity-fields admin-fields" aria-label="Product identity settings">
      <div className="identity-field-group">
       <div className="identity-product-inline"><h3>Product details</h3><span className="identity-product-inline-name"><ProductIcon id={id} brand={brand}/>{p.displayName}</span></div>
-      <label>Product name<input maxLength={32} value={p.displayName} onChange={e=>patch({displayName:e.target.value})}/></label>
+      <label>Product name<Input maxLength={32} value={p.displayName} onChange={e=>patch({displayName:e.target.value})}/></label>
       <label>Public description<textarea maxLength={240} rows={3} value={p.description} onChange={e=>patch({description:e.target.value})}/></label>
       <small>{p.description.length}/240 characters</small>
      </div>
      <div className="identity-field-group">
       <h3>App icon</h3>
-      <label>Approved icon<select value={p.iconKey} onChange={e=>patch({iconKey:e.target.value as BrandProduct['iconKey']})}>{ICON_KEYS.map(x=><option key={x}>{x}</option>)}</select></label>
+      <label>Approved icon<StudioSelect label="Approved icon" value={p.iconKey} onValueChange={v=>patch({iconKey:v as BrandProduct['iconKey']})} options={ICON_KEYS.map(value=>({value,label:value}))}/></label>
       <div className="icon-control"><ProductIcon id={id} brand={brand}/><label className="upload-label">Upload app icon<input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={uploadIcon}/></label>{p.iconPng&&<button type="button" onClick={clearIcon} disabled={busy}>Remove upload</button>}</div>
       <small>PNG, JPEG or WebP converted locally to 128 × 128 PNG; up to 24 KiB encoded. Saved with approved brand metadata.</small>
       <SignatureIcon key={id} id={id} disabled={busy} reduced={p.motion==='reduced'} onUse={iconPng=>patch({iconPng})}/>
@@ -85,7 +87,7 @@ export function CloudBrandConsole({selectedProduct,onProductChange}:{selectedPro
      </div>
      <div className="identity-field-group">
       <h3>Typography &amp; motion</h3>
-      <div className="identity-two-fields"><label>Heading font<select value={p.headingFont} onChange={e=>patch({headingFont:e.target.value as BrandProduct['headingFont']})}><option value="jersey-15">Jersey 15</option><option value="system">System</option></select></label><label>Motion<select value={p.motion} onChange={e=>patch({motion:e.target.value as BrandProduct['motion']})}><option value="standard">Standard</option><option value="reduced">Reduced</option></select></label></div>
+      <div className="identity-two-fields"><label>Heading font<StudioSelect label="Heading font" value={p.headingFont} onValueChange={v=>patch({headingFont:v as BrandProduct['headingFont']})} options={[{value:"jersey-15",label:"Jersey 15"},{value:"system",label:"System"}]}/></label><label>Motion<StudioSelect label="Motion" value={p.motion} onValueChange={v=>patch({motion:v as BrandProduct['motion']})} options={[{value:"standard",label:"Standard"},{value:"reduced",label:"Reduced"}]}/></label></div>
       {!valid&&<p className="validation-errors" role="alert">Invalid branding. Correct fields before saving.</p>}
      </div>
     </section>

@@ -1,5 +1,28 @@
 @import "tailwindcss";
 
+/* shadcn/ui registry tokens. Values are scoped by the Studio theme, not product data. */
+@theme inline {
+ --color-background: var(--studio-sh-background, #111);
+ --color-foreground: var(--studio-sh-foreground, #fafafa);
+ --color-card: var(--studio-sh-card, #191919);
+ --color-card-foreground: var(--studio-sh-foreground, #fafafa);
+ --color-popover: var(--studio-sh-card, #191919);
+ --color-popover-foreground: var(--studio-sh-foreground, #fafafa);
+ --color-primary: var(--studio-sh-primary, #fafafa);
+ --color-primary-foreground: var(--studio-sh-primary-fg, #151515);
+ --color-secondary: var(--studio-sh-muted, #242424);
+ --color-secondary-foreground: var(--studio-sh-foreground, #fafafa);
+ --color-muted: var(--studio-sh-muted, #242424);
+ --color-muted-foreground: var(--studio-sh-muted-fg, #aaa);
+ --color-accent: var(--studio-sh-muted, #242424);
+ --color-accent-foreground: var(--studio-sh-foreground, #fafafa);
+ --color-border: var(--studio-sh-border, #444);
+ --color-input: var(--studio-sh-border, #444);
+ --color-ring: var(--studio-sh-ring, #aaa);
+ --color-destructive: #b91c1c;
+}
+
+
 /* ================================================================
    ANITHIX — Refined dark editorial. Near-monochrome. Swiss grotesk.
    ================================================================ */

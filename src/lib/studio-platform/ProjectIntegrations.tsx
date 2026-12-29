@@ -1,4 +1,7 @@
 "use client";
+import {Input} from "@/components/ui/input";
+import {Checkbox} from "@/components/ui/checkbox";
+import {StudioSelect} from "@/components/ui/studio-select";
 import {useEffect,useId,useRef,useState} from "react";
 import {
   createProjectConfiguration, ENVIRONMENTS, PROVIDERS, PUBLIC_ENUMS, MAX_CONFIG_BYTES,
@@ -109,11 +112,11 @@ export default function ProjectIntegrations({projectId,configuration,onChange}:P
           {!config.integrations.some(i=>i.environment===environment)&&<li className="pi-empty">No services configured.</li>}
         </ul>
         <div className="pi-form" aria-label="Add service metadata">
-          <label className={label}>Provider<select className={field} value={provider} onChange={e=>setProvider(e.target.value as Provider)}>{PROVIDERS.map(x=><option key={x} value={x}>{titleCase(x)}</option>)}</select></label>
-          <label className={label}>Service identifier<input className={field} maxLength={48} value={integrationId} onChange={e=>setIntegrationId(e.target.value)} placeholder="content-api"/></label>
-          <label className={label}>Display label<input className={field} maxLength={64} value={integrationLabel} onChange={e=>setIntegrationLabel(e.target.value)} placeholder="Content API"/></label>
-          <label className={label}>Canonical HTTPS origin (optional)<input className={field} type="url" maxLength={253} value={origin} onChange={e=>setOrigin(e.target.value)} placeholder="https://service.example.com"/></label>
-          {active.secretReferences.length>0&&<fieldset className="pi-checkboxes"><legend className="pi-label-text">Required reference names</legend>{active.secretReferences.map(r=><label key={r.name} className="pi-check-row"><input type="checkbox" checked={selectedRefs.includes(r.name)} onChange={e=>setSelectedRefs(v=>e.target.checked?[...v,r.name]:v.filter(x=>x!==r.name))}/>{r.name}</label>)}</fieldset>}
+          <label className={label}>Provider<StudioSelect label="Provider" className={field} value={provider} onValueChange={v=>setProvider(v as Provider)} options={PROVIDERS.map(value=>({value,label:titleCase(value)}))}/></label>
+          <label className={label}>Service identifier<Input className={field} maxLength={48} value={integrationId} onChange={e=>setIntegrationId(e.target.value)} placeholder="content-api"/></label>
+          <label className={label}>Display label<Input className={field} maxLength={64} value={integrationLabel} onChange={e=>setIntegrationLabel(e.target.value)} placeholder="Content API"/></label>
+          <label className={label}>Canonical HTTPS origin (optional)<Input className={field} type="url" maxLength={253} value={origin} onChange={e=>setOrigin(e.target.value)} placeholder="https://service.example.com"/></label>
+          {active.secretReferences.length>0&&<fieldset className="pi-checkboxes"><legend className="pi-label-text">Required reference names</legend>{active.secretReferences.map(r=><label key={r.name} className="pi-check-row"><Checkbox aria-label={r.name} checked={selectedRefs.includes(r.name)} onCheckedChange={(checked:boolean|"indeterminate")=>setSelectedRefs(v=>checked===true?[...v,r.name]:v.filter(x=>x!==r.name))}/>{r.name}</label>)}</fieldset>}
           <button className="pi-button pi-primary" type="button" onClick={addIntegration}>Add service metadata</button>
         </div>
       </section>
@@ -125,9 +128,9 @@ export default function ProjectIntegrations({projectId,configuration,onChange}:P
             <div className="pi-min"><div className="pi-record-name">{v.name}</div><div className="pi-record-detail">{String(v.value)}</div></div><button type="button" className="pi-button pi-remove" aria-label={`Remove public variable: ${v.name}`} onClick={()=>save(groupUpdate({publicVariables:active.publicVariables.filter(x=>x.name!==v.name)}))}>Remove</button>
           </li>)}</ul>
           <div className="pi-form">
-            <label className={label}>Variable name<input className={field} maxLength={64} placeholder="NEXT_PUBLIC_FEATURE_ENABLED" value={variableName} onChange={e=>setVariableName(e.target.value)}/></label>
-            <label className={label}>Value type<select className={field} value={valueType} onChange={e=>{const t=e.target.value as typeof valueType;setValueType(t);setVariableValue(t==="boolean"?"false":t==="enum"?"development":"");}}><option value="boolean">Boolean</option><option value="number">Number</option><option value="enum">Approved enum</option><option value="origin">HTTPS origin</option></select></label>
-            <label className={label}>Public value{valueType==="boolean"||valueType==="enum"?<select className={field} value={variableValue} onChange={e=>setVariableValue(e.target.value)}>{(valueType==="boolean"?["false","true"]:PUBLIC_ENUMS).map(x=><option key={x} value={x}>{x}</option>)}</select>:<input className={field} type={valueType==="number"?"number":"url"} maxLength={253} value={variableValue} onChange={e=>setVariableValue(e.target.value)}/>}</label>
+            <label className={label}>Variable name<Input className={field} maxLength={64} placeholder="NEXT_PUBLIC_FEATURE_ENABLED" value={variableName} onChange={e=>setVariableName(e.target.value)}/></label>
+            <label className={label}>Value type<StudioSelect label="Value type" className={field} value={valueType} onValueChange={v=>{const t=v as typeof valueType;setValueType(t);setVariableValue(t==="boolean"?"false":t==="enum"?"development":"");}} options={[{value:"boolean",label:"Boolean"},{value:"number",label:"Number"},{value:"enum",label:"Approved enum"},{value:"origin",label:"HTTPS origin"}]}/></label>
+            <label className={label}>Public value{valueType==="boolean"||valueType==="enum"?<StudioSelect label="Public value" className={field} value={variableValue} onValueChange={setVariableValue} options={(valueType==="boolean"?["false","true"]:PUBLIC_ENUMS).map(value=>({value,label:value}))}/>:<Input className={field} type={valueType==="number"?"number":"url"} maxLength={253} value={variableValue} onChange={e=>setVariableValue(e.target.value)}/>}</label>
             <button type="button" className="pi-button pi-primary" onClick={addVariable}>Add public variable</button>
           </div>
         </section>
@@ -139,8 +142,8 @@ export default function ProjectIntegrations({projectId,configuration,onChange}:P
             <button type="button" className="pi-button pi-remove" aria-label={`Remove secret reference: ${r.name}`} disabled={config.integrations.some(i=>i.environment===environment&&i.secretReferenceNames.includes(r.name))} onClick={()=>save(groupUpdate({secretReferences:active.secretReferences.filter(x=>x.name!==r.name)}))}>Remove</button>
           </li>)}</ul>
           <div className="pi-form">
-            <label className={label}>Reference name<input className={field} maxLength={64} placeholder="DATABASE_URL" value={secretName} onChange={e=>setSecretName(e.target.value)}/></label>
-            <label className={label}>Storage location<select className={field} value={secretType} onChange={e=>setSecretType(e.target.value as typeof secretType)}><option value="server-env">Server environment</option><option value="secret-manager">Secret manager</option></select></label>
+            <label className={label}>Reference name<Input className={field} maxLength={64} placeholder="DATABASE_URL" value={secretName} onChange={e=>setSecretName(e.target.value)}/></label>
+            <label className={label}>Storage location<StudioSelect label="Storage location" className={field} value={secretType} onValueChange={v=>setSecretType(v as typeof secretType)} options={[{value:"server-env",label:"Server environment"},{value:"secret-manager",label:"Secret manager"}]}/></label>
             <button type="button" className="pi-button pi-primary" onClick={addReference}>Add reference (no value)</button>
           </div>
         </section>
