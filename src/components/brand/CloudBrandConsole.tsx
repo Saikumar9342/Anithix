@@ -1,16 +1,16 @@
 'use client';
 import './identity-monochrome.css';
 import {SignatureIcon} from '@/components/studio-platform/SignatureIcon';
-import {useEffect,useState,type ChangeEvent} from 'react';
+import {useEffect,useState,type ChangeEvent,type CSSProperties} from 'react';
 import type {User} from 'firebase/auth';
-import {ShieldCheck,AlertTriangle} from 'lucide-react';
+import {ShieldCheck,AlertTriangle,LogOut,Save,Send,Palette,History,Check} from 'lucide-react';
 import {isCloudConfigured,PUBLIC_IDS,defaultPublicProducts,validatePublicProducts,type PublicId,type PublicProducts} from '@/lib/brand-cloud-contract';
 import {ICON_KEYS,validateProduct,type BrandProduct,type BrandSnapshot} from '@/lib/brand-contract/brand-consumer.mjs';
 import * as cloud from '@/lib/firebase-brand-client';
 import {defaultManifest,CATALOG} from '@/lib/brand-manifest';
-import {ProductVisual,ProductIcon} from './ProductVisual';
+import {ProductIcon} from './ProductVisual';
 export function CloudBrandConsole({selectedProduct,onProductChange}:{selectedProduct?:PublicId;onProductChange?:(id:PublicId)=>void}={}){
- const [user,setUser]=useState<User|null>(null),[verified,setVerified]=useState(false),[busy,setBusy]=useState(true),[ready,setReady]=useState(false),[message,setMessage]=useState('Checking configuration…'),[localId,setLocalId]=useState<PublicId>('atom'),[base,setBase]=useState(0),[products,setProducts]=useState<PublicProducts>(defaultPublicProducts),[saved,setSaved]=useState(false),[history,setHistory]=useState<BrandSnapshot[]>([]),[confirm,setConfirm]=useState(false);
+ const [user,setUser]=useState<User|null>(null),[verified,setVerified]=useState(false),[busy,setBusy]=useState(true),[ready,setReady]=useState(false),[message,setMessage]=useState('Checking configuration…'),[localId,setLocalId]=useState<PublicId>('atom'),[base,setBase]=useState(0),[products,setProducts]=useState<PublicProducts>(defaultPublicProducts),[saved,setSaved]=useState(false),[history,setHistory]=useState<BrandSnapshot[]>([]),[confirm,setConfirm]=useState(false),[mobilePane,setMobilePane]=useState<'settings'|'preview'>('settings');
  const id=selectedProduct??localId;const setId=(key:PublicId)=>{setLocalId(key);onProductChange?.(key)};
  useEffect(()=>{if(selectedProduct)return;const selected=new URLSearchParams(window.location.search).get("product");if(selected&&PUBLIC_IDS.includes(selected as PublicId))setId(selected as PublicId)},[]);
  useEffect(()=>{let stopped=false,seq=0,unsub:(()=>void)|undefined;
@@ -38,14 +38,67 @@ export function CloudBrandConsole({selectedProduct,onProductChange}:{selectedPro
  }catch(err){setMessage(err instanceof Error?err.message:'Could not process icon.')}finally{setBusy(false)}}
  function clearIcon(){const {iconPng:_,...rest}=products[id];setProducts(cur=>({...cur,[id]:rest}));setSaved(false);setConfirm(false)}
  const p=products[id],initial=defaultManifest().products[id],brand={...initial,name:p.displayName,description:p.description,iconKey:p.iconKey,icon:p.iconPng,headingFont:p.headingFont,theme:{...initial.theme,primary:p.primaryColor,accent:p.accentColor,motion:p.motion==='reduced'?'off' as const:'subtle' as const}};
- return <div className="admin-console mono-identity"><div className="admin-lead"><div><p className="brand-kicker"><ShieldCheck size={15}/> PRIVATE BRAND SYSTEM</p><h1 className="brand-display">Identity<span>.</span></h1><p>Review and publish versioned product identity. Only approved public branding is readable by products; private app data is never included.</p></div><div className="admin-status"><span>{ready?'SERVER VERIFIED':'NOT VERIFIED'}</span><strong>{ready?'v'+base:'—'}</strong></div></div>
- <div className="demo-notice" role="status"><AlertTriangle size={18}/>{message}</div>
- {!user?<button className="brand-primary" disabled={busy||!isCloudConfigured()} onClick={()=>run(cloud.signInBrandGoogle)}>Sign in with Google</button>:<button className="brand-secondary" disabled={busy} onClick={()=>run(cloud.signOutBrand)}>Sign out</button>}
- {verified&&ready&&user&&<><div className="admin-actions"><button className="brand-secondary" disabled={busy||!valid} onClick={()=>run(async()=>{await cloud.saveCloudDraft(user,base,products);setSaved(true);setMessage('Draft saved privately. Public branding unchanged.')})}>Save private draft</button><button className="brand-primary" disabled={busy||!valid||!saved} onClick={()=>setConfirm(true)}>Review & publish</button></div>
- {confirm&&<div className="publish-review"><strong>Publish revision {base+1} to public brand consumers?</strong><p>All seven approved products will receive the reviewed identity. No DNS, app accounts or product records will change.</p><button className="brand-secondary" onClick={()=>setConfirm(false)}>Cancel</button><button className="brand-primary" disabled={busy||!saved} onClick={()=>run(async()=>{const result=await cloud.publishCloudBrand(user,base,products);setBase(result.revision);setConfirm(false);setSaved(false);setMessage('Published revision '+result.revision+' verified from server.');setHistory(await cloud.getBrandVersions(user));})}>Confirm publication</button></div>}
- <div className="admin-layout"><nav className="admin-products" aria-label="Approved public products"><div className="admin-section-title">APPROVED PRODUCTS</div>{PUBLIC_IDS.map(entry=><button key={entry} aria-pressed={id===entry} onClick={()=>setId(entry)}><b>{products[entry].displayName}</b></button>)}</nav>
- <section className="admin-fields"><div className="admin-section-title">IDENTITY / {id.toUpperCase()}</div><label>Product name<input maxLength={32} value={p.displayName} onChange={e=>patch({displayName:e.target.value})}/></label><label>Public description<textarea maxLength={240} rows={4} value={p.description} onChange={e=>patch({description:e.target.value})}/></label><label>Approved icon<select value={p.iconKey} onChange={e=>patch({iconKey:e.target.value as BrandProduct['iconKey']})}>{ICON_KEYS.map(x=><option key={x}>{x}</option>)}</select></label><div className="icon-control"><ProductIcon id={id} brand={brand}/><label className="upload-label">Upload app icon<input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={uploadIcon}/></label>{p.iconPng&&<button onClick={clearIcon} disabled={busy}>Remove upload</button>}</div><small>Local raster conversion to 128 × 128 PNG, maximum 24 KiB encoded. Stored with approved brand metadata, not in cloud file storage.</small><SignatureIcon key={id} id={id} disabled={busy} reduced={p.motion==='reduced'} onUse={iconPng=>patch({iconPng})}/> <div className="color-grid">{(['primaryColor','accentColor'] as const).map(k=><label key={k}>{k==='primaryColor'?'Primary color':'Accent color'}<div className="color-control"><input type="color" value={p[k]} onChange={e=>patch({[k]:e.target.value})}/><code>{p[k]}</code></div></label>)}</div><label>Heading font<select value={p.headingFont} onChange={e=>patch({headingFont:e.target.value as BrandProduct['headingFont']})}><option value="jersey-15">Jersey 15</option><option value="system">System</option></select></label><label>Motion<select value={p.motion} onChange={e=>patch({motion:e.target.value as BrandProduct['motion']})}><option value="standard">Standard</option><option value="reduced">Reduced</option></select></label>{!valid&&<p className="validation-errors">Invalid branding. Correct fields before saving.</p>}</section>
- <section className="admin-preview"><p className="admin-section-title">IDENTITY SPECIMEN · NOT REAL APP</p><div className="mini-app"><div className="mini-top"><ProductIcon id={id} brand={brand}/><strong style={{fontFamily:p.headingFont==='system'?'system-ui':undefined}}>{p.displayName}</strong></div><div className="mini-body"><p>{p.description}</p><div className="mini-block">{CATALOG.find(p=>p.id===id)?.workflow[0]}</div></div></div><ProductVisual id={id} brand={brand}/></section></div>
- <section className="brand-history"><div className="admin-section-title">IMMUTABLE VERSION HISTORY</div>{history.map(v=><div className="version-row" key={v.revision}><strong>Revision {v.revision}</strong><span>{new Date(v.publishedAt).toLocaleString()}</span><button className="brand-secondary" disabled={busy} onClick={()=>{setProducts(validatePublicProducts(v.products));setSaved(false);setConfirm(false);setMessage('Restored as a new unsaved draft.')}}>Restore as draft</button></div>)}</section></>}
+ const ownerReady=verified&&ready&&!!user;
+ const noticeWarning=message.includes('stale draft')||message.includes('could not')||message.includes('missing')||message.includes('disabled');
+ const statusLabel=ownerReady?'Server verified':busy?'Verifying':'Not verified';
+ const previewStyle={'--mini-bg':brand.theme.background,'--mini-surface':brand.theme.surface,'--mini-fg':brand.theme.foreground,'--mini-primary':brand.theme.primary,'--mini-accent':brand.theme.accent,'--mini-radius':brand.theme.radius+'px'} as CSSProperties;
+ return <div className="admin-console mono-identity cloud-identity-console">
+  <header className="identity-page-head">
+   <div className="identity-page-title"><p className="brand-kicker"><ShieldCheck size={15}/> PRIVATE BRAND SYSTEM</p><h1 className="brand-display">Identity<span>.</span></h1><p>Manage product names, icons, colors and typography. Changes stay private until published.</p></div>
+   <div className="identity-head-actions">
+    <div className="identity-revision"><ShieldCheck size={15}/><div><small>{statusLabel}</small><strong>{ownerReady?'Revision '+base:'Owner access'}</strong></div></div>
+    {user?<button type="button" className="brand-secondary identity-signout" disabled={busy} onClick={()=>run(cloud.signOutBrand)}><LogOut size={15}/> Sign out</button>:<button type="button" className="brand-primary" disabled={busy||!isCloudConfigured()} onClick={()=>run(cloud.signInBrandGoogle)}>Sign in with Google</button>}
+   </div>
+  </header>
+  <div className="identity-command-bar">
+   <div className="identity-notice" role="status" aria-live="polite">{noticeWarning?<AlertTriangle size={17}/>:<Check size={17}/>}<span>{message}</span></div>
+   {ownerReady&&<div className="identity-command-actions">
+    <button type="button" className="brand-secondary" disabled={busy||!valid} onClick={()=>run(async()=>{await cloud.saveCloudDraft(user!,base,products);setSaved(true);setMessage('Draft saved privately. Public branding unchanged.')})}><Save size={15}/> Save private draft</button>
+    <button type="button" className="brand-primary" disabled={busy||!valid||!saved} onClick={()=>setConfirm(true)}><Send size={15}/> Review &amp; publish</button>
+   </div>}
+  </div>
+  {ownerReady&&<>
+   {confirm&&<div className="identity-publish-review" role="region" aria-label="Publication review">
+    <div><strong>Publish revision {base+1} to public brand consumers?</strong><p>All seven approved products will receive the reviewed identity. No DNS, app accounts or product records will change.</p></div>
+    <div className="identity-command-actions"><button type="button" className="brand-secondary" onClick={()=>setConfirm(false)}>Cancel</button><button type="button" className="brand-primary" disabled={busy||!saved} onClick={()=>run(async()=>{const result=await cloud.publishCloudBrand(user!,base,products);setBase(result.revision);setConfirm(false);setSaved(false);setMessage('Published revision '+result.revision+' verified from server.');setHistory(await cloud.getBrandVersions(user!));})}>Confirm publication</button></div>
+   </div>}
+   <div className="identity-mobile-switch" aria-label="Identity mobile view"><button type="button" aria-pressed={mobilePane==='settings'} onClick={()=>setMobilePane('settings')}>Settings</button><button type="button" aria-pressed={mobilePane==='preview'} onClick={()=>setMobilePane('preview')}>Preview</button></div>
+   <div className="identity-editor admin-layout" data-mobile-pane={mobilePane}>
+    {!selectedProduct&&<nav className="identity-picker" aria-label="Approved public products">{PUBLIC_IDS.map(entry=><button type="button" key={entry} aria-pressed={id===entry} onClick={()=>setId(entry)}>{products[entry].displayName}</button>)}</nav>}
+    <section className="identity-fields admin-fields" aria-label="Product identity settings">
+     <div className="identity-field-group">
+      <div className="identity-product-inline"><h3>Product details</h3><span className="identity-product-inline-name"><ProductIcon id={id} brand={brand}/>{p.displayName}</span></div>
+      <label>Product name<input maxLength={32} value={p.displayName} onChange={e=>patch({displayName:e.target.value})}/></label>
+      <label>Public description<textarea maxLength={240} rows={3} value={p.description} onChange={e=>patch({description:e.target.value})}/></label>
+      <small>{p.description.length}/240 characters</small>
+     </div>
+     <div className="identity-field-group">
+      <h3>App icon</h3>
+      <label>Approved icon<select value={p.iconKey} onChange={e=>patch({iconKey:e.target.value as BrandProduct['iconKey']})}>{ICON_KEYS.map(x=><option key={x}>{x}</option>)}</select></label>
+      <div className="icon-control"><ProductIcon id={id} brand={brand}/><label className="upload-label">Upload app icon<input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={uploadIcon}/></label>{p.iconPng&&<button type="button" onClick={clearIcon} disabled={busy}>Remove upload</button>}</div>
+      <small>PNG, JPEG or WebP converted locally to 128 × 128 PNG; up to 24 KiB encoded. Saved with approved brand metadata.</small>
+      <SignatureIcon key={id} id={id} disabled={busy} reduced={p.motion==='reduced'} onUse={iconPng=>patch({iconPng})}/>
+     </div>
+     <div className="identity-field-group">
+      <h3>Brand colors</h3>
+      <div className="color-grid">{(['primaryColor','accentColor'] as const).map(k=><label key={k}>{k==='primaryColor'?'Primary color':'Accent color'}<div className="color-control"><input aria-label={k==='primaryColor'?'Primary color':'Accent color'} type="color" value={p[k]} onChange={e=>patch({[k]:e.target.value})}/><code>{p[k]}</code></div></label>)}</div>
+     </div>
+     <div className="identity-field-group">
+      <h3>Typography &amp; motion</h3>
+      <div className="identity-two-fields"><label>Heading font<select value={p.headingFont} onChange={e=>patch({headingFont:e.target.value as BrandProduct['headingFont']})}><option value="jersey-15">Jersey 15</option><option value="system">System</option></select></label><label>Motion<select value={p.motion} onChange={e=>patch({motion:e.target.value as BrandProduct['motion']})}><option value="standard">Standard</option><option value="reduced">Reduced</option></select></label></div>
+      {!valid&&<p className="validation-errors" role="alert">Invalid branding. Correct fields before saving.</p>}
+     </div>
+    </section>
+    <aside className="identity-preview-panel" aria-label="Identity specimen">
+     <div className="identity-preview-heading"><Palette size={17}/><div><h2>Identity preview</h2><p>Brand specimen · not the real app</p></div></div>
+     <div className="identity-preview-frame">
+      <div className="mini-app identity-mini-app" style={previewStyle}><div className="mini-top"><ProductIcon id={id} brand={brand}/><strong style={{fontFamily:p.headingFont==='system'?'system-ui':undefined}}>{p.displayName}</strong><span>Brand preview</span></div><div className="mini-body"><p>{p.description}</p><div className="mini-block">{CATALOG.find(product=>product.id===id)?.workflow[0]}</div><div className="identity-preview-swatches" aria-label="Preview colors"><span style={{backgroundColor:p.primaryColor}}/><span style={{backgroundColor:p.accentColor}}/><small>Primary and accent</small></div></div></div>
+     </div>
+     <div className="identity-preview-summary"><div><span>Heading</span><strong>{p.headingFont==='system'?'System':'Jersey 15'}</strong></div><div><span>Motion</span><strong>{p.motion==='reduced'?'Reduced':'Standard'}</strong></div><div><span>Publication</span><strong>{saved?'Private draft saved':'Review changes before publishing'}</strong></div></div>
+     <small>Use Canvas to review the actual connected application. Appearance changes here remain a draft until reviewed and published.</small>
+    </aside>
+   </div>
+   <section className="identity-version-history" aria-label="Brand version history"><div className="identity-history-head"><History size={18}/><div><h2>Version history</h2><p>Immutable published revisions. Restore a version into a new draft.</p></div></div>{history.length?history.map(v=><div className="version-row" key={v.revision}><strong>Revision {v.revision}</strong><span>{new Date(v.publishedAt).toLocaleString()}</span><button type="button" className="brand-secondary" disabled={busy} onClick={()=>{setProducts(validatePublicProducts(v.products));setSaved(false);setConfirm(false);setMessage('Restored as a new unsaved draft.')}}>Restore as draft</button></div>):<p>No previous revisions available.</p>}</section>
+  </>}
  </div>
 }

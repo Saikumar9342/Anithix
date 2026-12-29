@@ -1,0 +1,100 @@
+/* Responsive Canvas corrections from real 1024, 820, 768, 390 and 320px audits.
+   Product preview documents are never recolored; these selectors target Studio chrome. */
+.studio-unified .ui-reference-ready .real-preview-toolbar .real-preview-status,
+.studio-unified .ui-reference-ready .real-preview-info,
+.studio-unified .ui-reference-ready .real-preview-info svg,
+.studio-unified .ui-reference-ready .reference-frame-address,
+.studio-unified .ui-reference-ready .real-preview-toolbar .real-retry{color:#d3d3d3}
+.studio-unified .ui-reference-ready .real-preview-status .real-status-dot{background:#bdbdbd}
+.studio-unified .ui-reference-ready .real-preview-status.applied .real-status-dot{background:#f5f5f5}
+.studio-unified .ui-reference-ready .real-preview-status.timeout .real-status-dot{background:#858585}
+.studio-unified .ui-reference-ready .real-preview-toolbar .real-open-app{background:#eee!important;color:#080808!important}
+.studio-unified .ui-reference-ready .real-preview-toolbar .real-retry{background:#222;border:1px solid #444}
+.studio-unified .ui-reference-ready .reference-frame-address>span i{background:#727272}
+.studio-unified .ui-reference-ready .ui-history,
+.studio-unified .ui-reference-ready .ui-history p,
+.studio-unified .ui-reference-ready .ui-history-row{color:#d3d3d3}
+.studio-unified .ui-reference-ready .ui-history-row{border-color:#353535}
+.studio-unified .ui-reference-ready .ui-review{margin:0;padding:14px 18px;border-radius:0;border:0;border-bottom:1px solid #333;color:#eee}
+.studio-unified .ui-reference-ready .ui-review p{color:#bdbdbd;line-height:1.5;margin:6px 0 12px}
+.studio-unified .ui-reference-ready .ui-review button{min-height:40px;margin-right:8px}
+.studio-unified .ui-reference-ready .ui-history-title .reference-icon{min-width:36px;min-height:36px}
+.studio-unified .ui-reference-ready .ui-history-row button{min-height:40px}
+.studio-unified .ui-reference-ready .variant-control{min-width:0}
+.studio-unified .ui-reference-ready .variant-trigger{width:100%;min-width:0}
+.studio-unified .ui-reference-ready .variant-trigger>span:nth-child(2){min-width:0;overflow-wrap:anywhere}
+.studio-unified .ui-reference-ready .variant-grid button{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.studio-unified .ui-reference-ready .variant-panel p{color:#bdbdbd}
+.studio-unified .ui-reference-ready .studio-preset-grid button{min-width:0}
+.studio-unified .ui-reference-ready .studio-preset-grid button :is(b,small,strong){min-width:0;overflow-wrap:anywhere}
+@media(min-width:901px) and (max-width:1100px){
+ .studio-unified .ui-reference-ready .reference-workbench{display:grid;grid-template-columns:minmax(0,1fr) minmax(275px,32%);grid-template-rows:minmax(0,1fr);height:calc(100dvh - 140px);min-height:calc(100dvh - 140px);gap:0}
+ .studio-unified .ui-reference-ready .ui-product-tree{display:none!important}
+ .studio-unified .ui-reference-ready .ui-canvas{grid-column:1;grid-row:1;min-width:0}
+ .studio-unified .ui-reference-ready .ui-inspector{grid-column:2;grid-row:1;overflow:auto;min-width:0}
+ .studio-unified .ui-reference-ready .reference-workbench[data-focus-canvas=true]{grid-template-columns:minmax(0,1fr)}
+ .studio-unified .ui-reference-ready .reference-workbench[data-focus-canvas=true] .ui-canvas{grid-column:1}
+ .studio-unified .reference-canvas-toolbar{flex-wrap:wrap;gap:8px;padding-inline:12px}
+ .studio-unified .reference-canvas-toolbar .ui-device-switch{order:3;width:100%}
+ .studio-unified .reference-canvas-toolbar .ui-device-switch button{flex:1}
+ .studio-unified .ui-reference-ready .ui-canvas-stage{min-height:360px;padding-inline:12px}
+}
+@media(max-width:900px){
+ .studio-unified .ui-reference-ready{min-height:calc(100dvh - 104px)}
+ .studio-unified .ui-reference-ready .reference-workbench{display:block;height:auto;min-height:0;padding:0}
+ .studio-unified .ui-reference-ready .reference-mobile-toolbar{display:block;padding:9px 10px;background:#101010;border:0;border-bottom:1px solid #292929}
+ .studio-unified .ui-reference-ready .reference-mobile-toolbar>label{display:none}
+ .studio-unified .ui-reference-ready .reference-mobile-toolbar .ui-mobile-pane-switch{display:flex;background:#171717;border:1px solid #292929;padding:3px;gap:3px;border-radius:8px}
+ .studio-unified .ui-reference-ready .ui-mobile-pane-switch button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:0;border-radius:5px;background:none;color:#d5d5d5}
+ .studio-unified .ui-reference-ready .ui-mobile-pane-switch button[aria-pressed=true]{background:#eaeaea;color:#080808}
+ .studio-unified .ui-reference-ready .ui-product-tree{display:none!important}
+ .studio-unified .ui-reference-ready .ui-canvas,.studio-unified .ui-reference-ready .ui-inspector{width:100%;grid-column:1;grid-row:auto;min-width:0;border:0;border-radius:0}
+ .studio-unified .ui-reference-ready [data-mobile-pane=preview] .ui-inspector,
+ .studio-unified .ui-reference-ready [data-mobile-pane=properties] .ui-canvas{display:none!important}
+ .studio-unified .ui-reference-ready [data-mobile-pane=properties] .ui-inspector{display:block!important;padding:0 16px 18px}
+ .studio-unified .ui-reference-ready .studio-expand-canvas{display:none!important}
+ .studio-unified .ui-reference-ready .reference-canvas-toolbar{flex-wrap:wrap;padding:8px 10px;gap:8px}
+ .studio-unified .ui-reference-ready .reference-canvas-toolbar .ui-device-switch{order:3;width:100%}
+ .studio-unified .ui-reference-ready .reference-canvas-toolbar .ui-device-switch button{flex:1;min-height:36px}
+ .studio-unified .ui-reference-ready .reference-versionbar{padding:7px 10px}
+ .studio-unified .ui-reference-ready .ui-canvas-stage{padding:12px 10px;min-height:0;border-radius:0}
+ .studio-unified .ui-reference-ready .real-disconnected{min-height:290px}
+ .studio-unified .ui-reference-ready .reference-workbench{flex:none}
+ .studio-unified .ui-reference-ready .reference-footer{margin-top:0;padding:10px;flex-wrap:wrap;gap:8px}
+ .studio-unified .ui-reference-ready .reference-footer-status{flex-basis:100%}
+ .studio-unified .ui-reference-ready .reference-history{top:clamp(110px,20dvh,170px);right:10px;max-width:calc(100vw - 20px);max-height:calc(100dvh - 190px);overflow:auto;overscroll-behavior:contain}
+}
+@media(max-width:560px){
+ .studio-unified .ui-reference-ready .reference-top{padding:6px 8px}
+ .studio-unified .ui-reference-ready .reference-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;padding:0;gap:3px;justify-content:stretch}
+ .studio-unified .ui-reference-ready .reference-actions .reference-sync{display:none}
+ .studio-unified .ui-reference-ready .reference-actions :is(.brand-secondary,.brand-primary,.reference-icon){min-width:0;width:100%;margin:0;padding:6px 4px;min-height:42px;white-space:normal;gap:4px;text-align:center;line-height:1.2;border-radius:6px}
+ .studio-unified .ui-reference-ready .reference-actions .reference-publish{grid-column:span 2}
+ .studio-unified .ui-reference-ready .reference-actions:not(:has(button[aria-label="Sign out"])) .reference-publish{grid-column:span 3}
+ .studio-unified .ui-reference-ready .reference-actions :is(.brand-secondary,.brand-primary) svg{flex:none}
+ .studio-unified .ui-reference-ready .reference-frame-address>div{min-width:0;overflow-wrap:anywhere;white-space:normal;line-height:1.35}
+ .studio-unified .ui-reference-ready .real-preview-toolbar{gap:8px}
+ .studio-unified .ui-reference-ready .real-preview-toolbar .real-preview-status{flex-basis:100%}
+ .studio-unified .ui-reference-ready .real-preview-toolbar .real-open-app{margin:0;min-height:40px!important}
+ .studio-unified .ui-reference-ready .ui-review{padding:12px 10px}
+}
+@media(max-width:360px){
+ .studio-unified .workspace-tabs button{flex-direction:column;gap:3px;min-width:0;min-height:48px;padding:4px 3px;font-size:.65rem}
+ .studio-unified .workspace-tabs button span{max-width:100%;line-height:1.15;white-space:normal}
+ .studio-unified .ui-reference-ready .reference-actions .brand-secondary{flex-direction:column}
+}
+/* Keep the real canvas stationary while an inspector recipe expands.
+   Content larger than the workspace scrolls inside its own panel instead of moving the preview. */
+@media(min-width:901px){
+ .studio-unified .ui-reference-ready .reference-workbench{flex:0 0 auto;height:max(420px,calc(100dvh - 151px));min-height:0;grid-template-rows:minmax(0,1fr);overflow:hidden}
+ .studio-unified .ui-reference-ready .reference-workbench>.ui-product-tree,
+ .studio-unified .ui-reference-ready .reference-workbench>.ui-inspector{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+ .studio-unified .ui-reference-ready .ui-canvas{min-height:0;overflow:hidden}
+ .studio-unified .ui-reference-ready .ui-canvas-stage{min-height:0;overflow:auto;overscroll-behavior:contain}
+ .studio-unified .ui-reference-ready .ui-canvas-stage:has(.real-preview){align-items:flex-start}
+ .studio-unified .ui-reference-ready .ui-canvas-stage .real-preview{flex-shrink:0}
+}
+.studio-unified .ui-reference-ready .ui-product-picker .reference-product-badge.connected{color:#f0f0f0!important}
+.studio-unified .ui-reference-ready :is(.variant-help,.variant-label,.variant-trigger>svg,.variant-grid button>svg,.variant-default>svg){color:#c5c5c5!important}
+.studio-unified .ui-reference-ready .studio-capability-link{background:#171717!important;color:#dcdcdc!important;border-color:#343434!important}
+.studio-unified .ui-reference-ready .studio-capability-link:hover{background:#252525!important}

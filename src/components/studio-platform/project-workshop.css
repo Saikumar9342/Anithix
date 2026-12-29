@@ -38,3 +38,80 @@
 .pi-form{gap:12px}.pi-label{color:#ddd}.pi-root .pi-field{background:#101010;color:#f0f0f0;border-color:#3a3a3a;border-radius:7px}.pi-root .pi-field::placeholder{color:#999}.pi-root select.pi-field option{background:#191919;color:#eee}.pi-root .pi-field:focus-visible{border-color:#fff;outline-color:#ffffff55}.pi-root button:focus-visible{outline-color:#fff}.pi-checkboxes{border-color:#333}.pi-label-text,.pi-check-row{color:#ccc}.pi-check-row input{accent-color:#fff}.pi-root .pi-footer-note{color:#aaa}
 @media(max-width:820px){.pw-layout{grid-template-columns:minmax(0,1fr);gap:18px}.pw-sidebar{padding:0 0 14px;border-right:0;border-bottom:1px solid #303030}.pw-content{padding:0}.pw-title{align-items:flex-start}.pw-content-title{padding-bottom:12px}}
 @media(max-width:470px){.pw-layout{gap:16px}.pw-content{padding:0}.pi-layout,.pi-column{gap:18px}.pi-intro,.pi-panel{padding:0 0 14px}.pi-root .pi-field{min-height:43px}.pw-button{min-height:42px}}
+
+/* Screen audit: retain compact, readable hierarchy at 1920, 1536, 390 and 320px. */
+.pw-root{max-width:1480px}
+.pw-title{gap:12px}
+.pw-notice:empty{display:none}
+.pw-notice:not(:empty){min-height:0;margin:1px 0 12px;padding:0;line-height:1.5}
+.pw-content-title{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:12px}
+.pw-content-title>div{min-width:0;overflow-wrap:break-word}
+.pw-content-title h2{overflow-wrap:break-word}
+.pw-content-title .pw-kicker{display:block;overflow-wrap:normal;word-break:normal}
+.pw-content-title>p{overflow-wrap:anywhere}
+.pw-content-title>.pw-export{justify-self:end;margin:0;white-space:normal}
+.pw-settings,.pw-existing,.pw-connect{max-width:920px}
+.pw-setting-row{grid-template-columns:minmax(0,1fr) minmax(180px,.65fr)}
+.pw-setting-row select{max-width:310px;width:100%;justify-self:stretch}
+.pw-create-form{max-width:900px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px 20px}
+.pw-create-form>.pw-platforms,.pw-create-form>.pw-inline-help,.pw-create-form>.pw-form-actions,.pw-create-form>label:nth-of-type(n+3){grid-column:1/-1}
+.pw-platforms{max-width:none}
+.pw-platform{min-height:56px}
+.pw-connect{line-height:1.55}
+.pw-root .pi-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:1120px;gap:25px}
+.pw-root .pi-layout .pi-column{gap:21px}
+.pw-root .pi-panel{align-self:start}
+.pw-root .pi-button,.pw-root .pw-button{min-height:42px}
+.pw-root .pi-remove{min-height:36px}
+.pw-root .pi-environment-button{min-height:40px}
+.pw-root .pi-field{min-height:43px}
+@media(max-width:1000px){.pw-root .pi-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){
+ .pw-layout{gap:16px}
+ .pw-sidebar{padding:0 0 12px}
+ .pw-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+ .pw-row{min-height:46px;grid-template-columns:32px minmax(0,1fr) 7px;gap:7px;padding:5px 7px;border-radius:7px}
+ .pw-row>svg{display:none}
+ .pw-row .product-mark,.pw-row .pw-custom-icon{width:30px;height:30px;border-radius:7px}
+ .pw-row .product-mark svg,.pw-row .pw-custom-icon svg{width:17px;height:17px}
+ .pw-row strong{font-size:12px}
+ .pw-row small{font-size:10.5px;margin-top:1px}
+ .pw-draft-head{margin-top:10px}
+ .pw-private{margin:9px 5px 0;padding-top:9px}
+ .pw-content-title{grid-template-columns:45px minmax(0,1fr);gap:10px;margin-bottom:12px;padding-bottom:13px}
+ .pw-content-title>.product-mark,.pw-content-title>.pw-large{width:45px;height:45px;border-radius:10px}
+ .pw-content-title>.pw-export{grid-column:1/-1;justify-self:start;margin:0}
+ .pw-content-title h2{font-size:clamp(1.8rem,6vw,2.5rem)}
+ .pw-content-title .pw-kicker{font-size:10px;line-height:1.4}
+ .pw-content-title p{font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+ .pw-stepper{gap:5px;margin:0 0 12px}
+ .pw-sections{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:stretch;gap:0;margin:0 0 15px}
+ .pw-sections button{justify-content:center;text-align:center;min-width:0;min-height:43px;gap:6px;font-size:12px;padding:9px 4px}
+ .pw-sections button svg{width:15px;height:15px;flex:none}
+ .pw-create-form{grid-template-columns:minmax(0,1fr);gap:14px}
+ .pw-create-form>label:nth-of-type(n+3){grid-column:auto}
+ .pw-setting-row{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:9px}
+ .pw-setting-row select{width:100%;max-width:none}
+ .pw-root .pi-layout{gap:22px}
+}
+@media(max-width:420px){
+ .pw-title h1{font-size:2.4rem}
+ .pw-row{grid-template-columns:28px minmax(0,1fr) 6px;gap:5px;padding:5px 5px}
+ .pw-row .product-mark,.pw-row .pw-custom-icon{width:27px;height:27px}
+ .pw-row .product-mark svg,.pw-row .pw-custom-icon svg{width:16px;height:16px}
+ .pw-row strong{font-size:11.5px}
+ .pw-row small{font-size:9.5px}
+ .pw-content-title>.pw-export{justify-self:stretch;width:100%}
+ .pw-sections button{gap:4px;font-size:11.5px;padding:9px 3px}
+ .pw-sections button svg{width:14px;height:14px}
+ .pw-stepper li{font-size:10.5px;padding:6px 7px}
+ .pw-root .pi-environment-button{font-size:11px;white-space:nowrap}
+ .pw-root .pi-field{font-size:13px}
+ .pw-form-actions .pw-button{flex:1;min-width:0}
+}
+/* Input and actionable-outline contrast (3.4:1 on #101010; text remains >= 8.7:1). */
+.pw-root :is(input:not([type=radio]):not([type=file]):not([type=checkbox]),select),
+.pw-root .pi-field,.pw-root .pw-platform,.pw-root .pi-checkboxes{border-color:#686868}
+.pw-root :is(.pw-button:not(.pw-primary),.pi-button:not(.pi-primary)){border-color:#707070}
+.pw-root .pw-platform[data-active=true]{border-color:#b0b0b0}
+.pw-root :is(input,select,button):focus-visible{outline-color:#fff!important}

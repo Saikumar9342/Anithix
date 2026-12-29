@@ -136,3 +136,46 @@
 @media(max-width:650px){.clab-bundle-bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.clab-bundle-title,.clab-bundle-bar>label,.clab-bundle-description{grid-column:1/-1;min-width:0!important;order:0!important}.clab-bundle-bar>label select{width:100%;max-width:none!important}.clab-bundle-bar>.clab-btn{min-width:0;width:100%;white-space:normal;justify-content:center;min-height:44px;line-height:1.2;text-align:center}}
 /* Generic design-kit specimens follow Studio monochrome; actual product preview and Identity color swatches are separate. */
 .clab :is(.clab-stage,.clab-dialog){filter:grayscale(1)}
+
+/* Component audit: keep filters useful at every width, surface recipe changes
+   before the specimen on phones, and give real native overlays explicit bounds. */
+.clab-filter-status{display:grid;gap:8px;padding:9px 2px;color:#c4c4c4;font-size:.76rem}
+.clab-filter-status>.clab-btn{justify-self:start;min-height:40px}
+.clab-mobile-recipe{display:none}
+.clab-dialog{margin:auto;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;background:#1b1b1b;color:#f2f2f2;border-color:#707070}
+.clab-dialog p{color:#c6c6c6}
+.clab-dialog.overlay-sheet,.clab-dialog.overlay-left{max-height:100dvh;min-height:100dvh}
+.clab-dialog.overlay-bottom{max-height:calc(100dvh - 12px)}
+.clab-dialog.overlay-fullscreen{max-height:100dvh}
+.clab-dialog .clab-icon-btn{width:44px;height:44px;flex:none}
+.clab-dialog .clab-dialog-content h3{max-width:calc(100% - 54px)}
+.clab-heatmap div{color:#fff;background:color-mix(in srgb,#fff calc(var(--intensity)*30%),#171717)}
+@media(min-width:941px){
+ .clab-header{padding-bottom:11px;margin-bottom:10px}.clab-header h1{font-size:clamp(2.4rem,3vw,3rem)}
+ .clab-banner{padding-bottom:10px}.clab-bundle-bar{margin-bottom:10px}
+ .clab-canvas{min-height:350px;padding:clamp(15px,1.5vw,27px)}
+ .clab-stage{min-height:245px}
+ .clab-catalog nav{max-height:clamp(360px,calc(100dvh - 415px),720px)}
+}
+@media(max-width:650px){
+ .clab-mobile-recipe{display:grid;gap:5px;color:#c1c1c1;font-size:.75rem;padding:0 3px 12px}
+ .clab-mobile-recipe select{background:#181818;border:1px solid #414141;border-radius:7px;min-height:44px;padding:9px 10px;color:#f3f3f3;width:100%}
+ .clab-mobile-recipe small{font-size:.74rem;color:#bdbdbd}
+ .clab-inspector .clab-recipes,.clab-inspector-intro{display:none}
+ .clab-width button{width:40px;height:40px}
+ .clab .clab-canvas-footer{font-size:.72rem}
+ .clab .clab-search>button{width:44px;height:44px;flex:none}
+ .clab .clab-filter select,.clab .clab-bundle-bar select{min-height:44px}
+ .clab .clab-bundle-bar .clab-btn{font-size:.75rem}
+ .clab .clab-header h1{font-size:2.3rem}
+ .clab .clab-header p{font-size:.82rem}
+ .clab-canvas{min-height:270px}
+}
+@container(max-width:260px){
+ .clab-icon-spec{gap:7px}.clab-icon-spec button{min-height:83px;padding:9px 4px}
+ .clab-icon-spec button:last-child:nth-child(odd){grid-column:1/-1}
+ .nav-mega .clab-nav-links{grid-template-columns:1fr;max-height:100%;overflow-y:auto}
+ .nav-mega .clab-navitem{flex-direction:row;min-height:44px}
+ .clab-heatmap{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .clab-spacing-ruler{gap:min(var(--lab-gap),14px)}
+}
