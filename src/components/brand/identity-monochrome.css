@@ -1,0 +1,57 @@
+/* Scoped Studio identity settings: true monochrome. Branded swatches and artwork retain their own colors. */
+.studio-shell .admin-console.mono-identity{--identity-surface:#101010;--identity-soft:#191919;--identity-line:#2b2b2b;--identity-text:#f7f7f7;--identity-muted:#b3b3b3;color:var(--identity-text);background:transparent}
+.studio-shell .admin-console.mono-identity .admin-lead{align-items:flex-start;gap:20px;padding:0 0 18px;margin:0 auto;max-width:1440px;border:0;background:transparent}
+.studio-shell .admin-console.mono-identity .admin-lead h1{color:#fff;font-size:clamp(2.4rem,4vw,3.8rem);line-height:1.05;font-weight:400;letter-spacing:-.025em}
+.studio-shell .admin-console.mono-identity .admin-lead h1 span,.studio-shell .admin-console.mono-identity .admin-lead .brand-kicker{color:#bdbdbd}
+.studio-shell .admin-console.mono-identity .admin-lead .brand-kicker{margin:0 0 7px;font-size:11px;letter-spacing:.08em}
+.studio-shell .admin-console.mono-identity .admin-lead p:not(.brand-kicker){color:var(--identity-muted);max-width:68ch;line-height:1.55;font-size:13px;margin:7px 0 0}
+.studio-shell .admin-console.mono-identity .admin-status{min-width:130px;padding:10px 14px;background:#101010;border:1px solid #2b2b2b;border-radius:9px;color:#eaeaea}
+.studio-shell .admin-console.mono-identity .admin-status span,.studio-shell .admin-console.mono-identity .admin-status small{color:#b5b5b5}.studio-shell .admin-console.mono-identity .admin-status strong{color:#fff;font-size:1.8rem}
+.studio-shell .admin-console.mono-identity :is(.demo-notice,.admin-message,.publish-review){background:#101010;color:#d5d5d5;border:1px solid #303030;border-radius:8px;box-shadow:none;margin:8px auto 13px;max-width:1440px;line-height:1.45;font-size:12px}
+.studio-shell .admin-console.mono-identity :is(.demo-notice,.admin-message,.publish-review) svg{color:#ccc}
+.studio-shell .admin-console.mono-identity .admin-actions{position:relative;top:auto;z-index:1;max-width:1440px;margin:10px auto 18px;padding:7px 0 10px;border:0;border-bottom:1px solid #303030;border-radius:0;box-shadow:none;background:transparent;align-items:center;gap:8px}
+.studio-shell .admin-console.mono-identity :is(.brand-primary,.brand-secondary,.upload-label,.signature-text,.signature-actions a){background:#191919;color:#f0f0f0;border:1px solid #3a3a3a;border-radius:7px;box-shadow:none;min-height:39px;padding:8px 13px;font:600 12px/1.35 system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:normal;transition:background .15s ease,border-color .15s ease}
+.studio-shell .admin-console.mono-identity .brand-primary{background:#f2f2f2;color:#080808;border-color:#f2f2f2}
+.studio-shell .admin-console.mono-identity :is(.brand-secondary,.upload-label,.signature-text,.signature-actions a):hover:not(:disabled){background:#303030;border-color:#777}
+.studio-shell .admin-console.mono-identity .brand-primary:hover:not(:disabled){background:#fff;color:#050505}
+.studio-shell .admin-console.mono-identity button:disabled{opacity:.43;cursor:not-allowed}
+.studio-shell .admin-console.mono-identity :is(button,input,textarea,select,summary,a):focus-visible{outline:2px solid #fff;outline-offset:3px}
+.studio-shell .admin-console.mono-identity .admin-layout{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:minmax(160px,195px) minmax(0,1fr) minmax(0,.85fr);gap:24px;align-items:start;border:0;border-radius:0;box-shadow:none;background:transparent}
+.studio-unified .workspace-identity .admin-console.mono-identity .admin-layout{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
+.studio-shell .admin-console.mono-identity :is(.admin-products,.admin-fields,.admin-preview){min-width:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;position:relative;top:auto}
+.studio-shell .admin-console.mono-identity .admin-fields{display:grid;gap:11px;padding-right:12px}
+.studio-shell .admin-console.mono-identity .admin-preview{padding:15px;border:1px solid #262626;border-radius:13px;background:#101010;background-image:none}
+.studio-shell .admin-console.mono-identity .admin-section-title{margin:0 0 9px;padding:9px 0 11px;font-size:11px;letter-spacing:.09em;color:#b3b3b3;border-bottom:1px solid #303030}
+.studio-shell .admin-console.mono-identity .admin-products button{border:0;border-radius:7px;color:#d4d4d4;background:transparent;min-height:45px;padding:7px 10px}
+.studio-shell .admin-console.mono-identity .admin-products button[aria-pressed=true]{background:#242424;color:#fff;border-color:transparent}
+.studio-shell .admin-console.mono-identity .admin-products button:hover{background:#202020}
+.studio-shell .admin-console.mono-identity .admin-fields>label,.studio-shell .admin-console.mono-identity .color-grid label{display:grid;gap:6px;margin:0;color:#e0e0e0;font-size:12.5px;font-weight:550;min-width:0}
+.studio-shell .admin-console.mono-identity .admin-fields small{color:#ababab;font-size:11.5px;line-height:1.5}
+.studio-shell .admin-console.mono-identity .admin-fields :is(input:not([type=color]):not([type=file]):not([type=range]),textarea,select){min-width:0;width:100%;min-height:40px;padding:9px 11px;border:1px solid #343434;border-radius:7px;background:#101010;color:#f1f1f1;font:400 13px/1.4 system-ui,sans-serif;box-shadow:none}
+.studio-shell .admin-console.mono-identity .admin-fields select option{background:#191919;color:#f5f5f5}
+.studio-shell .admin-console.mono-identity .admin-fields textarea{resize:vertical}
+.studio-shell .admin-console.mono-identity .admin-fields input[type=range]{accent-color:#fff}
+.studio-shell .admin-console.mono-identity .admin-divider{background:#303030;border:0;height:1px;margin:12px 0 0}
+.studio-shell .admin-console.mono-identity .icon-control{display:flex;align-items:center;gap:12px;padding:12px 0;margin:0;flex-wrap:wrap;border:0;border-bottom:1px solid #2e2e2e;background:transparent}
+.studio-shell .admin-console.mono-identity .icon-control .product-mark{width:48px;height:48px;border-radius:10px;flex:none}
+.studio-shell .admin-console.mono-identity .icon-control>div:not(.product-mark){min-width:0;display:grid;gap:7px}
+.studio-shell .admin-console.mono-identity .icon-control button:not(.brand-primary):not(.brand-secondary){color:#e0e0e0;background:transparent;border:1px solid #3b3b3b;border-radius:7px;padding:6px 10px}
+.studio-shell .admin-console.mono-identity .color-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
+.studio-shell .admin-console.mono-identity .color-control{min-width:0;gap:9px;border:1px solid #373737;border-radius:7px;background:#101010;color:#e0e0e0;padding:7px 9px}
+.studio-shell .admin-console.mono-identity .color-control input[type=color]{flex:none;width:28px;height:28px}
+.studio-shell .admin-console.mono-identity .color-control code{color:#d0d0d0;font-size:12px}
+.studio-shell .admin-console.mono-identity .type-spec,.studio-shell .admin-console.mono-identity .contrast-tip{border:0;border-bottom:1px solid #303030;background:transparent;color:#d5d5d5;padding:9px 0;margin:0;border-radius:0}
+.studio-shell .admin-console.mono-identity .type-spec strong,.studio-shell .admin-console.mono-identity .type-spec b{color:#eee}
+.studio-shell .admin-console.mono-identity :is(.validation-errors,.signature-message){color:#eee;background:#1d1d1d;border-color:#666;box-shadow:none}
+.studio-shell .admin-console.mono-identity .signature-control{border-color:#303030;padding:15px 0;margin:5px 0}
+.studio-shell .admin-console.mono-identity .signature-library summary,.studio-shell .admin-console.mono-identity .signature-library a,.studio-shell .admin-console.mono-identity .signature-heading strong,.studio-shell .admin-console.mono-identity .signature-heading small{color:#ddd}
+.studio-shell .admin-console.mono-identity .signature-motion{background:#191919;border:1px solid #2c2c2c;border-radius:8px}
+.studio-shell .admin-console.mono-identity .admin-preview .mini-app{box-shadow:none;border:1px solid #3a3a3a;border-radius:10px;background-color:var(--mini-bg,#101010);color:var(--mini-fg,#eee)}
+.studio-shell .admin-console.mono-identity .admin-preview .admin-preview-note{color:#b7b7b7}
+.studio-shell .admin-console.mono-identity .brand-history{max-width:1440px;margin:24px auto 0;padding:0;background:transparent;border:0;border-radius:0;color:#d8d8d8}
+.studio-shell .admin-console.mono-identity .version-row{background:transparent;border:0;border-bottom:1px solid #303030;padding:12px 0;color:#ddd;gap:10px}
+.studio-shell .admin-console.mono-identity .version-row span{color:#a7a7a7}
+@media(max-width:1100px){.studio-shell .admin-console.mono-identity .admin-layout{grid-template-columns:minmax(150px,180px) minmax(0,1fr);gap:18px}.studio-shell .admin-console.mono-identity .admin-preview{grid-column:2}.studio-unified .workspace-identity .admin-console.mono-identity .admin-layout{grid-template-columns:minmax(0,1fr) minmax(0,.8fr)}.studio-unified .workspace-identity .admin-console.mono-identity .admin-preview{grid-column:auto}}
+@media(max-width:780px){.studio-shell .admin-console.mono-identity .admin-layout,.studio-unified .workspace-identity .admin-console.mono-identity .admin-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}.studio-shell .admin-console.mono-identity .admin-preview{grid-column:auto}.studio-shell .admin-console.mono-identity .admin-fields{padding:0;gap:13px}.studio-shell .admin-console.mono-identity .admin-products{display:flex;overflow:auto;gap:5px}.studio-unified .workspace-identity .admin-console.mono-identity .admin-products{display:none}.studio-shell .admin-console.mono-identity .admin-lead{flex-direction:column;gap:8px}.studio-shell .admin-console.mono-identity .admin-status{min-width:0;width:auto;align-self:flex-start}.studio-shell .admin-console.mono-identity .admin-actions{position:relative;top:auto;flex-wrap:wrap;justify-content:flex-start}.studio-shell .admin-console.mono-identity .admin-actions button{flex:1 1 105px;min-width:0}.studio-shell .admin-console.mono-identity .version-row{flex-wrap:wrap}}
+@media(max-width:360px){.studio-shell .admin-console.mono-identity .color-grid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.studio-shell .admin-console.mono-identity :is(button,a,input,select,textarea){transition:none!important}}

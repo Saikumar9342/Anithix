@@ -26,3 +26,16 @@ The server-only vault candidate uses authenticated AES-256-GCM ciphertext, owner
 ## Verification
 
 Build and browser review should use a synthetic owner-preview build with external requests blocked; no real records or authentication writes. Production mode must remain owner-gated, with existing Firebase rules and V1 configuration unaffected. Run the existing V1 tests plus the component-catalog, compiled V2 project/SDK/integration tests and vault tests before a non-force production deployment.
+
+## Monochrome Studio revision
+
+Owner requested a black-and-white-only Studio from sign-in to every editor screen. The shell uses true neutral black, charcoal, silver and white instead of blue-tinted dark glass. Product previews, uploaded identity artwork and editable color swatches retain their original product colors.
+
+Reference research (original implementation, no copied artwork):
+- [Design Tool Interface — Editor & Inspector UI](https://dribbble.com/shots/27623730-Design-Tool-Interface-Editor-Inspector-UI): content-first editor with focused tools and inspector.
+- [Inspector Widget — Light and Dark UI Concept](https://dribbble.com/shots/26550687-Inspector-Widget-Light-and-Dark-UI-Concept): neutral-black inspector hierarchy and grouped controls.
+- [Login page UI Design](https://dribbble.com/shots/24696399-Login-page-UI-Design): compact dark authentication hierarchy; Studio retains its real Google-only entry, not fictitious credential fields.
+- [SaaS Dashboard Redesign — Before & After](https://dribbble.com/shots/26218954-SaaS-Dashboard-Redesign-Before-After): grouped settings, spacing and alignment across configuration forms.
+- [Acti Settings Dashboard](https://dribbble.com/shots/27888534-Acti-Modern-SaaS-App-Settings-Dashboard-UI-UX-Design): organized, distraction-free settings.
+
+No branding publication, server connection, secret storage, or app data changes are part of this visual revision.

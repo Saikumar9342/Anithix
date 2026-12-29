@@ -1,4 +1,5 @@
 'use client';
+import './identity-monochrome.css';
 import {SignatureIcon} from '@/components/studio-platform/SignatureIcon';
 import {useEffect,useState,type ChangeEvent} from 'react';
 import type {User} from 'firebase/auth';
@@ -37,7 +38,7 @@ export function CloudBrandConsole({selectedProduct,onProductChange}:{selectedPro
  }catch(err){setMessage(err instanceof Error?err.message:'Could not process icon.')}finally{setBusy(false)}}
  function clearIcon(){const {iconPng:_,...rest}=products[id];setProducts(cur=>({...cur,[id]:rest}));setSaved(false);setConfirm(false)}
  const p=products[id],initial=defaultManifest().products[id],brand={...initial,name:p.displayName,description:p.description,iconKey:p.iconKey,icon:p.iconPng,headingFont:p.headingFont,theme:{...initial.theme,primary:p.primaryColor,accent:p.accentColor,motion:p.motion==='reduced'?'off' as const:'subtle' as const}};
- return <div className="admin-console"><div className="admin-lead"><div><p className="brand-kicker"><ShieldCheck size={15}/> PRIVATE BRAND SYSTEM</p><h1 className="brand-display">Command centre<span>.</span></h1><p>Review and publish versioned product identity. Only approved public branding is readable by products; private app data is never included.</p></div><div className="admin-status"><span>{ready?'SERVER VERIFIED':'NOT VERIFIED'}</span><strong>{ready?'v'+base:'—'}</strong></div></div>
+ return <div className="admin-console mono-identity"><div className="admin-lead"><div><p className="brand-kicker"><ShieldCheck size={15}/> PRIVATE BRAND SYSTEM</p><h1 className="brand-display">Identity<span>.</span></h1><p>Review and publish versioned product identity. Only approved public branding is readable by products; private app data is never included.</p></div><div className="admin-status"><span>{ready?'SERVER VERIFIED':'NOT VERIFIED'}</span><strong>{ready?'v'+base:'—'}</strong></div></div>
  <div className="demo-notice" role="status"><AlertTriangle size={18}/>{message}</div>
  {!user?<button className="brand-primary" disabled={busy||!isCloudConfigured()} onClick={()=>run(cloud.signInBrandGoogle)}>Sign in with Google</button>:<button className="brand-secondary" disabled={busy} onClick={()=>run(cloud.signOutBrand)}>Sign out</button>}
  {verified&&ready&&user&&<><div className="admin-actions"><button className="brand-secondary" disabled={busy||!valid} onClick={()=>run(async()=>{await cloud.saveCloudDraft(user,base,products);setSaved(true);setMessage('Draft saved privately. Public branding unchanged.')})}>Save private draft</button><button className="brand-primary" disabled={busy||!valid||!saved} onClick={()=>setConfirm(true)}>Review & publish</button></div>
