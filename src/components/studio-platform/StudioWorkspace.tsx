@@ -25,9 +25,9 @@ export function StudioWorkspace({projects,integrations,environments,initialTab='
  const {manifest}=useBrand();
  const [product,setProduct]=useState<UiProductId>('orbis'),[tab,setTab]=useState<Tab>(initialTab),[ownerReady,setOwnerReady]=useState(PREVIEW),[visited,setVisited]=useState<ReadonlySet<Tab>>(()=>new Set(['canvas'])),[hydrated,setHydrated]=useState(false);
  const tabs=useMemo(()=>[...baseTabs,...(integrations!==undefined?[{id:'integrations' as const,label:'Integrations',icon:Link2}]:[]),...(environments!==undefined?[{id:'environments' as const,label:'Environments',icon:Server}]:[])],[integrations,environments]);
- const active:Tab=ownerReady&&tabs.some(t=>t.id===tab)?tab:'canvas';const refs=useRef<Partial<Record<Tab,HTMLButtonElement|null>>>({});
+ const active:Tab=ownerReady&&tabs.some(t=>t.id===tab)?tab:'canvas';const refs=useRef<Partial<Record<Tab,HTMLButtonElement|null>>>({});const previousActive=useRef<Tab>(active);
  useEffect(()=>{const search=new URLSearchParams(window.location.search);const requested=search.get('tab'),selected=search.get('product');if(tabs.some(t=>t.id===requested))setTab(requested as Tab);if(isProduct(selected))setProduct(selected);setHydrated(true)},[]);
- useEffect(()=>{setVisited(previous=>previous.has(active)?previous:new Set([...previous,active]))},[active]);
+ useEffect(()=>{setVisited(previous=>previous.has(active)?previous:new Set([...previous,active]));if(previousActive.current!==active){previousActive.current=active;window.scrollTo({top:0,left:0,behavior:'auto'});}},[active]);
  useEffect(()=>{if(!hydrated)return;const url=new URL(window.location.href);url.searchParams.set('tab',tab);url.searchParams.set('product',product);window.history.replaceState(window.history.state,'',url.pathname+url.search+url.hash)},[tab,product,hydrated]);
  // A sign-out closes authenticated views immediately; each console independently clears its own private state.
  useEffect(()=>{if(!ownerReady&&!PREVIEW)setVisited(previous=>previous.size===1&&previous.has('canvas')?previous:new Set(['canvas']))},[ownerReady]);
