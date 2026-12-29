@@ -134,3 +134,5 @@
 @media(max-width:650px){.clab-workbench{display:flex;flex-direction:column;gap:10px}.clab-catalog,.clab-inspector{border:0!important;padding:0!important}.clab-canvas{min-height:300px}.clab-header{padding:0 0 10px}.clab-stage{min-height:245px}}
 .clab .clab-catalog-item[aria-current=true]{border-color:#353535!important}
 @media(max-width:650px){.clab-bundle-bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.clab-bundle-title,.clab-bundle-bar>label,.clab-bundle-description{grid-column:1/-1;min-width:0!important;order:0!important}.clab-bundle-bar>label select{width:100%;max-width:none!important}.clab-bundle-bar>.clab-btn{min-width:0;width:100%;white-space:normal;justify-content:center;min-height:44px;line-height:1.2;text-align:center}}
+/* Generic design-kit specimens follow Studio monochrome; actual product preview and Identity color swatches are separate. */
+.clab .clab-stage{filter:grayscale(1)}
