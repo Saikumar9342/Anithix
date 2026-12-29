@@ -9,6 +9,7 @@ import {defaultManifest,CATALOG} from '@/lib/brand-manifest';
 import {ProductVisual,ProductIcon} from './ProductVisual';
 export function CloudBrandConsole(){
  const [user,setUser]=useState<User|null>(null),[verified,setVerified]=useState(false),[busy,setBusy]=useState(true),[ready,setReady]=useState(false),[message,setMessage]=useState('Checking configuration…'),[id,setId]=useState<PublicId>('atom'),[base,setBase]=useState(0),[products,setProducts]=useState<PublicProducts>(defaultPublicProducts),[saved,setSaved]=useState(false),[history,setHistory]=useState<BrandSnapshot[]>([]),[confirm,setConfirm]=useState(false);
+ useEffect(()=>{const selected=new URLSearchParams(window.location.search).get("product");if(selected&&PUBLIC_IDS.includes(selected as PublicId))setId(selected as PublicId)},[]);
  useEffect(()=>{let stopped=false,seq=0,unsub:(()=>void)|undefined;
  if(!isCloudConfigured()){setBusy(false);setMessage('Cloud configuration is missing. No connection is attempted.');return}
  cloud.listenBrandAuth(async u=>{const attempt=++seq;if(stopped)return;setUser(u);setVerified(false);setReady(false);setSaved(false);setHistory([]);setConfirm(false);setProducts(defaultPublicProducts());setBusy(!!u);if(!u){setMessage('Sign in with the provisioned owner account.');return}
