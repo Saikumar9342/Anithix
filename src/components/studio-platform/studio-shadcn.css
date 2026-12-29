@@ -114,3 +114,74 @@
 .studio-halo .clab-shadcn-dialog.overlay-bottom[data-slot=dialog-content]{top:auto;left:50%;bottom:0;transform:translateX(-50%);width:min(650px,100vw);max-width:100vw;border-radius:13px 13px 0 0}
 .studio-halo .clab-shadcn-dialog.overlay-fullscreen[data-slot=dialog-content]{inset:0;transform:none;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0}
 .studio-halo .clab-shadcn-dialog.overlay-confirm[data-slot=dialog-content]{border-top:3px solid var(--halo-primary)!important}
+
+/* Text input specimens — a complete form composed of shadcn Field primitives.
+   One keyboard focus indicator lives on the entire input group, not on both layers. */
+.studio-halo[data-studio-appearance] .clab .clab-input-spec-card{
+ width:min(100%,480px);margin-inline:auto;min-width:0;display:flex;flex-direction:column;gap:20px;
+ padding:24px!important;border-radius:14px!important;border:1px solid var(--halo-border)!important;
+ background:var(--halo-card)!important;color:var(--halo-fg)!important;box-shadow:0 4px 18px #0000000a!important;
+}
+.studio-halo[data-studio-appearance] .clab .clab-field-intro{display:grid;gap:5px}
+.studio-halo[data-studio-appearance] .clab .clab-field-intro h3{font:650 17px/1.25 system-ui,-apple-system,sans-serif;color:var(--halo-fg)!important;margin:0}
+.studio-halo[data-studio-appearance] .clab .clab-field-intro p{font-size:12px;color:var(--halo-muted)!important;line-height:1.5;margin:0}
+.studio-halo[data-studio-appearance] .clab .clab-input-form{display:flex;flex-direction:column;gap:19px;background:transparent!important;max-width:none;width:100%;margin:0;padding:0;min-width:0}
+.studio-halo[data-studio-appearance] .clab .clab-field-group{display:grid;gap:7px;min-width:0}
+.studio-halo[data-studio-appearance] .clab .clab-field-group>label{font-size:13px;font-weight:600;color:var(--halo-fg)!important}
+.studio-halo[data-studio-appearance] .clab .clab-input-spec .clab-input-wrap{
+ display:flex;align-items:center;gap:9px;min-width:0;min-height:43px;padding:0 12px;border:1px solid var(--halo-border)!important;border-radius:8px;
+ background:var(--halo-card)!important;color:var(--halo-fg)!important;box-shadow:none;outline:0!important;transition:border-color .15s,box-shadow .15s,background .15s;
+}
+.studio-halo[data-studio-appearance] .clab .clab-input-spec .clab-input-wrap>svg{color:var(--halo-muted)!important;flex:none}
+.studio-halo[data-studio-appearance] .clab .clab-input-spec .clab-input-wrap>[data-slot=input]{
+ display:block;width:100%;min-width:0;flex:1;min-height:41px;height:41px;padding:9px 0!important;
+ border:0!important;outline:0!important;outline-offset:0!important;box-shadow:none!important;
+ background:transparent!important;color:var(--halo-fg)!important;font-size:14px;line-height:1.5;
+ --tw-ring-shadow:0 0 #0000!important;--tw-ring-offset-shadow:0 0 #0000!important;
+}
+.studio-halo[data-studio-appearance] .clab .clab-input-spec .clab-input-wrap>[data-slot=input]:is(:focus,:focus-visible){outline:0!important;box-shadow:none!important;border:0!important}
+.studio-halo[data-studio-appearance] .clab .clab-input-spec .clab-input-wrap>[data-slot=input]::placeholder{color:var(--halo-muted)!important;opacity:1}
+.studio-halo[data-studio-appearance] .clab .clab-input-spec .clab-input-wrap:focus-within{border-color:var(--halo-primary)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--halo-primary) 23%,transparent)!important;outline:0!important;outline-offset:0!important}
+.studio-halo[data-studio-appearance] .clab .clab-input-spec .clab-input-wrap.input-filled{background:var(--halo-control)!important;border-color:transparent!important}
+.studio-halo[data-studio-appearance] .clab .clab-input-spec .clab-input-wrap.input-underline{background:transparent!important;border-width:0 0 1px!important;border-radius:0;padding-inline:3px;box-shadow:none!important}
+.studio-halo[data-studio-appearance] .clab .clab-input-spec .clab-input-wrap.input-underline:focus-within{border-bottom-color:var(--halo-primary)!important;box-shadow:0 1px 0 var(--halo-primary)!important}
+.studio-halo[data-studio-appearance] .clab .clab-input-spec .clab-input-wrap.input-soft{background:color-mix(in srgb,var(--halo-control) 65%,var(--halo-card))!important;border-color:var(--halo-divider)!important}
+.studio-halo[data-studio-appearance] .clab .clab-input-spec .clab-input-wrap.input-inset{background:var(--halo-control)!important;box-shadow:inset 0 1px 4px #00000017}
+.studio-halo[data-studio-appearance] .clab .clab-input-spec .clab-input-wrap.input-strong{border-width:2px!important;border-color:var(--halo-muted)!important}
+.studio-halo[data-studio-appearance] .clab .clab-input-spec .clab-input-wrap.input-pill{border-radius:999px;padding-inline:16px}
+.studio-halo[data-studio-appearance] .clab .clab-input-spec .clab-input-wrap.input-minimal{background:transparent!important;border-color:transparent!important;border-radius:5px}
+.studio-halo[data-studio-appearance] .clab .clab-input-spec .clab-input-wrap:is(.input-filled,.input-soft,.input-strong,.input-minimal):focus-within{border-color:var(--halo-primary)!important}
+.studio-halo[data-studio-appearance] .clab .clab-input-spec .clab-input-wrap.invalid{border-color:#b94a4a!important}
+.studio-halo[data-studio-appearance] .clab .clab-input-spec .clab-input-wrap.invalid:focus-within{box-shadow:0 0 0 2px #b94a4a30!important}
+.studio-halo[data-studio-appearance] .clab .clab-input-spec .clab-input-wrap[data-disabled=true]{opacity:.53;cursor:not-allowed;box-shadow:none!important}
+.studio-halo[data-studio-appearance] .clab .clab-input-spec .clab-input-wrap>button{width:29px;height:29px;min-height:29px;padding:0!important;flex:none;color:var(--halo-muted)!important}
+.studio-halo[data-studio-appearance] .clab .clab-input-spec :is(.clab-field-help,.clab-field-error){min-height:18px;font-size:12px;line-height:1.5;color:var(--halo-muted)!important;margin:0;display:flex;align-items:center;gap:6px}
+.studio-halo[data-studio-appearance] .clab .clab-input-spec .clab-field-error{color:#ad2d2d!important}
+.studio-halo[data-studio-appearance=dark] .clab .clab-input-spec .clab-field-error{color:#ffb4b4!important}
+.studio-halo[data-studio-appearance] .clab .clab-input-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.studio-halo[data-studio-appearance] .clab .clab-input-actions>.clab-btn{min-height:38px;padding:8px 15px}
+.studio-halo[data-studio-appearance] .clab .clab-input-actions>.clab-btn:disabled{opacity:.5}
+.studio-halo[data-studio-appearance] .clab .clab-input-disable{display:flex;align-items:center;gap:8px}
+.studio-halo[data-studio-appearance] .clab .clab-input-disable>label{font-size:12px!important;color:var(--halo-muted)!important;font-weight:500;cursor:pointer}
+@media(max-width:650px){.studio-halo[data-studio-appearance] .clab .clab-input-spec-card{padding:17px!important;gap:16px}.studio-halo[data-studio-appearance] .clab .clab-input-form{gap:15px}}
+@media(prefers-reduced-motion:reduce){.studio-halo[data-studio-appearance] .clab .clab-input-spec .clab-input-wrap{transition:none}}
+
+/* Hosting branding floats over the bottom-right corner. Keep actions clear of it without hiding it. */
+@media(min-width:1200px){
+ .studio-halo .clab-workbench-v3 .lab-bottom-bar{padding-inline-end:clamp(220px,13vw,240px)!important}
+ .studio-halo .clab-workbench-v3 .lab-export-status{right:clamp(220px,13vw,240px)}
+}
+@media(max-width:1199px){
+ .studio-halo .clab-workbench-v3 .lab-bottom-bar{padding-bottom:62px!important}
+}
+
+/* Sign-in follows the same compact badge, padding and visible focus language. */
+.studio-halo[data-studio-appearance] .studio-entrance .entrance-badge{
+ width:max-content!important;max-width:100%;display:inline-flex;align-self:flex-start;gap:7px;
+ padding:6px 10px!important;border:1px solid var(--halo-border)!important;border-radius:999px;
+ background:var(--halo-card)!important;color:var(--halo-muted)!important;margin-bottom:20px;
+ font-size:12px!important;line-height:1.3;
+}
+.studio-halo[data-studio-appearance] .studio-entrance .entrance-signin:focus-visible{
+ outline:2px solid var(--halo-primary)!important;outline-offset:3px!important;box-shadow:none!important;
+}

@@ -1,0 +1,55 @@
+/* Projects QA: real shadcn controls and theme-safe, high-contrast interaction boundaries. */
+.studio-halo .pw-root :is([data-slot=select-trigger],[data-slot=input],.pi-field){min-height:43px}
+.studio-halo .pw-root .pw-setting-row [data-slot=select-trigger]{width:100%;max-width:310px;justify-self:end;min-width:0}
+.studio-halo .pw-root .pw-setting-row>span{min-width:0}
+.studio-halo .pw-root .pi-root [data-slot=select-trigger]{width:100%;max-width:none}
+.studio-halo .pw-root :is(.pw-platform,[data-slot=select-trigger],[data-slot=input],.pi-field){box-sizing:border-box}
+.studio-halo .pw-root :is([data-slot=checkbox],[data-slot=radio-group-item]){flex-shrink:0}
+.studio-halo[data-studio-appearance=dark] .pw-root :is([data-slot=select-trigger],[data-slot=input],.pi-field){border-color:#777!important}
+.studio-halo[data-studio-appearance=dark] .pw-root :is(button,input,select,[data-slot=select-trigger]):focus-visible{outline:2px solid #fff!important;outline-offset:3px!important}
+.studio-halo[data-studio-appearance=light] .pw-root :is(button,input,select,[data-slot=select-trigger]):focus-visible{outline:2px solid #333!important;outline-offset:3px!important}
+.studio-halo[data-studio-appearance=light] .pw-root :is([data-slot=select-trigger],[data-slot=input],.pi-field){border-color:#858585!important;background:#fff!important;color:#242424!important}
+.studio-halo[data-studio-appearance=light] .pw-root :is(input,.pi-field)::placeholder{color:#646464!important;opacity:1}
+.studio-halo[data-studio-appearance=light] .pw-root :is(.pw-connect code,.pi-label-text,.pi-check-row){color:#454545!important}
+.studio-halo[data-studio-appearance=light] .pw-root :is(.pw-button:not(.pw-primary),.pi-button:not(.pi-primary)){border-color:#858585!important}
+.studio-halo[data-studio-appearance=light] .pw-root .pw-platform{border-color:#858585!important}
+.studio-halo[data-studio-appearance=light] .pw-root .pw-platform[data-active=true]{border-color:#555!important}
+.studio-halo[data-studio-appearance=light] .pw-root .pi-checkboxes{border-color:#999!important}
+.studio-halo[data-studio-appearance=light] .pw-root .pi-environment-button[aria-pressed=true]{border-color:#777!important;color:#222!important;background:#e5e5e5!important}
+.studio-halo[data-studio-appearance=light] .pw-root .pw-row[aria-pressed=true]{border-color:#929292!important}
+.studio-halo[data-studio-appearance=light] .pw-root .pw-sections button:hover{background:#e9e9e9!important}
+.studio-halo .pw-root .pw-platform-radio{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:820px){
+ .studio-halo .pw-root .pw-setting-row [data-slot=select-trigger]{max-width:none}
+}
+@media(max-width:520px){
+ .studio-halo .pw-root .pw-platform-radio{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .studio-halo .pw-root .pw-platform{display:grid;grid-template-columns:18px 18px;grid-template-rows:18px auto;justify-content:center;align-content:center;justify-items:center;gap:5px;padding:9px 5px;min-height:58px}
+ .studio-halo .pw-root .pw-platform>span{grid-column:1/-1;font-size:11px;line-height:1.1;text-align:center}
+ .studio-halo .pw-root .pw-platform>svg{width:18px;height:18px}
+ .studio-halo .pw-root .pw-platform [data-slot=radio-group-item]{width:18px;height:18px}
+ .studio-halo .pw-root .pw-setting-row [data-slot=select-trigger]{min-height:44px;font-size:12px;padding:8px 9px}
+ .studio-halo .pw-root .pi-root [data-slot=select-trigger]{min-height:44px}
+ .studio-halo .pw-root .pw-content-title>.pw-export{width:100%;justify-self:stretch}
+}
+/* Keep focus visible when platform card rather than the tiny radio is keyboard-selected. */
+.studio-halo[data-studio-appearance=light] .pw-root .pw-platform:focus-within{outline:2px solid #333;outline-offset:2px}
+.studio-halo[data-studio-appearance=dark] .pw-root .pw-platform:focus-within{outline:2px solid #fff;outline-offset:2px}
+/* Match the older high-specificity halo input rules even in the service editor. */
+.studio-halo[data-studio-appearance=light] .pw-root input[data-slot=input],
+.studio-halo[data-studio-appearance=light] .pw-root button[data-slot=select-trigger],
+.studio-halo[data-studio-appearance=light] .pw-root .pi-root .pi-field{
+ border-color:#858585!important;background:#fff!important;color:#242424!important;
+}
+@media(max-width:520px){
+ .studio-halo .pw-root .pw-platform{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .studio-halo .pw-root .pw-platform>span{white-space:nowrap;overflow-wrap:normal;min-width:0}
+ .studio-halo .pw-root .pw-platform>[data-slot=radio-group-item]{justify-self:end}
+ .studio-halo .pw-root .pw-platform>svg{justify-self:start}
+}
+/* One visible keyboard focus treatment; remove the duplicate shadcn ring shadow. */
+.studio-halo[data-studio-appearance] .pw-root :is(input[data-slot=input],button[data-slot=select-trigger],.pi-field):focus-visible{
+ box-shadow:none!important;
+ --tw-ring-shadow:0 0 #0000;
+ --tw-ring-offset-shadow:0 0 #0000;
+}

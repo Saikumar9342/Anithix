@@ -1,0 +1,30 @@
+/* Theme-specific repairs for measured low-contrast Canvas chrome.
+   Real product iframe documents and brand color swatches are intentionally untouched. */
+.studio-halo[data-studio-appearance="light"] .ui-reference-ready .reference-eyebrow{color:#626267!important}
+.studio-halo[data-studio-appearance="light"] .ui-reference-ready .ui-inspector legend{color:#353535!important;border-color:var(--halo-divider)!important}
+.studio-halo[data-studio-appearance="light"] .ui-reference-ready .ui-inspector legend small{color:#626267!important}
+.studio-halo[data-studio-appearance="light"] .ui-reference-ready .reference-identity-heading a,
+.studio-halo[data-studio-appearance="light"] .ui-reference-ready .reference-identity-heading a svg{color:#333!important}
+.studio-halo[data-studio-appearance="light"] .ui-reference-ready .reference-identity-heading code{color:#555!important}
+.studio-halo[data-studio-appearance="light"] .ui-reference-ready .ui-history-title h2,
+.studio-halo[data-studio-appearance="light"] .ui-reference-ready .ui-history-title h2 svg{color:#232323!important}
+.studio-halo[data-studio-appearance="light"] .ui-reference-ready .ui-history-row{border-color:var(--halo-divider)!important}
+.studio-halo[data-studio-appearance="light"] .ui-reference-ready .ui-history-row :is(b,span){font-size:13px}
+.studio-halo[data-studio-appearance="light"] .ui-reference-ready .ui-mobile-pane-switch button:not([aria-pressed="true"]){background:#fff!important;color:#4b4b4b!important;border-color:transparent!important}
+.studio-halo[data-studio-appearance="light"] .ui-reference-ready .ui-mobile-pane-switch button:not([aria-pressed="true"]):hover{background:#ededee!important;color:#242424!important}
+.studio-halo[data-studio-appearance="light"] .ui-reference-ready .ui-mobile-pane-switch button[aria-pressed="true"]{background:#242424!important;color:#fff!important}
+.studio-halo[data-studio-appearance="light"] .ui-reference-ready .ui-preview-dot.confirmed{background:#5b5b5b!important}
+.studio-halo[data-studio-appearance="light"] .ui-reference-ready .ui-preview-dot.unconfirmed{background:#8a8a8a!important}
+.studio-halo[data-studio-appearance="light"] .cloud-identity-console .identity-page-title h1 span{color:#686868!important}
+
+/* A single visible keyboard focus indicator on Studio fields: avoid the
+   old form outline plus shadcn/Tailwind ring being painted simultaneously. */
+.studio-halo #workspace-panel-identity :is(input,textarea,button[data-slot="select-trigger"]):focus-visible{
+ outline:2px solid var(--halo-primary)!important;outline-offset:2px!important;box-shadow:none!important
+}
+.studio-halo #workspace-panel-canvas .reference-search:has(input:focus-visible){
+ outline:2px solid var(--halo-primary)!important;outline-offset:2px!important;box-shadow:none!important
+}
+.studio-halo #workspace-panel-canvas .reference-search input:focus-visible{
+ outline:none!important;box-shadow:none!important
+}

@@ -80,7 +80,21 @@ function ButtonSpec({variant}:VariantProps){
 function InputSpec({variant}:VariantProps){
  const [text,setText]=useState(''),[submitted,setSubmitted]=useState(false),[disabled,setDisabled]=useState(false);
  const invalid=submitted&&!text.trim();
- return <form className="clab-form" onSubmit={e=>{e.preventDefault();setSubmitted(true)}} noValidate><label htmlFor="clab-example-input">Project name</label><div className={'clab-input-wrap input-'+variant+(invalid?' invalid':'')}><Search size={18}/><Input id="clab-example-input" autoComplete="off" value={text} aria-invalid={invalid} aria-describedby="clab-input-help" placeholder="Enter a name" maxLength={80} disabled={disabled} onChange={e=>{setText(e.target.value);setSubmitted(false)}}/>{text&&<button type="button" disabled={disabled} aria-label="Clear text" onClick={()=>{setText('');setSubmitted(false)}}><X size={17}/></button>}</div><small id="clab-input-help" className={invalid?'clab-negative':'clab-subtle'}>{invalid?'Enter a project name to continue.':'Choose a short, descriptive name.'}</small><div className="clab-row"><button type="submit" className="clab-btn primary" disabled={disabled}>Validate</button><label className="clab-check-label"><Checkbox aria-label="Disabled" checked={disabled} onCheckedChange={(v:boolean|"indeterminate")=>setDisabled(v===true)}/> Disabled</label></div><Note>{submitted&&text.trim()?'Name accepted locally. Nothing saved.':'No information leaves this lab.'}</Note></form>
+ return <div className="clab-stack clab-input-spec"><Card className="clab-input-spec-card" role="region" aria-label="Text input example">
+  <div className="clab-field-intro"><h3>New project</h3><p>Give your workspace a recognizable name.</p></div>
+  <form className="clab-form clab-input-form" onSubmit={e=>{e.preventDefault();setSubmitted(true)}} noValidate>
+   <div className="clab-field-group">
+    <Label htmlFor="clab-example-input">Project name</Label>
+    <div data-disabled={disabled?'true':undefined} className={'clab-input-wrap input-'+variant+(invalid?' invalid':'')}>
+     <Search size={17} aria-hidden="true"/>
+     <Input id="clab-example-input" autoComplete="off" value={text} aria-invalid={invalid} aria-describedby="clab-input-help" placeholder="Enter a name" maxLength={80} disabled={disabled} onChange={e=>{setText(e.target.value);setSubmitted(false)}}/>
+     {text&&!disabled&&<Button type="button" size="icon-sm" variant="ghost" aria-label="Clear text" onClick={()=>{setText('');setSubmitted(false)}}><X size={15}/></Button>}
+    </div>
+    <p id="clab-input-help" className={invalid?'clab-field-error':'clab-field-help'}>{invalid?<><AlertCircle size={14} aria-hidden="true"/> Enter a project name to continue.</>:'Choose a short, descriptive name.'}</p>
+   </div>
+   <div className="clab-input-actions"><Button type="submit" className="clab-btn primary" disabled={disabled}>Validate</Button><div className="clab-input-disable"><Checkbox id="clab-input-disabled" checked={disabled} onCheckedChange={(v:boolean|"indeterminate")=>{setDisabled(v===true);setSubmitted(false)}}/><Label htmlFor="clab-input-disabled">Disabled</Label></div></div>
+  </form>
+ </Card><Note>{submitted&&text.trim()?'Name accepted locally. Nothing saved.':'No information leaves this lab.'}</Note></div>
 }
 function SelectionSpec({variant}:VariantProps){
  const [multi,setMulti]=useState<string[]>(['Design']),[single,setSingle]=useState('Design'),[value,setValue]=useState(2),[on,setOn]=useState(true);

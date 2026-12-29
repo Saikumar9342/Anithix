@@ -18,6 +18,9 @@ import './studio-workspace.css';
 import './studio-glass.css';
 import './canvas-audit.css';
 import './studio-halo.css';
+import './shadcn-canvas-identity-audit.css';
+import './studio-projects-visual-audit.css';
+import './noninput-lab-audit.css';
 
 const baseTabs=[{id:'canvas',label:'Canvas',icon:Monitor},{id:'identity',label:'Identity',icon:Palette},{id:'components',label:'Components',icon:Box},{id:'projects',label:'Projects',icon:FolderKanban}] as const;
 type Tab='canvas'|'identity'|'components'|'projects'|'integrations'|'environments';

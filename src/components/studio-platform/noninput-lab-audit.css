@@ -1,0 +1,60 @@
+/* Non-input local specimens only: remove accidental dark wrappers from the light artboard. */
+.studio-halo[data-studio-appearance] .clab.clab-workbench-v3 .clab-stage:not([data-component=input]){
+ --lab-accent:var(--halo-primary);--lab-ink:var(--halo-ink);--lab-muted:var(--halo-muted);--lab-text:var(--halo-fg);
+ --lab-bg:var(--halo-bg);--lab-panel:var(--halo-card);--lab-raised:var(--halo-control);--lab-line:var(--halo-border);
+ color:var(--halo-fg)!important
+}
+.studio-halo[data-studio-appearance=light] .clab.clab-workbench-v3 .clab-stage:not([data-component=input]){
+ background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important
+}
+.studio-halo[data-studio-appearance] .clab.clab-workbench-v3 .clab-stage:not([data-component=input]) :is(.clab-stage-label,.lab-stage-caption,.clab-spec-note,.clab-subtle){color:var(--halo-muted)!important;border-color:var(--halo-divider)!important}
+.studio-halo[data-studio-appearance] .clab.clab-workbench-v3 .clab-stage:not([data-component=input]) :is(button,[tabindex],input):focus-visible{outline:2px solid var(--halo-primary)!important;outline-offset:3px!important}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage:is([data-component=card],[data-component=layout]) .clab-surface{background:#fff;color:#222;border-color:#cbcbce!important}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage:is([data-component=card],[data-component=layout]) .clab-surface :is(small,.clab-card-check){color:#626267}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage:is([data-component=card],[data-component=layout]) .clab-surface-icon{background:#eeeeef;color:#222}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage :is(.card-outlined,.card-flat) .clab-surface{background:transparent}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage .card-filled .clab-surface{background:#dedee0;border-color:transparent!important}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage .card-elevated .clab-surface{box-shadow:0 10px 24px #0002}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage .card-accent .clab-surface{border-left:5px solid #777!important}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage .card-inset .clab-surface{background:#e7e7e8;box-shadow:inset 2px 3px 7px #0002}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage .card-glass .clab-surface{background:linear-gradient(145deg,#fff,transparent);backdrop-filter:blur(6px)}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage:is([data-component=card],[data-component=layout]) .clab-surface[aria-pressed=true]{border-color:#161616!important;box-shadow:inset 0 0 0 1px #161616}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage[data-component=navigation] :is(.clab-crumbs,.clab-nav-logo>svg,.clab-navitem svg){color:#626267}
+.studio-halo[data-studio-appearance] .clab .clab-stage[data-component=data] :is(.clab-kanban section>b,.clab-record-status){color:var(--halo-fg)!important;background:var(--halo-control)!important}
+.studio-halo[data-studio-appearance=light] .clab .clab-stage[data-component=data] :is(.clab-data-list details,[data-slot=accordion-item]){background:#fff;color:#222;border-color:#cbcbce}
+.studio-halo[data-studio-appearance] .clab .clab-stage[data-component=typography] .clab-type{background:transparent!important;color:var(--halo-fg)!important}
+.studio-halo[data-studio-appearance] .clab .clab-stage[data-component=typography] .clab-type>span{color:var(--halo-fg)!important}
+.studio-halo[data-studio-appearance] .clab .clab-stage[data-component=typography] .clab-type.type-caption>span{color:var(--halo-muted)!important}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage[data-component=chart] .clab-chart svg{color:#222}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage[data-component=chart] .clab-chart svg [stroke='#34454e']{stroke:#cbcbce}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage[data-component=chart] .clab-chart svg [fill='#a8bfc6']{fill:#626267}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage[data-component=chart] .clab-chart svg :is([fill='#74e6ed'],[fill='#f0fbff']){fill:#171717}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage[data-component=chart] .clab-chart svg [stroke='#74e6ed']{stroke:#171717}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage[data-component=chart] .clab-chart svg [fill='#396f7c']{fill:#777}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage[data-component=chart] .clab-chart svg [stroke='#263642']{stroke:#ddd}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage[data-component=chart] .clab-chart svg [fill='#2f738050']{fill:#ddd}
+.studio-halo[data-studio-appearance] .clab-workbench-v3 .clab-stage[data-component=chart] .clab-chart-choices button{background:var(--halo-card);color:var(--halo-fg);border-color:var(--halo-border)}
+.studio-halo[data-studio-appearance] .clab-workbench-v3 .clab-stage[data-component=chart] .clab-chart-choices button[aria-pressed=true]{background:var(--halo-primary);color:var(--halo-ink);border-color:var(--halo-primary)}
+.studio-halo[data-studio-appearance] .clab-workbench-v3 .clab-stage[data-component=chart] .clab-bars>div>div{background:var(--halo-border)}
+.studio-halo[data-studio-appearance] .clab-workbench-v3 .clab-stage[data-component=chart] .clab-bars i{background:var(--halo-muted)}
+.studio-halo[data-studio-appearance] .clab-workbench-v3 .clab-stage[data-component=chart] .clab-bars i[data-active=true]{background:var(--halo-primary)}
+.studio-halo[data-studio-appearance] .clab-workbench-v3 .clab-stage[data-component=chart] .clab-heatmap div{aspect-ratio:auto;min-height:90px;background:color-mix(in srgb,var(--halo-primary) calc(var(--intensity)*24%),var(--halo-card));color:var(--halo-fg)}
+.studio-halo[data-studio-appearance] .clab-workbench-v3 .clab-stage[data-component=chart] .clab-heatmap div[data-active=true]{border-color:var(--halo-primary)}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage[data-component=motion] .clab-motion-demo>div{background:#fff;border-color:#cbcbce;color:#222}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage[data-component=icons] .clab-icon-spec button{background:#fff;border-color:#cbcbce;color:#222}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage[data-component=icons] .clab-icon-spec button span{color:#626267}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage[data-component=icons] .clab-icon-spec button[aria-pressed=true]{background:#e5e5e6;border-color:#161616}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage[data-component=icons] .icons-filled svg{fill:#222;stroke:#fff}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage[data-component=icons] .icons-duotone svg{fill:#d4d4d5;stroke:#222}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage[data-component=icons] .icons-badge svg{background:#222;color:#fff}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage[data-component=icons] .icons-tile svg{background:#eee;border-color:#777}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage[data-component=spacing] :is(.clab-spacing-ruler>div,.clab-spacing-blocks>div){background:#fff;border-color:#cbcbce;color:#222}
+@container(max-width:340px){
+ .clab-workbench-v3 .clab-stage[data-component=tabs] .tab-vertical [role=tablist]{width:auto;max-width:43%;min-width:85px}
+ .clab-workbench-v3 .clab-stage[data-component=spacing] .clab-spacing-ruler>div{width:40px;height:40px}
+}
+@container(max-width:360px){
+ .clab-workbench-v3 .clab-stage[data-component=icons] .clab-icon-spec button:last-child:nth-child(odd){grid-column:1/-1}
+}
+/* The nested workspace logo uses an inverted surface in both themes. */
+.studio-halo[data-studio-appearance] .clab.clab-workbench-v3 .clab-stage[data-component=navigation] .nav-example-mark svg{color:var(--halo-ink)!important}
