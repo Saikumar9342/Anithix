@@ -280,3 +280,49 @@
 /* The legacy signed-out shell has a cyan primary-action rule; keep real login monochrome. */
 .studio-unified:has(.studio-entrance) .studio-entrance .entrance-signin:not(:disabled){background:#f5f5f5!important;color:#090909!important;border-color:#f5f5f5!important;box-shadow:none!important}
 .studio-unified:has(.studio-entrance) .studio-entrance .entrance-signin:hover:not(:disabled){background:#fff!important;color:#090909!important}
+
+/* Studio dropdowns: native semantics, a neutral custom picker on modern Chromium,
+   and a dark native fallback for browsers without customizable select support.
+   Scope is the Studio document only; embedded applications keep their own theme. */
+.studio-unified select{color-scheme:dark;accent-color:#bfbfbf}
+.studio-unified select option,.studio-unified select optgroup{background:#181818!important;color:#efefef!important}
+.studio-unified select option:checked{background:#dedede!important;color:#101010!important}
+.studio-unified select option:disabled{color:#888!important}
+.studio-unified .workspace-product{max-width:none;flex:none;padding:5px 9px;min-height:44px;gap:7px}
+.studio-unified .workspace-product select{width:clamp(116px,9vw,162px);min-width:0;max-width:100%;text-overflow:ellipsis;white-space:nowrap;font-size:.81rem;padding:8px 3px;color:#eee!important}
+.studio-unified .workspace-product:focus-within{border-color:#ccc!important}
+.studio-unified .workspace-product select:focus-visible{outline:2px solid #eee;outline-offset:2px;border-radius:4px}
+.studio-unified .ui-reference-ready .real-preview-toolbar a.real-open-app,
+.studio-unified .ui-reference-ready .real-preview-toolbar a.real-open-app:visited{color:#080808!important;background:#eee!important;border-color:#eee!important}
+.studio-unified .ui-reference-ready .real-preview-toolbar a.real-open-app:hover{color:#080808!important;background:#fff!important;border-color:#fff!important}
+.studio-unified .ui-reference-ready .real-preview-toolbar a.real-open-app svg{color:inherit!important}
+@supports (appearance:base-select){
+  .studio-unified select,.studio-unified select::picker(select){appearance:base-select}
+  .studio-unified select{cursor:pointer}
+  .studio-unified select::picker-icon{color:#aaa;flex:none;transition:transform .16s ease;font-size:12px}
+  .studio-unified select:open::picker-icon{transform:rotate(180deg);color:#f0f0f0}
+  .studio-unified select::picker(select){
+    min-inline-size:max(anchor-size(width),176px);max-inline-size:min(360px,calc(100vw - 16px));max-block-size:min(320px,calc(100dvh - 24px));
+    overflow:auto;overscroll-behavior:contain;scrollbar-color:#686868 #171717;
+    padding:5px;background:#171717!important;color:#ededed!important;border:1px solid #4b4b4b;
+    border-radius:10px;box-shadow:0 14px 32px #0009;position-area:block-end span-inline-end;
+    position-try-fallbacks:flip-block,flip-inline,flip-block flip-inline;
+    margin:5px 0 0;
+  }
+  .studio-unified select option{
+    display:flex;align-items:center;box-sizing:border-box;gap:9px;min-block-size:40px;padding:7px 9px;border-radius:6px;
+    font:500 13px/1.35 system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere;
+  }
+  .studio-unified select option::checkmark{order:1;margin-inline-start:auto;flex:none;color:inherit}
+  .studio-unified select option:hover:not(:disabled),.studio-unified select option:focus:not(:disabled){background:#373737!important;color:#fff!important}
+  .studio-unified select option:checked:not(:disabled){background:#e6e6e6!important;color:#111!important;font-weight:650}
+  .studio-unified select option:checked:hover:not(:disabled),.studio-unified select option:checked:focus:not(:disabled){background:#fff!important;color:#111!important}
+  .studio-unified select option:disabled{background:#171717!important;color:#8e8e8e!important;cursor:not-allowed}
+  .studio-unified .workspace-product select{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .studio-unified .workspace-product>svg{display:none}
+  .studio-unified .workspace-product select::picker(select){min-inline-size:204px;max-block-size:min(360px,calc(100dvh - 24px));position-area:block-end span-inline-start}
+  .studio-unified .workspace-product select::picker-icon{margin-inline-start:auto}
+}
+@media(max-width:780px){.studio-unified .workspace-product{min-height:40px;padding:4px 7px;gap:5px}.studio-unified .workspace-product select{width:95px;font-size:.76rem}}
+@media(max-width:390px){.studio-unified .workspace-product{min-height:38px;padding:4px 5px;gap:4px}.studio-unified .workspace-product select{width:85px}}
+@media(prefers-reduced-motion:reduce){.studio-unified select::picker-icon{transition:none!important}}
