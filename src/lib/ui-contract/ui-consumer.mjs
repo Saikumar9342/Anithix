@@ -9,7 +9,12 @@ const enums = {
 export const UI_BASE_ENUMS=Object.freeze(Object.fromEntries(Object.entries(enums).map(([k,v])=>[k,Object.freeze(v)])));
 const extra={navigation:['rail','dock','split','compact'],cardStyle:['flat','accent','inset','glass','framed'],buttonStyle:['soft','ghost','tonal','pill','raised','split-border'],tabStyle:['bordered','solid','line-top','vertical','raised'],inputStyle:['underline','soft','inset','strong','pill','minimal'],chipStyle:['soft','dot','mono','pill','square','strong']};
 export const UI_EXTRA_ENUMS=Object.freeze(Object.fromEntries(Object.entries(extra).map(([k,v])=>[k,Object.freeze(v)])));
-export const UI_ENUMS=Object.freeze(Object.fromEntries(Object.entries(UI_BASE_ENUMS).map(([k,v])=>[k,Object.freeze([...v,...(UI_EXTRA_ENUMS[k]||[])])])));
+const next={'radius': ['sharp', 'subtle', 'medium', 'large', 'pill'], 'density': ['tight', 'cozy', 'relaxed', 'airy', 'roomy'], 'layout': ['wide-gallery', 'focus', 'two-column', 'split', 'stacked'], 'modalStyle': ['wide', 'fullscreen', 'bottom-sheet', 'left-sheet', 'compact', 'tall'], 'tableStyle': ['bordered', 'compact', 'cards', 'grid', 'highlight', 'minimal'], 'loadingStyle': ['pulse', 'shimmer', 'dots', 'bar', 'ring', 'static']};
+export const UI_NEXT_ENUMS=Object.freeze(Object.fromEntries(Object.entries(next).map(([k,v])=>[k,Object.freeze(v)])));
+export const UI_ENUMS=Object.freeze(Object.fromEntries(Object.entries(UI_BASE_ENUMS).map(([k,v])=>[k,Object.freeze([...v,...(UI_EXTRA_ENUMS[k]||[]),...(UI_NEXT_ENUMS[k]||[])])])));
+export const isNextUiOption=(key,value)=>Object.hasOwn(UI_NEXT_ENUMS,key)&&UI_NEXT_ENUMS[key].includes(value);
+export const hasNextUiOptions=(product)=>Object.entries(validateUiProduct(product)).some(([key,value])=>isNextUiOption(key,value));
+export function assertNextUiAllowed(product,enabled){if(hasNextUiOptions(product)&&enabled!==true)throw Error('New UI variants are not yet activated.');return true;}
 export const isExpandedUiOption=(key,value)=>Object.hasOwn(UI_EXTRA_ENUMS,key)&&UI_EXTRA_ENUMS[key].includes(value);
 export const hasExpandedUiOptions=(product)=>Object.entries(validateUiProduct(product)).some(([key,value])=>isExpandedUiOption(key,value));
 export function assertExpandedUiAllowed(product,enabled){const expanded=hasExpandedUiOptions(product);if(expanded&&enabled!==true)throw Error('Expanded UI variants are not enabled for publication.');return true;}

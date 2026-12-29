@@ -97,18 +97,18 @@ service cloud.firestore {
     function safeUiProduct(p) {
       return p is map && p.keys().hasOnly(['navigation','density','radius','layout','motion','cardStyle','buttonStyle','inputStyle','tabStyle','chipStyle','modalStyle','tableStyle','loadingStyle'])
         && p.get('navigation','sidebar') in ['sidebar','top','main','mega','rail','dock','split','compact']
-        && p.get('density','comfortable') in ['compact','comfortable','spacious']
-        && p.get('radius','soft') in ['square','soft','rounded']
-        && p.get('layout','balanced') in ['balanced','media-first','list-first']
+        && p.get('density','comfortable') in ['compact','comfortable','spacious','tight','cozy','relaxed','airy','roomy']
+        && p.get('radius','soft') in ['square','soft','rounded','sharp','subtle','medium','large','pill']
+        && p.get('layout','balanced') in ['balanced','media-first','list-first','wide-gallery','focus','two-column','split','stacked']
         && p.get('motion','standard') in ['standard','reduced']
         && p.get('cardStyle','outlined') in ['outlined','filled','elevated','flat','accent','inset','glass','framed']
         && p.get('buttonStyle','solid') in ['solid','outline','soft','ghost','tonal','pill','raised','split-border']
         && p.get('inputStyle','outlined') in ['outlined','filled','underline','soft','inset','strong','pill','minimal']
         && p.get('tabStyle','underline') in ['underline','pill','segmented','bordered','solid','line-top','vertical','raised']
         && p.get('chipStyle','solid') in ['solid','outline','soft','dot','mono','pill','square','strong']
-        && p.get('modalStyle','dialog') in ['dialog','sheet']
-        && p.get('tableStyle','plain') in ['plain','striped']
-        && p.get('loadingStyle','skeleton') in ['skeleton','spinner'];
+        && p.get('modalStyle','dialog') in ['dialog','sheet','wide','fullscreen','bottom-sheet','left-sheet','compact','tall']
+        && p.get('tableStyle','plain') in ['plain','striped','bordered','compact','cards','grid','highlight','minimal']
+        && p.get('loadingStyle','skeleton') in ['skeleton','spinner','pulse','shimmer','dots','bar','ring','static'];
     }
     function uiStageMatches(uid,id,base,product) {
       let d=get(/databases/$(database)/documents/uiDraftStage/$(uid)/products/$(id)).data;

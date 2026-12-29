@@ -1,10 +1,10 @@
 'use client';
 import type {User} from 'firebase/auth';
 import {loadBrandSdk,verifyBrandOwner} from './firebase-brand-client';
-import {UI_CLOUD_ENABLED,ORBIS_READY,EXPANDED_UI_READY,validateCompleteUiProducts,sdkUiSnapshot,type CompleteUiProducts} from './ui-cloud-contract';
-import {PRODUCT_IDS,assertExpandedUiAllowed,type UiSnapshot} from './ui-contract/ui-consumer.mjs';
+import {UI_CLOUD_ENABLED,ORBIS_READY,EXPANDED_UI_READY,NEXT_UI_READY,validateCompleteUiProducts,sdkUiSnapshot,type CompleteUiProducts} from './ui-cloud-contract';
+import {PRODUCT_IDS,assertExpandedUiAllowed,assertNextUiAllowed,type UiSnapshot} from './ui-contract/ui-consumer.mjs';
 function enabled(){if(!UI_CLOUD_ENABLED)throw Error('UI service disabled');}
-export function assertUiVariantActivation(products:CompleteUiProducts){assertExpandedUiAllowed(products.orbis,EXPANDED_UI_READY);}
+export function assertUiVariantActivation(products:CompleteUiProducts){assertExpandedUiAllowed(products.orbis,EXPANDED_UI_READY);assertNextUiAllowed(products.orbis,NEXT_UI_READY);}
 export async function currentUi():Promise<UiSnapshot|null>{enabled();const {db,fs}=await loadBrandSdk();const row=await fs.getDocFromServer(fs.doc(db,'uiPublished','current'));return row.exists()?sdkUiSnapshot(row.data()):null}
 export async function readUiDraft(user:User){enabled();const uid=await verifyBrandOwner(user),{db,fs}=await loadBrandSdk();const row=await fs.getDocFromServer(fs.doc(db,'uiDrafts',uid));if(!row.exists())return null;const d=row.data();if(d.schemaVersion!==1||!Number.isSafeInteger(d.baseRevision)||d.baseRevision<0)throw Error('Invalid draft');return {baseRevision:d.baseRevision,products:validateCompleteUiProducts(d.products)}}
 export async function saveUiDraft(user:User,baseRevision:number,products:CompleteUiProducts){enabled();if(!ORBIS_READY)throw Error('Adapter not activated');assertUiVariantActivation(products);const uid=await verifyBrandOwner(user),{db,fs}=await loadBrandSdk(),checked=validateCompleteUiProducts(products);if(!Number.isSafeInteger(baseRevision)||baseRevision<0)throw Error('Invalid revision');await Promise.all(PRODUCT_IDS.map(id=>fs.setDoc(fs.doc(db,'uiDraftStage',uid,'products',id),{baseRevision,product:checked[id]})));await fs.setDoc(fs.doc(db,'uiDrafts',uid),{schemaVersion:1,baseRevision,products:checked,updatedAt:fs.serverTimestamp()})}

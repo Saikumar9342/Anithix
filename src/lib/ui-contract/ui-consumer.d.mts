@@ -1,12 +1,12 @@
 export const PRODUCT_IDS: readonly ['atom','orbis','graviton','lumen','forge','univault','pulse'];
 export const UI_ENUMS: {
- readonly navigation: readonly ['sidebar','top','main','mega','rail','dock','split','compact']; readonly density: readonly ['compact','comfortable','spacious'];
- readonly radius: readonly ['square','soft','rounded']; readonly layout: readonly ['balanced','media-first','list-first'];
+ readonly navigation: readonly ['sidebar','top','main','mega','rail','dock','split','compact']; readonly density: readonly ['compact','comfortable','spacious','tight','cozy','relaxed','airy','roomy'];
+ readonly radius: readonly ['square','soft','rounded','sharp','subtle','medium','large','pill']; readonly layout: readonly ['balanced','media-first','list-first','wide-gallery','focus','two-column','split','stacked'];
  readonly motion: readonly ['standard','reduced']; readonly cardStyle: readonly ['outlined','filled','elevated','flat','accent','inset','glass','framed'];
  readonly buttonStyle: readonly ['solid','outline','soft','ghost','tonal','pill','raised','split-border']; readonly inputStyle: readonly ['outlined','filled','underline','soft','inset','strong','pill','minimal'];
  readonly tabStyle: readonly ['underline','pill','segmented','bordered','solid','line-top','vertical','raised']; readonly chipStyle: readonly ['solid','outline','soft','dot','mono','pill','square','strong'];
- readonly modalStyle: readonly ['dialog','sheet']; readonly tableStyle: readonly ['plain','striped'];
- readonly loadingStyle: readonly ['skeleton','spinner'];
+ readonly modalStyle: readonly ['dialog','sheet','wide','fullscreen','bottom-sheet','left-sheet','compact','tall']; readonly tableStyle: readonly ['plain','striped','bordered','compact','cards','grid','highlight','minimal'];
+ readonly loadingStyle: readonly ['skeleton','spinner','pulse','shimmer','dots','bar','ring','static'];
 };
 export type UiProductId=(typeof PRODUCT_IDS)[number];
 export type UiField=keyof typeof UI_ENUMS;
@@ -24,3 +24,8 @@ export function isExpandedUiOption(key:string,value:string):boolean;
 export function hasExpandedUiOptions(product:unknown):boolean;
 
 export function assertExpandedUiAllowed(product:unknown,enabled:boolean):true;
+
+export const UI_NEXT_ENUMS: Readonly<Partial<Record<UiField,readonly string[]>>>;
+export function isNextUiOption(key:string,value:string):boolean;
+export function hasNextUiOptions(product:unknown):boolean;
+export function assertNextUiAllowed(product:unknown,enabled:boolean):true;

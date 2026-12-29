@@ -1,0 +1,11 @@
+import type {UiProduct,UiProductId,UiField} from '../ui-contract/ui-consumer.mjs';
+import type {PreviewMode} from './orbis-bridge.mjs';
+export const LUMEN_ORIGIN:'https://lumen.anithix.com';
+export const PULSE_ORIGIN:'https://pulse.anithix.com';
+export const GRAVITON_STAGING_ORIGIN:'https://graviton-staging.anithix.com';
+export type Connection={origin:string;kind?:'website'|'desktop-design';path?:string;fields:Readonly<Partial<Record<UiField,readonly string[]>>>};
+export const PREVIEW_CONNECTIONS:Readonly<Partial<Record<UiProductId,Connection>>>;
+export function getPreviewConnection(id:UiProductId):Connection|null;
+export function appPreviewUrl(id:UiProductId,nonce:string):string;
+export function buildAppPreviewConfig(id:UiProductId,nonce:string,requestId:number,mode:PreviewMode,settings:unknown):{type:'ANITHIX_UI_PREVIEW_CONFIG';schemaVersion:1;nonce:string;productId:UiProductId;requestId:number;mode:PreviewMode;config:UiProduct|null};
+export function readAppPreviewEvent(id:UiProductId,event:Pick<MessageEvent,'origin'|'source'|'data'>,frameWindow:Window|null,nonce:string,pendingRequest:number|null):'ready'|'applied'|'disconnected'|null;

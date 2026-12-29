@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {PRODUCT_IDS,UI_ENUMS,UI_BASE_ENUMS,UI_EXTRA_ENUMS,assertExpandedUiAllowed,validateUiProduct,validateUiProducts,validateUiSnapshot} from './ui-consumer.mjs';
+import {PRODUCT_IDS,UI_ENUMS,UI_BASE_ENUMS,UI_EXTRA_ENUMS,UI_NEXT_ENUMS,assertNextUiAllowed,assertExpandedUiAllowed,validateUiProduct,validateUiProducts,validateUiSnapshot} from './ui-consumer.mjs';
 const v={schemaVersion:1,revision:1,publishedAt:'2026-12-28T10:00:00.000Z',products:{orbis:{navigation:'mega'}}};
 test('valid optional controls and empty map',()=>{assert.deepEqual(validateUiProduct({}),{});assert.deepEqual(validateUiSnapshot(v),v);for(const [k,vs] of Object.entries(UI_ENUMS))for(const option of vs)assert.deepEqual(validateUiProduct({[k]:option}),{[k]:option})});
 test('reject unknown or unsafe controls and values',()=>{for(const x of [{navigation:'javascript:alert(1)'},{layout:null},{radius:10},{css:'*{}'},{url:'https://bad.invalid'},JSON.parse('{"__proto__":"bad"}'),[]])assert.throws(()=>validateUiProduct(x))});
@@ -9,3 +9,5 @@ test('all seven IDs can use application defaults',()=>assert.deepEqual(validateU
 
 test('six expanded families exactly eight values, legacy revision 1 unchanged',()=>{const keys=['navigation','cardStyle','buttonStyle','tabStyle','inputStyle','chipStyle'];assert.deepEqual(Object.keys(UI_EXTRA_ENUMS).sort(),keys.sort());for(const k of keys){assert.equal(UI_ENUMS[k].length,8);assert.equal(new Set(UI_ENUMS[k]).size,8);for(const option of UI_BASE_ENUMS[k])assert(UI_ENUMS[k].includes(option));}const original={schemaVersion:1,revision:1,publishedAt:'2026-12-28T10:00:00.000Z',products:{orbis:Object.fromEntries(Object.entries(UI_BASE_ENUMS).map(([k,v])=>[k,v.at(0)]))}};assert.deepEqual(validateUiSnapshot(original),original);assertExpandedUiAllowed(original.products.orbis,false);});
 test('expanded variants allowed only when explicitly activated, arbitrary data still rejected',()=>{for(const [key,values] of Object.entries(UI_EXTRA_ENUMS))for(const value of values){assert.throws(()=>assertExpandedUiAllowed({[key]:value},false));assert.equal(assertExpandedUiAllowed({[key]:value},true),true)}assert.throws(()=>assertExpandedUiAllowed({navigation:'javascript:evil'},true));});
+
+test('six newly added families each have eight real wire options and independent activation',()=>{for(const [k,vs] of Object.entries(UI_NEXT_ENUMS)){assert.equal(UI_ENUMS[k].length,8);assert.equal(new Set(UI_ENUMS[k]).size,8);for(const value of vs){assert.throws(()=>assertNextUiAllowed({[k]:value},false));assert.equal(assertNextUiAllowed({[k]:value},true),true)}}assert.equal(UI_ENUMS.motion.length,2);assert.equal(assertNextUiAllowed({radius:'soft'},false),true);});
