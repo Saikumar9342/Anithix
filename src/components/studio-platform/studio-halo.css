@@ -1,0 +1,214 @@
+/* Original monochrome Studio shell inspired by quiet, layered dashboard layouts.
+   Themed chrome only; actual product iframe documents, credentials and publishing are unchanged. */
+.studio-halo{--halo-bg:#101010;--halo-sidebar:#161616;--halo-card:#1b1b1b;--halo-control:#222;--halo-border:#353535;--halo-divider:#292929;--halo-fg:#f0f0f0;--halo-muted:#b5b5b5;--halo-strong:#fff;--halo-selected:#2c2c2c;--halo-primary:#f1f1f1;--halo-ink:#121212}
+.studio-halo[data-studio-appearance=light]{--halo-bg:#eeeeef;--halo-sidebar:#f5f5f6;--halo-card:#fff;--halo-control:#f6f6f7;--halo-border:#cbcbce;--halo-divider:#e0e0e2;--halo-fg:#222;--halo-muted:#626267;--halo-strong:#121212;--halo-selected:#fff;--halo-primary:#161616;--halo-ink:#fff;color-scheme:light}
+.studio-halo .workspace-theme-switch{display:flex;gap:7px;align-items:center;justify-content:center;min-height:35px;padding:6px 9px;border:1px solid var(--halo-border);border-radius:8px;background:var(--halo-card);color:var(--halo-fg);white-space:nowrap;font-size:12px;cursor:pointer}
+.studio-halo .workspace-theme-switch:hover{background:var(--halo-control)}
+.studio-halo .workspace-theme-switch>span{display:none}.studio-halo .workspace-theme-switch svg{flex:none}
+.studio-halo .workspace-titlebar{background:var(--halo-sidebar)!important;border-color:var(--halo-divider)!important}
+.studio-halo .workspace-wordmark b,.studio-halo .workspace-wordmark b span{color:var(--halo-strong)!important}
+.studio-halo .workspace-wordmark small,.studio-halo .workspace-help summary,.studio-halo .workspace-help summary svg,.studio-halo .workspace-security{color:var(--halo-muted)!important}
+.studio-halo .workspace-tabs button{color:var(--halo-muted)!important}.studio-halo .workspace-tabs button[aria-selected=true]{color:var(--halo-strong)!important;background:var(--halo-selected)!important}
+.studio-halo .workspace-tabs button[aria-selected=true]::after{background:var(--halo-strong)}
+.studio-halo .workspace-product{background:var(--halo-card)!important;border-color:var(--halo-border)!important;color:var(--halo-fg)!important}
+.studio-halo .workspace-product select{color:var(--halo-fg)!important}
+.studio-halo .workspace-product .product-mark{background:var(--halo-control)!important;color:var(--halo-fg)!important}
+.studio-halo .workspace-help p{background:var(--halo-card)!important;color:var(--halo-fg)!important;border-color:var(--halo-border)!important}
+.studio-halo .workspace-secondary{background:var(--halo-bg)!important}
+@media(min-width:1200px){
+ .studio-halo.studio-unified{display:grid;grid-template-columns:204px minmax(0,1fr);align-items:start;min-height:100dvh;background:var(--halo-bg)!important}
+ .studio-halo .workspace-titlebar{grid-column:1;grid-row:1;position:sticky;top:0;min-height:100dvh;height:100dvh;display:flex;flex-direction:column;align-items:stretch;gap:16px;padding:18px 12px;border:0;border-right:1px solid var(--halo-divider)!important;backdrop-filter:none;margin:0;overflow:visible}
+ .studio-halo .workspace-wordmark{padding:4px 4px 16px;border-bottom:1px solid var(--halo-divider);gap:9px}
+ .studio-halo .workspace-wordmark .workspace-mark{width:37px;height:37px;flex:none}
+ .studio-halo .workspace-wordmark b{font-size:1.45rem}
+ .studio-halo .workspace-context{order:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-content:start;min-width:0}
+ .studio-halo .workspace-product{grid-column:1/-1;width:100%;min-width:0;max-width:none!important;padding:6px!important;gap:6px;min-height:43px;border-radius:9px}
+ .studio-halo .workspace-product select{width:100%;flex:1;min-width:0;font-size:12px;padding:7px 3px!important}
+ .studio-halo .workspace-theme-switch{grid-column:1/-1;justify-content:flex-start;min-height:40px;padding:8px 10px}.studio-halo .workspace-theme-switch>span{display:inline}
+ .studio-halo .workspace-security{display:flex!important;font-size:11px;padding-left:5px;min-height:27px;align-items:center}
+ .studio-halo .workspace-help{justify-self:end}.studio-halo .workspace-help summary{width:30px;height:30px;display:grid}.studio-halo .workspace-help p{left:0;right:auto;top:35px;z-index:100}
+ .studio-halo .workspace-tabs{order:2;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;height:auto;gap:4px;padding:9px 0 0;border-top:1px solid var(--halo-divider);overflow:visible}
+ .studio-halo .workspace-tabs button{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:10px;min-width:0;min-height:44px;border:0;border-radius:9px;padding:10px 11px;font-size:13px}
+ .studio-halo .workspace-tabs button[aria-selected=true]{box-shadow:0 1px 3px #0000000d!important;font-weight:650}.studio-halo .workspace-tabs button[aria-selected=true]::after{display:none}
+ .studio-halo .workspace-tabs button:hover:not(:disabled){background:var(--halo-control)!important}
+ .studio-halo .workspace-main{grid-column:2;grid-row:1;min-width:0;max-width:none!important;width:100%;padding:0!important}
+ .studio-halo .workspace-secondary{min-height:100dvh;padding:22px 26px 32px}
+ .studio-halo #workspace-panel-components{padding:0!important}
+ .studio-halo .clab-workbench-v3{height:100dvh}
+ .studio-halo .ui-reference-ready .ui-product-tree{display:none!important}
+ .studio-halo .ui-reference-ready .reference-workbench{grid-template-columns:minmax(0,1fr) minmax(275px,23%);grid-template-rows:minmax(0,1fr);height:max(420px,calc(100dvh - 95px));min-height:0}
+ .studio-halo .ui-reference-ready .reference-workbench[data-focus-canvas=true]{grid-template-columns:minmax(0,1fr)}
+ .studio-halo .ui-reference-ready .ui-canvas{grid-column:1;grid-row:1;min-width:0}.studio-halo .ui-reference-ready .ui-inspector{grid-column:2;grid-row:1}
+ .studio-halo .ui-reference-ready .reference-workbench[data-focus-canvas=true] .ui-canvas{grid-column:1}
+ .studio-halo .studio-entrance{min-height:100dvh}
+}
+@media(max-width:1199px){.studio-halo .workspace-context{gap:5px}.studio-halo .workspace-theme-switch{padding:6px;width:36px;flex:none}}
+@media(max-width:380px){.studio-halo .workspace-theme-switch{width:30px;min-height:32px;padding:5px}.studio-halo .workspace-theme-switch svg{width:14px;height:14px}.studio-halo .workspace-wordmark{gap:4px}.studio-halo .workspace-product select{width:75px!important}}
+/* Light monochrome, with very soft panels and one clear hierarchy, not inversion. */
+.studio-halo[data-studio-appearance=light]{background:#eeeeef!important;color:#222!important;--work-bg:#eeeeef;--work-panel:#fff;--work-line:#dbdbdd;--work-muted:#626267;--work-accent:#111;--glass-bg:#eeeeef;--glass-panel:#fff;--glass-control:#f7f7f7;--glass-hairline:#dedede;--glass-text:#171717;--glass-muted:#646464;--glass-accent:#111;--shell-bg:#eeeeef;--shell-panel:#fff;--shell-card:#f7f7f7;--shell-border:#dcdcdc;--shell-muted:#646464;--shell-cyan:#111}
+.studio-halo[data-studio-appearance=light] select{color-scheme:light;accent-color:#191919}
+.studio-halo[data-studio-appearance=light] select option,.studio-halo[data-studio-appearance=light] select optgroup{background:#fff!important;color:#222!important}
+.studio-halo[data-studio-appearance=light] select option:checked,.studio-halo[data-studio-appearance=light] select option:checked:hover{background:#222!important;color:#fff!important}
+.studio-halo[data-studio-appearance=light] select option:hover:not(:disabled),.studio-halo[data-studio-appearance=light] select option:focus:not(:disabled){background:#ededed!important;color:#111!important}
+@supports(appearance:base-select){.studio-halo[data-studio-appearance=light] select::picker(select){background:#fff!important;color:#222!important;border:1px solid #ccc;box-shadow:0 14px 30px #0002;scrollbar-color:#b5b5b5 #fff}.studio-halo[data-studio-appearance=light] select::picker-icon{color:#666}.studio-halo[data-studio-appearance=light] select:open::picker-icon{color:#222}}
+.studio-halo[data-studio-appearance=light] .workspace-wordmark .workspace-mark{background:#1c1c1c!important;border-color:#444!important}.studio-halo[data-studio-appearance=light] .workspace-tabs button:focus-visible,.studio-halo[data-studio-appearance=light] :where(button,input,textarea,select,summary,a):focus-visible{outline-color:#222}
+.studio-halo[data-studio-appearance=light] .workspace-product select,.studio-halo[data-studio-appearance=light] .workspace-product select:focus-visible{color:#222!important;outline-color:#555}
+/* Canvas controls and inspector, without touching the embedded application. */
+.studio-halo[data-studio-appearance=light] .ui-reference-ready{background:#eeeeef!important;color:#242424!important;--ref-bg:#eeeeef;--ref-panel:#fff;--ref-ink:#222;--ref-muted:#646464;--ref-line:#dedede;--ref-cyan:#222}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready :is(.reference-top,.reference-canvas-toolbar,.reference-versionbar,.reference-footer,.reference-mobile-toolbar){background:#f7f7f7!important;border-color:#dedede!important;color:#222!important}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready :is(.ui-inspector,.ui-product-tree){background:#fafafa!important;border-color:#ddd!important;color:#222!important}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready .ui-canvas{background:#eee!important;color:#202020!important}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready .ui-canvas-stage{background-color:#e9e9ea!important;background-image:radial-gradient(circle,#d1d1d2 1px,transparent 1px)!important;border-color:#ddd!important}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready :is(.reference-action,.reference-icon,.reference-sync,.reference-live,.reference-product-badge,.reference-canvas-product strong,.reference-canvas-product small,.reference-property-tabs button,.ui-property-tabs button,.reference-versionbar>span,.reference-typography strong,.reference-footer-status,.real-preview-info,.ui-canvas-foot,.reference-search input,.reference-sidebar-foot,.studio-section-title,.studio-control-title,.studio-connection-card,.studio-connection-summary,.studio-link-steps li,.studio-platform small,.studio-link-next,.studio-capability-stats b){color:#444!important}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready :is(.reference-sync,.reference-action,.reference-icon,.ui-toggle,.ui-mobile-pane-switch,.reference-search,.real-preview-toolbar,.reference-frame-address,.studio-link-progress){background:#fff!important;border-color:#d2d2d4!important}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready :is(.reference-action:hover:not(:disabled),.reference-icon:hover:not(:disabled),.ui-property-tabs button:hover,.ui-toggle button:hover){background:#e7e7e8!important;color:#111!important}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready .ui-toggle button,.studio-halo[data-studio-appearance=light] .ui-reference-ready .ui-mobile-pane-switch button{color:#5c5c5c!important}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready .ui-toggle button[aria-pressed=true],.studio-halo[data-studio-appearance=light] .ui-reference-ready .ui-mobile-pane-switch button[aria-pressed=true]{background:#242424!important;color:#fff!important}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready .reference-publish:not(:disabled),.studio-halo[data-studio-appearance=light] .ui-reference-ready .brand-primary:not(:disabled){background:#202020!important;color:#fff!important;border-color:#202020!important}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready .reference-publish:disabled,.studio-halo[data-studio-appearance=light] .ui-reference-ready .brand-primary:disabled{background:#e2e2e2!important;color:#767676!important;opacity:1}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready :is(.reference-inspector-header h2,.reference-inspector-header strong,.studio-section-title strong,.ui-property-tabs button[aria-pressed=true],.variant-trigger strong,.variant-grid button b,.studio-preset-grid button strong,.reference-identity-heading,.real-disconnected h3){color:#171717!important}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready :is(.reference-inspector-header,.reference-identity-summary,.reference-inspector-title,.studio-connection-card,.ui-property-tabs,.variant-panel,.variant-control){border-color:#dedede!important}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready :is(.variant-trigger,.variant-default,.variant-grid button,.studio-preset-grid button,.studio-capability-link,.reference-identity-summary a.brand-secondary,.reference-mobile-toolbar select,.ui-adapter-note){background:#fff!important;color:#343434!important;border-color:#d5d5d5!important;box-shadow:none!important}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready :is(.variant-grid button[aria-pressed=true],.studio-preset-grid button[aria-pressed=true],.ui-property-tabs button[aria-pressed=true]){background:#eaeaea!important;color:#111!important;border-color:#929292!important}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready .variant-mini,.studio-halo[data-studio-appearance=light] .ui-reference-ready .studio-preset-graphic{background:#ddd!important;filter:grayscale(1);opacity:.95}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready .real-preview-toolbar .real-preview-status,.studio-halo[data-studio-appearance=light] .ui-reference-ready .real-preview-toolbar .real-preview-status svg,.studio-halo[data-studio-appearance=light] .ui-reference-ready .reference-frame-address{color:#565656!important}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready .real-preview-toolbar a.real-open-app{background:#242424!important;color:#fff!important;border-color:#242424!important}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready .real-preview-toolbar .real-preview-status .real-status-dot{background:#4a4a4a}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready .real-disconnected{color:#222!important;background:#fff!important;border-color:#c4c4c4!important;box-shadow:0 4px 18px #0000000c!important}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready .real-disconnected p,.studio-halo[data-studio-appearance=light] .ui-reference-ready .real-disconnected>span{color:#555!important}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready .real-disconnected .real-open-app{background:#222!important;color:#fff!important}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready :is(.ui-review,.ui-history,.reference-history,.ui-message){background:#fff!important;color:#222!important;border-color:#ddd!important;box-shadow:0 10px 28px #0001}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready :is(.ui-review p,.ui-history p,.ui-history-row,.ui-message){color:#555!important}
+.studio-halo[data-studio-appearance=light] #workspace-panel-components{background:#eeeeef!important}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3{background:#eeeeef;color:#252525;--lab-bg:#eeeeef;--lab-panel:#fff;--lab-raised:#f5f5f5;--lab-line:#d9d9db;--lab-muted:#646464;--lab-text:#222;--lab-accent:#222;--lab-ink:#fff}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 :is(.lab-topbar,.lab-selection-head,.lab-recipe-gallery,.lab-bottom-bar){background:#f8f8f9!important;color:#222!important;border-color:#ddd!important}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .lab-title-icon{background:#222;color:#fff;border:0}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 :is(.lab-title h1,.lab-selection-copy h2,.clab-bundle-title b,.clab-catalog .clab-panel-head b,.lab-recipes-heading b){color:#151515!important}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 :is(.lab-title p,.lab-selection-copy p,.lab-breadcrumb,.lab-local-pill,.clab-bundle-title small,.clab-catalog .clab-panel-head span,.clab-catalog nav h3,.lab-library-footer,.clab-canvas-status,.lab-recipes-heading small){color:#646464!important}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-catalog{background:#f5f5f6!important;border-color:#ddd!important}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 :is(.clab-catalog .clab-search,.clab-catalog .clab-filter select,.lab-bundle-bar select,.clab-mobile-library select,.clab-mobile-recipe select,.clab-width){background:#fff!important;color:#333!important;border-color:#d0d0d2!important}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-catalog-item{color:#454545!important;background:transparent;border-color:transparent!important}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-catalog-item[aria-current=true]{background:#fff!important;color:#151515!important;border-color:#e1e1e1!important;box-shadow:0 2px 4px #0000000a!important}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-catalog-item[aria-current=true]>svg{color:#222!important}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-catalog-item>small,.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-catalog-item>svg{color:#777!important}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 :is(.clab-btn,.clab-export-details summary){background:#fff;color:#222;border-color:#ccc!important}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-btn.primary{background:#222;color:#fff;border-color:#222!important}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-btn:hover:not(:disabled){background:#e6e6e7;color:#111}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-btn.primary:hover:not(:disabled){background:#000;color:#fff}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-recipe{background:#fff!important;border-color:#dedee0!important;color:#555!important}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-recipe b,.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .lab-recipe-thumb,.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .lab-recipe-check{color:#444!important}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-recipe[aria-pressed=true]{background:#e4e4e6!important;border-color:#666!important;box-shadow:0 0 0 1px #8884 inset!important}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-width button{color:#555}.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-width button[aria-pressed=true]{background:#262626;color:#fff}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-canvas{background:#e7e7e9;background-image:radial-gradient(ellipse at 50% 35%,#fafafa 0%,#ededef 47%,transparent 82%),radial-gradient(circle,#cfcfd2 1px,transparent 1px);box-shadow:none}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage-label,.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .lab-stage-caption{color:#5f5f5f}.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage-label .clab-dot{background:#555}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage[data-component=navigation] .clab-navigation{background:#fff;border-color:#d0d0d4;color:#222;box-shadow:0 14px 36px #00000012}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage[data-component=navigation] .clab-nav-head{background:#f6f6f7;border-color:#dedee0;color:#222}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage[data-component=navigation] .clab-nav-links{background:#f3f3f4;border-color:#dedee0}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage[data-component=navigation] .clab-navitem{color:#555;background:transparent}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage[data-component=navigation] .clab-navitem[aria-pressed=true]{background:#fff;color:#111;border-color:#dedede;box-shadow:0 1px 4px #0001}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage[data-component=navigation] :is(.clab-nav-content h4,.clab-nav-logo b,.nav-example-metrics strong,.nav-example-row b){color:#222}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage[data-component=navigation] :is(.clab-nav-content>p,.clab-nav-content .clab-kicker,.nav-example-metrics small,.nav-example-metrics span,.nav-example-row small,.nav-example-tag,.nav-example-text,.nav-example-row>svg){color:#666}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage[data-component=navigation] .nav-example-metrics article{background:linear-gradient(140deg,#ececee,#f7f7f8);border:0}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage[data-component=navigation] .nav-example-row{border-color:#e6e6e6;color:#666}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage[data-component=navigation] .nav-example-mark{background:#222;color:#fff}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-export-details pre{background:#fff;color:#222;border-color:#ccc}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 *{scrollbar-color:#b3b3b5 transparent}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 *::-webkit-scrollbar-thumb{background:#b3b3b5;border-color:#f3f3f3}
+/* Bright owner editor: padded white panels and quiet spacing, like the reference's organized surfaces. */
+.studio-halo[data-studio-appearance=light] .workspace-identity .cloud-identity-console{color:#222}
+.studio-halo[data-studio-appearance=light] .cloud-identity-console :is(.identity-page-title h1,.identity-field-group h3,.identity-preview-heading h2,.identity-history-head h2,.identity-revision strong,.identity-product-inline-name){color:#171717!important}
+.studio-halo[data-studio-appearance=light] .cloud-identity-console :is(.identity-page-title .brand-kicker,.identity-page-title>p:last-child,.identity-notice,.identity-revision small,.identity-preview-heading p,.identity-preview-panel>small,.identity-preview-summary>div,.identity-history-head p,.identity-version-history .version-row span,.identity-field-group small){color:#656565!important}
+.studio-halo[data-studio-appearance=light] .cloud-identity-console :is(.identity-page-head,.identity-command-bar,.identity-field-group,.identity-preview-summary>div,.identity-version-history,.identity-version-history .version-row){border-color:#d9d9da!important}
+.studio-halo[data-studio-appearance=light] .cloud-identity-console .identity-revision{background:#fff;border:0;box-shadow:0 1px 5px #00000009;color:#444}
+.studio-halo[data-studio-appearance=light] .cloud-identity-console .identity-revision strong{color:#171717}
+.studio-halo[data-studio-appearance=light] .cloud-identity-console .identity-editor.admin-layout{gap:16px}
+.studio-halo[data-studio-appearance=light] .workspace-identity .cloud-identity-console .identity-editor .identity-fields{background:#fff!important;border:0!important;border-radius:13px;padding:17px 18px!important;box-shadow:0 2px 8px #00000007}
+.studio-halo[data-studio-appearance=light] .cloud-identity-console .identity-preview-panel{background:#fff;border:0;border-radius:13px;padding:16px;box-shadow:0 2px 8px #00000007}
+.studio-halo[data-studio-appearance=light] .cloud-identity-console .identity-preview-frame{background:#f3f3f4;border:0;border-radius:12px}
+.studio-halo[data-studio-appearance=light] .cloud-identity-console .identity-preview-summary strong{color:#272727}
+.studio-halo[data-studio-appearance=light] .cloud-identity-console .identity-field-group label{color:#333!important}
+.studio-halo[data-studio-appearance=light] .cloud-identity-console .identity-editor .identity-fields :is(input:not([type=color],[type=range],[type=file]),textarea,select),.studio-halo[data-studio-appearance=light] .cloud-identity-console .identity-editor .identity-fields .color-control{background:#f5f5f6!important;color:#262626!important;border:1px solid #d2d2d4!important;box-shadow:none!important}
+.studio-halo[data-studio-appearance=light] .cloud-identity-console .identity-editor .identity-fields .color-control code{color:#444!important}
+.studio-halo[data-studio-appearance=light] .cloud-identity-console .identity-field-group .signature-heading :is(strong,small),.studio-halo[data-studio-appearance=light] .cloud-identity-console .signature-library :is(summary,a){color:#444!important}
+.studio-halo[data-studio-appearance=light] .cloud-identity-console .signature-motion{background:#eee;border-color:#dedede}
+.studio-halo[data-studio-appearance=light] .cloud-identity-console :is(.brand-secondary,.upload-label,.signature-text,.signature-actions a,.identity-picker button){background:#fff!important;border-color:#c7c7c9!important;color:#222!important;box-shadow:none}
+.studio-halo[data-studio-appearance=light] .cloud-identity-console .brand-primary:not(:disabled){background:#222!important;border-color:#222!important;color:#fff!important}.studio-halo[data-studio-appearance=light] .cloud-identity-console .brand-primary:disabled{background:#dedee0!important;color:#777!important;border-color:#dedee0!important;opacity:1}
+.studio-halo[data-studio-appearance=light] .cloud-identity-console .identity-publish-review{background:#fff!important;color:#222;border-color:#ccc}
+.studio-halo[data-studio-appearance=light] .cloud-identity-console .identity-publish-review :is(strong,p){color:#444!important}
+.studio-halo[data-studio-appearance=light] .cloud-identity-console .identity-version-history{background:#fff;border:0;border-radius:13px;padding:15px 18px;box-shadow:0 2px 8px #00000007}
+.studio-halo[data-studio-appearance=light] .cloud-identity-console .identity-version-history .version-row{color:#252525}
+.studio-halo[data-studio-appearance=light] .cloud-identity-console .identity-mobile-switch{background:#e2e2e4;border:0}.studio-halo[data-studio-appearance=light] .cloud-identity-console .identity-mobile-switch button{color:#555}.studio-halo[data-studio-appearance=light] .cloud-identity-console .identity-mobile-switch button[aria-pressed=true]{color:#151515;background:#fff;box-shadow:0 1px 4px #0001}
+.studio-halo[data-studio-appearance=light] .cloud-identity-console .identity-preview-panel .mini-app{color:var(--mini-fg);background:var(--mini-bg)}
+/* Project registry and service configuration: readable surfaces, no fake health claims. */
+.studio-halo[data-studio-appearance=light] .pw-root{--pw-bg:#eeeeef;--pw-surface:#fff;--pw-line:#ddd;--pw-muted:#666;--pw-accent:#222;color:#222}
+.studio-halo[data-studio-appearance=light] .pw-root :is(.pw-title h1,.pw-content-title h2,.pw-setting-head h3,.pw-connect h3,.pw-row strong,.pw-setting-row strong,.pw-architecture-title,.pi-heading,.pi-section-title,.pi-record-name,.pi-label,.pw-setting-group h4){color:#222!important}
+.studio-halo[data-studio-appearance=light] .pw-root :is(.pw-title p,.pw-content-title p,.pw-kicker,.pw-group-head,.pw-row small,.pw-private,.pw-empty,.pw-create-form small,.pw-setting-head p,.pw-existing>p,.pw-connect li p,.pw-locked,.pw-architecture li,.pi-kicker,.pi-description,.pi-hint,.pi-record-detail,.pi-security-note,.pi-footer-note,.pi-empty){color:#646464!important}
+.studio-halo[data-studio-appearance=light] .pw-root .pw-sidebar{background:#f8f8f9!important;border:0!important;border-radius:13px;padding:12px!important}
+.studio-halo[data-studio-appearance=light] .pw-root .pw-main{background:#fff!important;border:0!important;border-radius:13px;padding:18px!important;box-shadow:0 1px 5px #0000000a}
+.studio-halo[data-studio-appearance=light] .pw-root :is(.pw-group-head,.pw-content-title,.pw-sections,.pw-setting-row,.pw-private,.pw-architecture,.pi-panel,.pi-intro){border-color:#e1e1e2!important}
+.studio-halo[data-studio-appearance=light] .pw-root .pw-row{background:transparent!important;color:#222!important;border:1px solid transparent!important}
+.studio-halo[data-studio-appearance=light] .pw-root .pw-row[aria-pressed=true]{background:#fff!important;border-color:#ddd!important;box-shadow:0 2px 5px #0000000a}
+.studio-halo[data-studio-appearance=light] .pw-root :is(.pw-custom-icon,.pw-row .product-mark){background:#e9e9ea!important;color:#444!important;border-color:#d4d4d5!important}
+.studio-halo[data-studio-appearance=light] .pw-root :is(.pw-button,.pi-button){background:#fff!important;border-color:#c8c8ca!important;color:#333!important;box-shadow:none}
+.studio-halo[data-studio-appearance=light] .pw-root :is(.pw-primary,.pi-primary){background:#222!important;color:#fff!important;border-color:#222!important}
+.studio-halo[data-studio-appearance=light] .pw-root .pw-sections button{color:#666!important}.studio-halo[data-studio-appearance=light] .pw-root .pw-sections button[aria-pressed=true]{color:#171717!important;border-bottom-color:#222!important;background:#f1f1f2}
+.studio-halo[data-studio-appearance=light] .pw-root :is(input:not([type=radio],[type=file],[type=checkbox]),select,.pi-field){background:#f6f6f7!important;border-color:#d3d3d4!important;color:#222!important}
+.studio-halo[data-studio-appearance=light] .pw-root :is(.pw-platform,.pw-stepper li,.pw-inline-help,.pi-records,.pi-environments,.pi-checkboxes,.pi-badge){background:#f3f3f4!important;border-color:#dedede!important;color:#555!important}
+.studio-halo[data-studio-appearance=light] .pw-root :is(.pw-platform[data-active=true],.pw-stepper li[aria-current=step],.pi-environment-button[aria-pressed=true]){background:#e7e7e9!important;color:#222!important;border-color:#a0a0a0!important}
+.studio-halo[data-studio-appearance=light] .pw-root .pi-environment-button{color:#656565!important}
+.studio-halo[data-studio-appearance=light] .pw-root .pi-root{--pi-text:#222;--pi-muted:#656565;--pi-border:#ddd;--pi-bg:#fff;--pi-accent:#222;color:#222}
+.studio-halo[data-studio-appearance=light] .pw-root :is(.pw-notice,.pi-notice,.pi-check-row){color:#444!important}
+@media(max-width:780px){.studio-halo[data-studio-appearance=light] .pw-root .pw-main{padding:12px!important}.studio-halo[data-studio-appearance=light] .pw-root .pw-sidebar{padding:10px!important}}
+/* Light login uses the same controlled Google flow and no new account mechanism. */
+.studio-halo[data-studio-appearance=light] .studio-entrance{background:#eeeeef!important;color:#222}
+.studio-halo[data-studio-appearance=light] .entrance-hero{background:radial-gradient(ellipse at 50% 35%,#fff,#e6e6e8 50%,#d8d8da)!important;border-color:#d2d2d4!important}
+.studio-halo[data-studio-appearance=light] .entrance-hero :is(.entrance-caption strong,.entrance-caption span,.entrance-caption p,.entrance-coordinate){color:#444!important}
+.studio-halo[data-studio-appearance=light] .entrance-mark img{filter:grayscale(1) invert(1)}
+.studio-halo[data-studio-appearance=light] .entrance-mark i{border-color:#aaa!important;box-shadow:none}
+.studio-halo[data-studio-appearance=light] .entrance-content h1{color:#151515!important}.studio-halo[data-studio-appearance=light] .entrance-content>p,.studio-halo[data-studio-appearance=light] .entrance-status,.studio-halo[data-studio-appearance=light] .entrance-footer{color:#666!important}
+.studio-halo[data-studio-appearance=light] .entrance-badge{color:#444!important;background:#fff!important;border-color:#d7d7d9!important}.studio-halo[data-studio-appearance=light] .entrance-footer{border-color:#ddd}
+.studio-halo[data-studio-appearance=light]:has(.studio-entrance) .studio-entrance .entrance-signin:not(:disabled){background:#222!important;color:#fff!important;border-color:#222!important}
+.studio-halo[data-studio-appearance=light]:has(.studio-entrance) .studio-entrance .entrance-signin:hover:not(:disabled){background:#111!important;color:#fff!important}
+.studio-halo[data-studio-appearance=light] .studio-entrance .entrance-signin:disabled{background:#ddd!important;color:#777!important}
+/* Components other than navigation remain a neutral dark specimen on the light artboard, with explicit separation. */
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage:not([data-component=navigation]){background:#171717;border:1px solid #555;padding:18px;border-radius:12px;box-shadow:0 10px 28px #0001}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage:not([data-component=navigation]) .clab-stage-label,.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-stage:not([data-component=navigation]) .lab-stage-caption{color:#bcbcbc}
+/* Refined shell: primary navigation below product selection, appearance at the foot. */
+@media(min-width:1200px){
+ .studio-halo.studio-unified{grid-template-columns:184px minmax(0,1fr)}
+ .studio-halo .workspace-titlebar{gap:11px;padding:16px 11px}
+ .studio-halo .workspace-context{display:contents}
+ .studio-halo .workspace-product{order:1;min-width:0;align-self:stretch}
+ .studio-halo .workspace-tabs{order:2;width:100%;max-width:none;align-self:stretch;gap:3px;padding-top:9px}
+ .studio-halo .workspace-tabs button{width:100%;justify-content:flex-start;text-align:left}
+ .studio-halo .workspace-theme-switch{order:3;margin-top:auto;width:100%;justify-content:flex-start}
+ .studio-halo .workspace-security{order:4;min-height:31px;align-self:flex-start}
+ .studio-halo .workspace-help{position:absolute;right:12px;bottom:17px}
+ .studio-halo .workspace-help p{left:auto;right:-4px;top:auto;bottom:36px;min-width:245px}
+ .studio-halo .clab-workbench-v3{margin:11px;height:calc(100dvh - 22px);border-radius:14px;overflow:hidden;border:1px solid var(--halo-divider)}
+ .studio-halo .clab-workbench-v3 .clab-workbench{grid-template-columns:clamp(190px,13vw,224px) minmax(0,1fr)}
+ .studio-halo .ui-reference-ready{margin:11px;border-radius:13px;overflow:hidden;border:1px solid var(--halo-divider)}
+ .studio-halo .ui-reference-ready .reference-workbench{height:max(420px,calc(100dvh - 117px))}
+ .studio-halo .studio-entrance{min-height:calc(100dvh - 24px);margin:12px;border-radius:14px;overflow:hidden}
+}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-catalog input{color:#222!important}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-catalog input::placeholder{color:#777!important}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 :is(.clab-filter>span,.clab-mobile-library>span,.clab-mobile-recipe>span,.clab-reset){color:#565656!important}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .clab-panel-head{border-color:#dedede!important}
+.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .lab-title-icon,.studio-halo[data-studio-appearance=light] .clab-workbench-v3 .lab-title-icon svg{color:#fff!important}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready .ui-inspector :where(h1,h2,h3,h4,strong,b,p,small,label,summary,span){color:#414141!important}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready .ui-inspector :where(svg){color:#626262!important}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready .ui-inspector :where(small,.ui-muted,.variant-help){color:#686868!important}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready .ui-inspector :where(.ui-property-tabs button[aria-pressed=true],.variant-grid button[aria-pressed=true],.variant-trigger) :where(strong,b,span){color:#252525!important}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready .reference-live.connected{background:#242424!important;color:#fff!important}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready .ui-canvas-foot{background:#fafafa!important;color:#595959!important;border-color:#ddd!important}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready .ui-canvas-foot span{color:#595959!important}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready .reference-frame-address>div{background:#f1f1f2!important;border:1px solid #ddd!important;color:#4f4f4f!important}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready .reference-frame-address>div svg{color:#666!important}
+.studio-halo[data-studio-appearance=light] .ui-reference-ready .ui-inspector input::placeholder{color:#777!important}
+.studio-halo[data-studio-appearance=light] .cloud-identity-console .identity-preview-heading>svg,.studio-halo[data-studio-appearance=light] .cloud-identity-console .identity-history-head>svg{color:#555!important}
+.studio-halo[data-studio-appearance=light] .cloud-identity-console .identity-field-group .signature-control,.studio-halo[data-studio-appearance=light] .cloud-identity-console .identity-field-group .icon-control{border-color:#e1e1e2!important}
+.studio-halo[data-studio-appearance=light] .pw-root .pw-empty button{color:#222!important;font-weight:600}
+.studio-halo[data-studio-appearance=light] .pw-root .pw-dot.pw-enabled{background:#222!important}
+.studio-halo[data-studio-appearance=light] .pw-root :is(.pw-inline-help>svg,.pi-panel svg,.pi-inline-record svg){color:#666!important}
+.studio-halo[data-studio-appearance=light] .workspace-tabs button[aria-selected=true]{background:#fff!important;box-shadow:0 1px 4px #0000000d!important}
