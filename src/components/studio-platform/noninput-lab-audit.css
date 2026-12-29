@@ -53,7 +53,8 @@
  .clab-workbench-v3 .clab-stage[data-component=tabs] .tab-vertical [role=tablist]{width:auto;max-width:43%;min-width:85px}
  .clab-workbench-v3 .clab-stage[data-component=spacing] .clab-spacing-ruler>div{width:40px;height:40px}
 }
-@container(max-width:360px){
+@container(max-width:420px){
+ .clab-workbench-v3 .clab-stage[data-component=icons] .clab-icon-spec{grid-template-columns:repeat(2,minmax(0,1fr))}
  .clab-workbench-v3 .clab-stage[data-component=icons] .clab-icon-spec button:last-child:nth-child(odd){grid-column:1/-1}
 }
 /* The nested workspace logo uses an inverted surface in both themes. */

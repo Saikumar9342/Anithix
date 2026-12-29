@@ -53,3 +53,6 @@
  --tw-ring-shadow:0 0 #0000;
  --tw-ring-offset-shadow:0 0 #0000;
 }
+/* A focused radio/checkbox has one ring on the actual control, not its card as well. */
+.studio-halo[data-studio-appearance] .pw-root .pw-platform:focus-within{outline:none}
+.studio-halo[data-studio-appearance] .pw-root :is([data-slot=radio-group-item],[data-slot=checkbox]):focus-visible{box-shadow:none!important}
