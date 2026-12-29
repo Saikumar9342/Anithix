@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Anithix">
+  <title>Anithix</title>
+  <defs><linearGradient id="ink" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse"><stop stop-color="#A5AAF8"/><stop offset="1" stop-color="#73E7DD"/></linearGradient><linearGradient id="plate" x1="5" y1="3" x2="62" y2="63" gradientUnits="userSpaceOnUse"><stop stop-color="#222b40"/><stop offset="1" stop-color="#10141e"/></linearGradient></defs>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#plate)" stroke="#536076" stroke-width="1"/>
+  <path d="M16 47 29 16h6l13 31h-8l-8-20-8 20z" fill="url(#ink)"/><path d="M24 38h16l3 6H21z" fill="#e8fbff"/><path d="m13 32 3-6 5 3-3 6zm38 0-3-6-5 3 3 6z" fill="#9aa9dd"/>
+</svg>

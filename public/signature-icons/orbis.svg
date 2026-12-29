@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Orbis">
+  <title>Orbis</title>
+  <defs><linearGradient id="ink" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse"><stop stop-color="#C2AEFF"/><stop offset="1" stop-color="#81C7FF"/></linearGradient><linearGradient id="plate" x1="5" y1="3" x2="62" y2="63" gradientUnits="userSpaceOnUse"><stop stop-color="#222b40"/><stop offset="1" stop-color="#10141e"/></linearGradient></defs>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#plate)" stroke="#536076" stroke-width="1"/>
+  <circle cx="32" cy="32" r="17.5" fill="url(#ink)"/><path d="M17 35c6-10 16-16 29-19M15 40c10 2 19-1 29-8" stroke="#1b2441" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="32" cy="32" rx="26" ry="9.5" transform="rotate(-31 32 32)" stroke="#e5f2ff" stroke-width="2.8" fill="none"/><circle cx="50" cy="16" r="3" fill="#e5f2ff"/>
+</svg>

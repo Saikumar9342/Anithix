@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Forge">
+  <title>Forge</title>
+  <defs><linearGradient id="ink" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse"><stop stop-color="#FFBE8E"/><stop offset="1" stop-color="#F195A2"/></linearGradient><linearGradient id="plate" x1="5" y1="3" x2="62" y2="63" gradientUnits="userSpaceOnUse"><stop stop-color="#222b40"/><stop offset="1" stop-color="#10141e"/></linearGradient></defs>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#plate)" stroke="#536076" stroke-width="1"/>
+  <path d="M14 25h36l-6 8-9 3v8h10v5H19v-5h10v-8l-9-3z" fill="url(#ink)" stroke="#ffcfaa" stroke-width="1.3" stroke-linejoin="round"/><path d="M26 17l-4-3 4-3m12 0 4 3-4 3M33 9l-3 10" fill="none" stroke="#ffe4cd" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 28h28" stroke="#813e37" stroke-width="1.8" stroke-linecap="round"/><path d="m46 17 3-4m3 8 5-1" stroke="#ffc3a6" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,51 @@
+/* Mount while actual app is waiting. Remove on success/error. Decorative mark + visible status. */
+.anx-loader{display:inline-grid;justify-items:center;gap:12px;color:var(--anx-loader-fg,#dae3f3);font:500 14px/1.4 system-ui,sans-serif;text-align:center}
+.anx-loader__visual{width:84px;height:84px;display:grid;place-items:center;position:relative;isolation:isolate}
+.anx-loader__visual img{width:54px;height:54px;display:block;position:relative;z-index:1}
+.anx-loader__visual::before,.anx-loader__visual::after{content:"";position:absolute;inset:0;box-sizing:border-box;border-radius:50%;pointer-events:none}
+.anx-loader__visual::before{border:1.5px solid color-mix(in srgb,var(--anx-loader-color,#a6b9e0) 28%,transparent)}
+.anx-loader__visual::after{border:2px solid transparent;border-top-color:var(--anx-loader-color,#a6b9e0)}
+.anx-loader__status{max-width:26ch}
+
+.anx-loader[data-loader="converge"]{--anx-loader-color:#A5AAF8}
+.anx-loader[data-loader="converge"] .anx-loader__visual::after{animation:anx-converge 1.6s ease-in-out infinite}
+.anx-loader[data-loader="converge"] .anx-loader__visual::before{animation:anx-converge 1.6s ease-in-out infinite reverse}
+.anx-loader[data-loader="orbit"]{--anx-loader-color:#8CEBD3}
+.anx-loader[data-loader="orbit"] .anx-loader__visual::after{animation:anx-orbit 1.30s ease-in-out infinite}
+.anx-loader[data-loader="orbit"] .anx-loader__visual::after{animation-timing-function:linear}
+.anx-loader[data-loader="sweep"]{--anx-loader-color:#C2AEFF}
+.anx-loader[data-loader="sweep"] .anx-loader__visual::after{animation:anx-sweep 1.65s ease-in-out infinite}
+.anx-loader[data-loader="well"]{--anx-loader-color:#85B6FF}
+.anx-loader[data-loader="well"] .anx-loader__visual::after{animation:anx-well 1.50s ease-in-out infinite}
+.anx-loader[data-loader="well"] .anx-loader__visual::before{animation:anx-well 1.50s ease-in-out infinite reverse}
+.anx-loader[data-loader="refract"]{--anx-loader-color:#E5C5FF}
+.anx-loader[data-loader="refract"] .anx-loader__visual::after{animation:anx-refract 1.55s ease-in-out infinite}
+.anx-loader[data-loader="refract"] .anx-loader__visual::before{animation:anx-refract 1.55s ease-in-out infinite reverse}
+.anx-loader[data-loader="strike"]{--anx-loader-color:#FFBE8E}
+.anx-loader[data-loader="strike"] .anx-loader__visual::after{animation:anx-strike 1.45s ease-in-out infinite}
+.anx-loader[data-loader="strike"] .anx-loader__visual::before{animation:anx-strike 1.45s ease-in-out infinite reverse}
+.anx-loader[data-loader="seal"]{--anx-loader-color:#B7E7A0}
+.anx-loader[data-loader="seal"] .anx-loader__visual::after{animation:anx-seal 1.8s ease-in-out infinite}
+.anx-loader[data-loader="seal"] .anx-loader__visual::after{animation-timing-function:linear}
+.anx-loader[data-loader="scan"]{--anx-loader-color:#91F0AE}
+.anx-loader[data-loader="scan"] .anx-loader__visual::after{animation:anx-scan 1.55s ease-in-out infinite}
+.anx-loader[data-loader="scan"] .anx-loader__visual::before{animation:anx-scan 1.55s ease-in-out infinite reverse}
+@keyframes anx-converge{0%,100%{transform:scaleX(.84);opacity:.45}50%{transform:scaleX(1.06);opacity:1}}
+@keyframes anx-orbit{to{transform:rotate(360deg)}}
+@keyframes anx-sweep{0%{transform:rotate(-60deg) scaleY(.84)}50%{transform:rotate(120deg) scaleY(1)}100%{transform:rotate(300deg) scaleY(.84)}}
+@keyframes anx-well{0%{transform:scale(.82);opacity:1}80%,100%{transform:scale(1.16);opacity:.15}}
+@keyframes anx-refract{0%,100%{transform:rotate(-30deg) scaleX(.76)}50%{transform:rotate(150deg) scaleX(1.04)}}
+@keyframes anx-strike{0%,100%{transform:translateY(0) scale(.90);opacity:.5}35%{transform:translateY(-6px) scale(1.04);opacity:1}60%{transform:translateY(2px) scale(.96);opacity:.8}}
+@keyframes anx-seal{0%{transform:rotate(0)}25%{transform:rotate(90deg)}50%{transform:rotate(180deg)}75%{transform:rotate(270deg)}100%{transform:rotate(360deg)}}
+@keyframes anx-scan{0%,100%{transform:rotate(90deg) scaleX(.72);opacity:.55}50%{transform:rotate(90deg) scaleX(1.12);opacity:1}}
+.anx-loader[data-loader="converge"] .anx-loader__visual::after{border-color:transparent var(--anx-loader-color);border-radius:22px}
+.anx-loader[data-loader="converge"] .anx-loader__visual::before{border-radius:25px}
+.anx-loader[data-loader="orbit"] .anx-loader__visual::after{border-radius:50%;border-bottom-color:var(--anx-loader-color)}
+.anx-loader[data-loader="sweep"] .anx-loader__visual::after{inset:5px -3px;border-radius:50%;border-left-color:var(--anx-loader-color)}
+.anx-loader[data-loader="well"] .anx-loader__visual::after{border:2px solid var(--anx-loader-color)}
+.anx-loader[data-loader="refract"] .anx-loader__visual::after{inset:4px;border-radius:20%;border-right-color:var(--anx-loader-color);border-bottom-color:var(--anx-loader-color)}
+.anx-loader[data-loader="strike"] .anx-loader__visual::after{inset:1px 8px 1px 8px;border-radius:12px;border-top-style:dashed;border-bottom-color:var(--anx-loader-color)}
+.anx-loader[data-loader="seal"] .anx-loader__visual::after{border-radius:24%;border-top-color:var(--anx-loader-color);border-right-color:var(--anx-loader-color)}
+.anx-loader[data-loader="scan"] .anx-loader__visual::after{border-radius:15px;border-left-color:var(--anx-loader-color);border-right-color:var(--anx-loader-color);border-top-color:transparent}
+@media(prefers-reduced-motion:reduce){.anx-loader__visual::before,.anx-loader__visual::after{animation:none!important;transform:none!important;opacity:1!important}}
+.anx-loader[data-motion="reduced"] .anx-loader__visual::before,.anx-loader[data-motion="reduced"] .anx-loader__visual::after{animation:none!important;transform:none!important;opacity:1!important}

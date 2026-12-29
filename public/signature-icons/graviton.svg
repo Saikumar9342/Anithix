@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Graviton">
+  <title>Graviton</title>
+  <defs><linearGradient id="ink" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse"><stop stop-color="#85B6FF"/><stop offset="1" stop-color="#B3A3F7"/></linearGradient><linearGradient id="plate" x1="5" y1="3" x2="62" y2="63" gradientUnits="userSpaceOnUse"><stop stop-color="#222b40"/><stop offset="1" stop-color="#10141e"/></linearGradient></defs>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#plate)" stroke="#536076" stroke-width="1"/>
+  <path d="M12 20c5 3 12 4 20 4s15-1 20-4M15 29c5 3 10 4 17 4s12-1 17-4M19 38c4 4 8 5 13 5s9-1 13-5" stroke="url(#ink)" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M24 48h16M28 53h8" stroke="#a7baff" stroke-width="2.4" stroke-linecap="round"/><circle cx="32" cy="15" r="5" fill="#edf6ff"/><path d="m32 22 0 15" stroke="#d5e5ff" stroke-width="1.7" stroke-dasharray="2 4" stroke-linecap="round"/>
+</svg>
