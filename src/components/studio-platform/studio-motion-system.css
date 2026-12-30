@@ -1,0 +1,64 @@
+/* Anithix interaction language: a deliberate hierarchy of press, state, reveal.
+   No layout properties, iframe geometry, actual app data or auth are animated here. */
+.studio-halo{--studio-motion-press:100ms;--studio-motion-state:165ms;--studio-motion-enter:220ms;--studio-motion-dialog:270ms;--studio-motion-ease:cubic-bezier(.2,.72,.25,1);--studio-motion-exit:cubic-bezier(.55,0,.78,.45)}
+.studio-halo .rl-linked-style{display:grid;gap:10px;margin:8px 0 12px;padding:12px;border:1px solid var(--halo-border);background:var(--halo-card);border-radius:9px;min-width:0}
+.studio-halo .rl-linked-title{display:flex;align-items:center;gap:7px;min-width:0;color:var(--halo-strong)}
+.studio-halo .rl-linked-title>svg{flex:none;color:var(--halo-primary)}
+.studio-halo .rl-linked-title>div{min-width:0;flex:1;display:grid;gap:2px}
+.studio-halo .rl-linked-title b{font-size:12px}.studio-halo .rl-linked-title small{font-size:10px;color:var(--halo-muted);overflow-wrap:anywhere}
+.studio-halo .rl-linked-title>span{font-size:9px;white-space:nowrap;color:var(--halo-primary)}
+.studio-halo .rl-linked-style>p{margin:0;color:var(--halo-muted);font-size:11px;line-height:1.5}
+.studio-halo .rl-linked-field{display:grid;gap:5px;min-width:0;color:var(--halo-strong);font-weight:600;font-size:11px}
+.studio-halo .rl-linked-field small{color:var(--halo-muted);font-weight:400;font-size:10px;line-height:1.45}
+.studio-halo .rl-linked-field [data-slot=select-trigger]{min-height:34px!important;min-width:0;width:100%;height:auto!important;padding:6px 8px!important}
+.studio-halo:not([data-studio-motion=reduced]) :is(button:not([role=slider]),[role=button],.real-open-app,.identity-board-open,.workspace-help summary,.studio-identity-disclosure summary,.rl-howto summary){
+ transition-property:background-color,border-color,color,box-shadow,opacity,scale,translate,transform!important;
+ transition-duration:var(--studio-motion-state)!important;
+ transition-timing-function:var(--studio-motion-ease)!important;
+}
+.studio-halo:not([data-studio-motion=reduced]) :is(button:not([role=slider]),[role=button],.real-open-app,.identity-board-open,.workspace-help summary):not(:disabled):not([aria-disabled=true]):not([data-disabled]):active{
+ scale:.975;transition-duration:var(--studio-motion-press)!important
+}
+.studio-halo:not([data-studio-motion=reduced]) :is(input:not([type=range],[type=color],[type=file]),textarea,[data-slot=select-trigger],[data-slot=select-item],[data-slot=switch-thumb],[data-slot=checkbox],[data-slot=radio-group-item]){
+ transition-property:background-color,border-color,color,box-shadow,opacity,transform!important;
+ transition-duration:var(--studio-motion-state)!important;
+ transition-timing-function:var(--studio-motion-ease)!important;
+}
+.studio-halo:not([data-studio-motion=reduced]) :is([data-slot=checkbox-indicator],[data-slot=radio-group-indicator],[data-slot=select-item-indicator]){
+ animation:studio-motion-confirm var(--studio-motion-state) var(--studio-motion-ease) both
+}
+.studio-halo:not([data-studio-motion=reduced]) :is(.workspace-secondary:not([hidden]),.identity-field-group:not([hidden]),.uc-design-body:not([hidden]),.rl-root:not([hidden]),.clab [data-slot=tabs-content]:not([hidden]),.ui-history,.ui-review,.publish-review,.identity-publish-review,.rl-linked-style,.rl-selection-status,.rl-preview-foot){
+ animation:studio-motion-reveal var(--studio-motion-enter) var(--studio-motion-ease) both
+}
+.studio-halo:not([data-studio-motion=reduced]) :is(.rl-layer,.rl-drop-end,.variant-choice,.studio-command-entry button){
+ transition:background-color var(--studio-motion-state) var(--studio-motion-ease),border-color var(--studio-motion-state) var(--studio-motion-ease),box-shadow var(--studio-motion-state) var(--studio-motion-ease),color var(--studio-motion-state) var(--studio-motion-ease)!important
+}
+.studio-halo:not([data-studio-motion=reduced]) .rl-layer[data-selected=true]{animation:studio-motion-reveal var(--studio-motion-state) var(--studio-motion-ease) both}
+.studio-halo:not([data-studio-motion=reduced]) :is(.workspace-help,.studio-identity-disclosure,.rl-howto,.real-preview-inspect,.signature-library)[open]>:not(summary){
+ animation:studio-motion-reveal var(--studio-motion-enter) var(--studio-motion-ease) both
+}
+.studio-halo:not([data-studio-motion=reduced]) :is([data-slot=select-content],[data-slot=dropdown-menu-content],[data-slot=popover-content])[data-state=open]{
+ animation:studio-motion-pop var(--studio-motion-enter) var(--studio-motion-ease) both!important
+}
+.studio-halo:not([data-studio-motion=reduced]) :is([data-slot=select-content],[data-slot=dropdown-menu-content],[data-slot=popover-content])[data-state=closed]{
+ animation:studio-motion-pop-out 110ms var(--studio-motion-exit) both!important
+}
+.studio-halo:not([data-studio-motion=reduced]) [data-slot=dialog-overlay][data-state=open]{animation:studio-motion-reveal var(--studio-motion-enter) ease-out both!important}
+.studio-halo:not([data-studio-motion=reduced]) [data-slot=dialog-overlay][data-state=closed]{animation:studio-motion-hide 120ms ease-in both!important}
+.studio-halo:not([data-studio-motion=reduced]) [data-slot=dialog-content][data-state=open]{animation:studio-motion-pop var(--studio-motion-dialog) var(--studio-motion-ease) both!important}
+.studio-halo:not([data-studio-motion=reduced]) [data-slot=dialog-content][data-state=closed]{animation:studio-motion-pop-out 130ms var(--studio-motion-exit) both!important}
+.studio-halo:not([data-studio-motion=reduced]) .real-preview-status.applied .real-status-dot{animation:studio-motion-confirm 240ms var(--studio-motion-ease) both}
+@keyframes studio-motion-reveal{from{opacity:.52}to{opacity:1}}
+@keyframes studio-motion-hide{from{opacity:1}to{opacity:0}}
+@keyframes studio-motion-pop{0%{opacity:0;scale:.985}100%{opacity:1;scale:1}}
+@keyframes studio-motion-pop-out{0%{opacity:1;scale:1}100%{opacity:0;scale:.99}}
+@keyframes studio-motion-confirm{0%{opacity:.5;scale:.78}75%{opacity:1;scale:1.06}100%{opacity:1;scale:1}}
+/* Reduced mode is local convenience; OS preference always wins.
+   Don't change transform/translate of fixed popovers, dialogs or device previews. */
+.studio-halo[data-studio-motion=reduced] :is(button,input,textarea,summary,[role=button],[data-slot=select-content],[data-slot=dropdown-menu-content],[data-slot=popover-content],[data-slot=dialog-overlay],[data-slot=dialog-content],[data-slot=switch-thumb],[data-slot=checkbox-indicator],[data-slot=radio-group-indicator],.workspace-secondary,.identity-field-group,.uc-design-body,.rl-root,.rl-layer,.rl-linked-style,.rl-selection-status,.rl-preview-foot,.ui-history,.ui-review,.publish-review,.identity-publish-review,.real-status-dot,.studio-reveal-activity,.studio-fold-mark .fold-plate,.studio-fold-mark .precision-trace){animation:none!important;transition:none!important;scale:none!important}
+.studio-halo[data-studio-motion=reduced] .studio-fold-mark .precision-trace{stroke-dashoffset:0!important}
+.studio-halo[data-studio-motion=reduced] .studio-fold-mark .precision-highlights{display:none}
+@media(prefers-reduced-motion:reduce){
+ .studio-halo :is(button,input,textarea,summary,[role=button],[data-slot=select-content],[data-slot=dropdown-menu-content],[data-slot=popover-content],[data-slot=dialog-overlay],[data-slot=dialog-content],[data-slot=switch-thumb],[data-slot=checkbox-indicator],[data-slot=radio-group-indicator],.workspace-secondary,.identity-field-group,.uc-design-body,.rl-root,.rl-layer,.rl-linked-style,.rl-selection-status,.rl-preview-foot,.ui-history,.ui-review,.publish-review,.identity-publish-review,.real-status-dot){animation:none!important;transition:none!important;scale:none!important}
+ .studio-halo :is(.workspace-help,.studio-identity-disclosure,.rl-howto,.real-preview-inspect,.signature-library)[open]>:not(summary){animation:none!important}
+}

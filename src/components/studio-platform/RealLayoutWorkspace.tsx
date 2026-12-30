@@ -1,8 +1,10 @@
 'use client';
-import {useCallback,useEffect,useMemo,useRef,useState,type ChangeEvent,type DragEvent,type ReactNode} from 'react';
+import {Fragment,useCallback,useEffect,useMemo,useRef,useState,type ChangeEvent,type DragEvent,type ReactNode} from 'react';
 import {ArrowDown,ArrowUp,ArrowUpRight,Download,Upload,GripVertical,Layers,Link2Off,Monitor,RotateCcw,Smartphone,Tablet,Scan,SlidersHorizontal,Save,Send,CheckCircle2} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
+import {StudioSelect} from '@/components/ui/studio-select';
+import {layerStyleRecipes,layerStylePatch} from '@/lib/preview-contract/layer-style-recipes.mjs';
 import {useBrand} from '@/components/brand/BrandProvider';
 import {UI_POSITION_READY,UI_ARRANGE_READY} from '@/lib/ui-cloud-contract';
 import {PREVIEW} from '@/lib/brand-manifest';
@@ -10,23 +12,29 @@ import {RealAppPreview,isRealEmbedEnabled} from '@/components/brand/RealAppPrevi
 import {layoutForStyle,layoutForConfig,layoutPatch,reorderLayout,type DashboardLayout} from '@/lib/preview-contract/real-layout.mjs';
 import {parseRealLayoutFile,realLayoutFile} from '@/lib/preview-contract/real-appearance.mjs';
 import {LAYER_PAGES,type PageLayerState,type LayerInfo} from '@/lib/preview-contract/page-layers.mjs';
-import type {UiProduct,UiProductId} from '@/lib/ui-contract/ui-consumer.mjs';
+import type {UiField,UiProduct,UiProductId} from '@/lib/ui-contract/ui-consumer.mjs';
 import type {CanvasMode} from '@/components/brand/UiConsole';
 import {VisualBuilder} from './VisualBuilder';
 import './real-layout-workspace.css';
 import {PanelToggle,usePanelCollapsed} from './PanelToggle';
 
 type Group='order'|'sidebar';
+type StyleCapabilities=Partial<Record<UiField,readonly string[]>>;
 type PublishControls={onPreviewReady:(ready:boolean)=>void;orderNeedsReview:boolean;busy:boolean;canWrite:boolean;saved:boolean;onSave:()=>void;onReview:()=>void;review:ReactNode;message:string;previewOnlyEdits:boolean};
 
 const devices=[{id:'desktop' as const,Icon:Monitor},{id:'tablet' as const,Icon:Tablet},{id:'mobile' as const,Icon:Smartphone}];
-function OrbisLayoutEditor({layout,setLayout,resetLayout,styleDraft,active,onApplyAppearance,onOpenDesign,collapseOffset,setCollapseOffset,onPreviewReady,orderNeedsReview,busy,canWrite,saved,onSave,onReview,review,message,previewOnlyEdits}:{layout:DashboardLayout;setLayout:(v:DashboardLayout)=>void;resetLayout:()=>void;styleDraft:UiProduct;active:boolean;onApplyAppearance:(v:UiProduct)=>boolean;onOpenDesign:()=>void;collapseOffset:number;setCollapseOffset:(value:number)=>void}&PublishControls){
+function OrbisLayoutEditor({layout,setLayout,resetLayout,styleDraft,styleCapabilities,active,onApplyAppearance,onOpenDesign,collapseOffset,setCollapseOffset,onPreviewReady,orderNeedsReview,busy,canWrite,saved,onSave,onReview,review,message,previewOnlyEdits}:{layout:DashboardLayout;setLayout:(v:DashboardLayout)=>void;resetLayout:()=>void;styleDraft:UiProduct;styleCapabilities?:StyleCapabilities;active:boolean;onApplyAppearance:(v:UiProduct)=>boolean;onOpenDesign:()=>void;collapseOffset:number;setCollapseOffset:(value:number)=>void}&PublishControls){
  const [previewTools,setPreviewTools]=useState<HTMLDivElement|null>(null);
  const [hideLayers,setHideLayers]=usePanelCollapsed('arrange-layers'); const [device,setDevice]=useState<'desktop'|'tablet'|'mobile'>('desktop'),[connected,setConnected]=useState(false),[confirmed,setConfirmed]=useState(false),[epoch,setEpoch]=useState(0),[hover,setHover]=useState('');
  const drag=useRef<{group:Group;id:string}|null>(null),fileRef=useRef<HTMLInputElement>(null),[notice,setNotice]=useState(''),[pendingStyles,setPendingStyles]=useState<UiProduct|null>(null);
  const [controlSearch,setControlSearch]=useState('');
  const [page,setPage]=useState<PageLayerState|null>(null),[selected,setSelected]=useState<string|null>(null),[selectionConfirmed,setSelectionConfirmed]=useState(false),[trigger,setTrigger]=useState(0);
- const receivePage=useCallback((value:PageLayerState|null)=>{setPage(value);setControlSearch('');setSelected(null);setSelectionConfirmed(false)},[]);
+ const previousPage=useRef<PageLayerState|null>(null);
+ const receivePage=useCallback((value:PageLayerState|null)=>{
+  const same=!!value&&previousPage.current?.page===value.page;
+  previousPage.current=value;setPage(value);if(!same)setControlSearch('');
+  setSelected(old=>same&&old&&value?.layers.includes(old)?old:null);setSelectionConfirmed(false)
+ },[]);
  const visible=page&&active?LAYER_PAGES[page.page]:null;
  const liveLayers=visible?.layers.filter(l=>page?.layers.includes(l.id))??[];
  const dashboard=page?.page==='dashboard'&&!!visible;
@@ -50,15 +58,23 @@ function OrbisLayoutEditor({layout,setLayout,resetLayout,styleDraft,active,onApp
  function applyAppearance(){if(!pendingStyles)return;if(onApplyAppearance(pendingStyles)){setPendingStyles(null);setNotice('Appearance merged into the shared Design draft. No publication occurred.')}else setNotice('These settings are not supported by the current actual app or the editor is not ready. Appearance unchanged.')}
  function download(){const data=realLayoutFile(layout,styleDraft,collapseOffset);const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='orbis-layout-draft.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
  const labelFor=(id:string)=>liveLayers.find(l=>l.id===id);
+ const selectedRecipes=page&&selected&&page.layers.includes(selected)?layerStyleRecipes(page.page,selected).filter(recipe=>!!styleCapabilities?.[recipe.field]?.length):[];
+ const changeLayerStyle=(field:UiField,value:string)=>{if(!page||!selected||busy||!verified||!selectionConfirmed)return;const patch=layerStylePatch(page.page,selected,field,value,styleCapabilities);if(!patch)return;if(onApplyAppearance(patch))setNotice('Shared style updated. Wait for the real preview to confirm, then save and review.');else setNotice('This style is not available for the current real app. Draft unchanged.');};
  const grouped=dashboard?[...(layout.order as readonly string[]),...(layout.sidebar as readonly string[])]:[];
  const shared=liveLayers.filter(l=>l.id.startsWith('shell-'));
  const pageParts=liveLayers.filter(l=>!l.id.startsWith('shell-')&&!l.id.startsWith('control-')&&!grouped.includes(l.id));
  const controlParts=liveLayers.filter(l=>l.id.startsWith('control-'));
  const filteredControls=controlParts.filter(l=>(l.title+' '+l.detail+' '+l.id).toLowerCase().includes(controlSearch.trim().toLowerCase()));
- function layerRow(l:LayerInfo,group?:Group,i=0,total=0){return <div className="rl-layer" key={l.id} data-selected={selected===l.id} data-drop={!!group&&hover===group+':'+l.id} draggable={!!group&&!busy} onDragStart={group?e=>start(e,group,l.id):undefined} onDragEnd={stop} onDragOver={group?e=>over(e,group,l.id):undefined} onDrop={group?e=>drop(e,group,l.id):undefined}>
+ function layerRow(l:LayerInfo,group?:Group,i=0,total=0){return <Fragment key={l.id}><div className="rl-layer" data-selected={selected===l.id} data-drop={!!group&&hover===group+':'+l.id} draggable={!!group&&!busy} onDragStart={group?e=>start(e,group,l.id):undefined} onDragEnd={stop} onDragOver={group?e=>over(e,group,l.id):undefined} onDrop={group?e=>drop(e,group,l.id):undefined}>
    {group?<GripVertical size={16}/>:<Scan size={15}/>}<Button type="button" variant="ghost" size="studio" className="rl-layer-pick" aria-pressed={selected===l.id} aria-label={'Select '+l.title} onClick={()=>pick(l.id)}><span><b>{l.title}</b><small>{l.detail}</small></span></Button>
    {group&&<div className="rl-layer-buttons"><Button type="button" variant="ghost" size="studio" aria-label={'Move '+l.title+' up'} disabled={busy||i===0} onClick={()=>step(group,l.id,-1)}><ArrowUp size={15}/></Button><Button type="button" variant="ghost" size="studio" aria-label={'Move '+l.title+' down'} disabled={busy||i===total-1} onClick={()=>step(group,l.id,1)}><ArrowDown size={15}/></Button></div>}
-  </div>}
+  </div>
+  {selected===l.id&&selectedRecipes.length>0&&<section className="rl-linked-style" aria-label="Linked appearance controls">
+      <div className="rl-linked-title"><SlidersHorizontal size={15}/><div><b>Linked appearance</b><small>{labelFor(selected)?.title??'Selected layer'}</small></div><span>{selectionConfirmed?'Highlighted':'Locating'}</span></div>
+      <p>Change shared recipes directly here. These apply across the real app, not only this individual layer.</p>
+      {selectedRecipes.map(recipe=><label className="rl-linked-field" key={recipe.field}>{recipe.label}<StudioSelect label={recipe.label} value={styleDraft[recipe.field]??''} disabled={busy||!verified||!selectionConfirmed} onValueChange={v=>changeLayerStyle(recipe.field,v)} options={[{value:'',label:'App default',disabled:true},...(styleCapabilities?.[recipe.field]??[]).map(value=>({value,label:value[0].toUpperCase()+value.slice(1).replaceAll('-',' ')}))]}/><small>{recipe.scope}</small></label>)}
+    </section>}
+ </Fragment>}
  return <section className="rl-workspace" aria-label="Real Orbis layout editor">
   <div className="rl-editor-head"><div><span className="rl-kicker">ACTUAL APPLICATION / {visible?.title.toUpperCase()??'CONNECTING'}</span><h2>{visible?'Arrange '+visible.title+'.':'Arrange the actual application.'}</h2><p className="rl-editor-description">Choose a layer to highlight it; reorder dashboard sections.</p></div>
    <div className="rl-top-actions"><PanelToggle label="Layers" controls="studio-arrange-layers" collapsed={hideLayers} onToggle={()=>setHideLayers(!hideLayers)}/><Button variant="outline" size="studio" className="rl-button" type="button" disabled={busy||!dashboard} onClick={()=>{if(JSON.stringify(layout)!==JSON.stringify(layoutForStyle(styleDraft.layout))){setConfirmed(false);resetLayout()}}}><RotateCcw size={15}/> Reset order</Button><Button variant="outline" size="studio" className="rl-button" type="button" disabled={busy} onClick={()=>fileRef.current?.click()}><Upload size={15}/> Import JSON</Button><input type="file" hidden accept=".json,application/json" ref={fileRef} onChange={importLayout}/><Button size="studio" className="rl-button" variant="outline" type="button" onClick={download}><Download size={15}/> Export draft JSON</Button><Button variant="outline" size="studio" className="rl-button" type="button" onClick={onSave} disabled={!canWrite}><Save size={15}/> Save draft</Button><Button variant="default" size="studio" className="rl-button rl-primary" type="button" disabled={!canWrite||!saved} onClick={onReview}><Send size={15}/> Review &amp; publish</Button></div>
@@ -86,7 +102,7 @@ function OrbisLayoutEditor({layout,setLayout,resetLayout,styleDraft,active,onApp
   </div>
  </section>
 }
-export function RealLayoutWorkspace({product,mode,active,styleDraft,onApplyAppearance,onOpenDesign,...publication}:{product:UiProductId;mode:CanvasMode;active:boolean;styleDraft:UiProduct;onApplyAppearance:(v:UiProduct)=>boolean;onOpenDesign:()=>void}&Omit<PublishControls,"previewOnlyEdits">){
+export function RealLayoutWorkspace({product,mode,active,styleDraft,styleCapabilities,onApplyAppearance,onOpenDesign,...publication}:{product:UiProductId;mode:CanvasMode;active:boolean;styleDraft:UiProduct;styleCapabilities?:StyleCapabilities;onApplyAppearance:(v:UiProduct)=>boolean;onOpenDesign:()=>void}&Omit<PublishControls,"previewOnlyEdits">){
  const {manifest}=useBrand(),name=manifest.products[product].name,[opened,setOpened]=useState(mode==='compose'),[customLayout,setCustomLayout]=useState<DashboardLayout|null>(null),[positionDraft,setPositionDraft]=useState<number|null>(null);
  const orderReady=PREVIEW||UI_ARRANGE_READY,positionReady=PREVIEW||UI_POSITION_READY;
  const collapseOffset=positionReady?Number(styleDraft.sidebarToggleOffset??"0"):positionDraft??Number(styleDraft.sidebarToggleOffset??"0");
@@ -98,7 +114,7 @@ export function RealLayoutWorkspace({product,mode,active,styleDraft,onApplyAppea
  const layout=orderReady?layoutForConfig(styleDraft):customLayout??layoutForConfig(styleDraft);
  const previewOnlyEdits=(!orderReady&&customLayout!==null&&JSON.stringify(customLayout)!==JSON.stringify(layoutForConfig(styleDraft)))||(!positionReady&&positionDraft!==null&&positionDraft!==Number(styleDraft.sidebarToggleOffset??"0"));
  return <div className="rl-root" hidden={mode==='design'}>
- <div hidden={mode!=='arrange'}>{product==='orbis'&&isRealEmbedEnabled('orbis')?<OrbisLayoutEditor layout={layout} setLayout={setLayout} resetLayout={resetLayout} styleDraft={styleDraft} active={active&&mode==='arrange'} onApplyAppearance={onApplyAppearance} onOpenDesign={onOpenDesign} collapseOffset={collapseOffset} setCollapseOffset={setCollapseOffset} {...publication} previewOnlyEdits={previewOnlyEdits}/>:<section className="rl-unconnected" aria-label="Real layout adapter unavailable"><div className="rl-unconnected-title"><Link2Off size={25}/><h2>{name}: arrangement unavailable</h2><p>The actual layout adapter is not connected. Design shows the verified app connection where available; Studio never substitutes a mock product.</p><Button type="button" size="studio" className="rl-button rl-primary" onClick={onOpenDesign}>Open Design <ArrowUpRight size={15}/></Button></div></section>}</div>
+ <div hidden={mode!=='arrange'}>{product==='orbis'&&isRealEmbedEnabled('orbis')?<OrbisLayoutEditor layout={layout} setLayout={setLayout} resetLayout={resetLayout} styleDraft={styleDraft} styleCapabilities={styleCapabilities} active={active&&mode==='arrange'} onApplyAppearance={onApplyAppearance} onOpenDesign={onOpenDesign} collapseOffset={collapseOffset} setCollapseOffset={setCollapseOffset} {...publication} previewOnlyEdits={previewOnlyEdits}/>:<section className="rl-unconnected" aria-label="Real layout adapter unavailable"><div className="rl-unconnected-title"><Link2Off size={25}/><h2>{name}: arrangement unavailable</h2><p>The actual layout adapter is not connected. Design shows the verified app connection where available; Studio never substitutes a mock product.</p><Button type="button" size="studio" className="rl-button rl-primary" onClick={onOpenDesign}>Open Design <ArrowUpRight size={15}/></Button></div></section>}</div>
  {(opened||mode==='compose')&&<div hidden={mode!=='compose'}><div className="uc-compose-note"><b>Private screen concept</b><span>Compose a UI without changing the real application or shared draft.</span></div><VisualBuilder product={product}/></div>}
  </div>
 }
