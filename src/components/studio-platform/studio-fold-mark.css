@@ -1,0 +1,18 @@
+/* Fold is Studio-only; public brand and product SVGs remain unchanged. */
+.studio-fold-mark{display:block;flex:none;--fold-plate:#171719;--fold-edge:#343437;--fold-main:#F4F4F2;--fold-secondary:#C4C5C7;--fold-glint:#fff}
+.studio-halo[data-studio-appearance=light] .studio-fold-mark:not([data-fold-tone=dark]),.studio-fold-mark[data-fold-tone=light]{--fold-plate:#F5F5F3;--fold-edge:#D0D0CD;--fold-main:#1C1C1E;--fold-secondary:#5A5B5E;--fold-glint:#151515}
+.studio-halo .workspace-wordmark .workspace-mark:has(.studio-fold-mark){background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible}
+.studio-halo .workspace-wordmark .workspace-mark .studio-fold-mark{width:100%;height:100%;max-width:none;max-height:none}
+.studio-reload-mark .studio-fold-mark{width:100px;height:100px}
+.studio-fold-mark[data-fold-animated=true] .fold-plate{transform-origin:50px 50px;animation:fold-plate .72s cubic-bezier(.22,1,.36,1) both}
+.studio-fold-mark[data-fold-animated=true] .fold-facet-one{transform-origin:38px 48px;animation:fold-rise .78s .08s cubic-bezier(.22,1,.36,1) both}
+.studio-fold-mark[data-fold-animated=true] .fold-facet-two{transform-origin:57px 22px;animation:fold-hinge .8s .2s cubic-bezier(.22,1,.36,1) both}
+.studio-fold-mark[data-fold-animated=true] .fold-facet-three{transform-origin:37px 57px;animation:fold-crossbar .63s .39s cubic-bezier(.22,1,.36,1) both}
+.studio-fold-mark[data-fold-animated=true] .fold-sheen{animation:fold-sheen 4.2s 1.05s ease-in-out infinite both}
+.studio-fold-auth{display:grid;justify-items:center;gap:16px;font-size:13px;color:var(--halo-muted,#666)}
+@keyframes fold-plate{from{opacity:.25;transform:scale(.84)}to{opacity:1;transform:scale(1)}}
+@keyframes fold-rise{from{opacity:0;transform:translate(-8px,10px) scale(.8)}to{opacity:1;transform:none}}
+@keyframes fold-hinge{from{opacity:0;transform:rotate(-34deg) scaleY(.7)}to{opacity:1;transform:none}}
+@keyframes fold-crossbar{from{opacity:0;transform:translateX(-9px) scaleX(.22)}to{opacity:1;transform:none}}
+@keyframes fold-sheen{0%,8%{opacity:0;transform:translateX(-20px)}16%{opacity:.09}38%{opacity:.09;transform:translateX(145px)}44%,100%{opacity:0;transform:translateX(145px)}}
+@media(prefers-reduced-motion:reduce){.studio-fold-mark[data-fold-animated=true] :is(.fold-plate,.fold-facet){animation:none!important;transform:none!important;opacity:1!important}.studio-fold-mark .fold-sheen{display:none}}

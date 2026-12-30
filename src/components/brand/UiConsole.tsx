@@ -27,7 +27,7 @@ import {StudioPresets} from './StudioPresets';
 import {StudioConnections,PRODUCT_RUNTIME} from './StudioConnections';
 import type {UiProduct} from '@/lib/ui-contract/ui-consumer.mjs';
 import {VariantGallery} from './VariantGallery';
-import {SignatureLoader} from '@/components/studio-platform/SignatureIcon';
+import {StudioFoldMark} from '@/components/studio-platform/StudioFoldMark';
 
 const GROUPS=[{label:'Structure',fields:['navigation','layout','density']},{label:'Surfaces',fields:['radius','cardStyle','modalStyle']},{label:'Controls',fields:['buttonStyle','inputStyle','tabStyle','chipStyle']},{label:'Feedback',fields:['motion','tableStyle','loadingStyle']}] as const;
 const FIELD_SCOPE:Record<UiField,string>={navigation:'Eight desktop layouts. Mobile keeps its native drawer.',layout:'Dashboard and post gallery presentation only.',density:'Workspace spacing.',radius:'Card and control corners.',motion:'Decorative motion; OS and brand reduction always win.',cardStyle:'Panels and content tiles.',buttonStyle:'Primary enabled actions only. Destructive and disabled states stay distinct.',inputStyle:'Workspace controls and search.',tabStyle:'Tabs and review sections. Vertical uses the Settings panel on desktop.',chipStyle:'Existing status chips.',modalStyle:'Desktop review dialog or sheet; mobile stays full screen.',tableStyle:'Record-list and calendar rows.',loadingStyle:'Existing loading placeholders.'};
@@ -90,26 +90,11 @@ export function UiConsole({selectedProduct,onProductChange,onOpenIdentity,onOwne
  const viewLabel=id==='orbis'?'Real app preview':isNativeDesign(id)?'Native runtime not connected':id==='lumen'?'Website preview only':'Temporary preview only';
  if(authPending&&!ready)return <section className="studio-reload-loader" aria-label="Opening Anithix Studio" aria-busy="true">
   <div className="studio-reload-center"><div className="studio-reload-mark" aria-hidden="true">
-   <svg className="studio-reload-vector" viewBox="0 0 88 88" width="132" height="132" focusable="false" aria-hidden="true">
-    <defs>
-     <linearGradient id="studio-reveal-plate" x1="0" y1="0" x2="88" y2="88" gradientUnits="userSpaceOnUse"><stop stopColor="#343434"/><stop offset="1" stopColor="#101010"/></linearGradient>
-     <linearGradient id="studio-reveal-ink" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse"><stop stopColor="#fff"/><stop offset="1" stopColor="#b8b8b8"/></linearGradient>
-     <linearGradient id="studio-reveal-sheen"><stop stopColor="#fff" stopOpacity="0"/><stop offset=".5" stopColor="#fff" stopOpacity=".15"/><stop offset="1" stopColor="#fff" stopOpacity="0"/></linearGradient>
-     <clipPath id="studio-reveal-clip"><rect x="14" y="14" width="60" height="60" rx="15"/></clipPath>
-    </defs>
-    <g className="studio-reveal-backplate"><rect x="14" y="14" width="60" height="60" rx="15" fill="url(#studio-reveal-plate)" stroke="#6b6b6b" strokeWidth=".8"/></g>
-    <g clipPath="url(#studio-reveal-clip)"><path className="studio-reveal-sheen" d="M-34 -14H-11L62 102H39Z" fill="url(#studio-reveal-sheen)"/></g>
-    <g transform="translate(12 12)">
-     <path className="studio-reveal-letter" d="M16 47 29 16h6l13 31h-8l-8-20-8 20z" fill="url(#studio-reveal-ink)"/>
-     <path className="studio-reveal-crossbar" d="M24 38h16l3 6H21z" fill="#f7f7f7"/>
-     <path className="studio-reveal-left" d="m13 32 3-6 5 3-3 6z" fill="#c5c5c5"/>
-     <path className="studio-reveal-right" d="m51 32-3-6-5 3 3 6z" fill="#c5c5c5"/>
-    </g>
-   </svg>
+   <StudioFoldMark size={100} animated/>
    <span className="studio-reveal-activity"/>
   </div><div className="studio-reload-wordmark">ANITHIX <span>STUDIO</span></div><p role="status" aria-live="polite">{authStage}</p></div>
  </section>;
- if(authFailure&&!ready)return <section className="studio-reload-loader studio-reload-error" aria-label="Studio access not verified"><div className="studio-reload-center"><img src="/signature-icons/anithix.svg" alt="" width={64} height={64}/><h1>Studio is locked</h1><p role="alert">{message}</p><div className="studio-reload-actions"><Button type="button" onClick={()=>window.location.reload()}>Try again</Button>{user&&<Button type="button" variant="outline" disabled={busy} onClick={()=>run(auth.signOutBrand)}>Sign out</Button>}</div></div></section>;
+ if(authFailure&&!ready)return <section className="studio-reload-loader studio-reload-error" aria-label="Studio access not verified"><div className="studio-reload-center"><StudioFoldMark size={64}/><h1>Studio is locked</h1><p role="alert">{message}</p><div className="studio-reload-actions"><Button type="button" onClick={()=>window.location.reload()}>Try again</Button>{user&&<Button type="button" variant="outline" disabled={busy} onClick={()=>run(auth.signOutBrand)}>Sign out</Button>}</div></div></section>;
  if(!ready)return <section className="studio-entrance entrance-editorial" aria-label="Private Studio sign in">
   <div className="editorial-art" aria-hidden="true">
    <img src="/studio/entrance-sculpture.webp" alt="" width={1120} height={1400} fetchPriority="high" className="editorial-image"/>
@@ -122,7 +107,7 @@ export function UiConsole({selectedProduct,onProductChange,onOpenIdentity,onOwne
     <h1>Welcome back<span>.</span></h1>
     <p className="editorial-intro">Sign in to manage the design, identity and configuration of your products.</p>
     <div className="editorial-actions">
-     {busy?<div className="studio-auth-loading" role="status"><SignatureLoader id="anithix" label="Verifying owner access"/></div>:!user?<Button type="button" className="editorial-signin" disabled={!UI_CLOUD_ENABLED||!isCloudConfigured()} onClick={()=>run(auth.signInBrandGoogle)}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M21.6 12.2c0-.7-.06-1.4-.18-2H12v3.8h5.38a4.6 4.6 0 0 1-2 3.03v2.5h3.2c1.87-1.72 3.02-4.25 3.02-7.33ZM12 22c2.7 0 4.95-.9 6.6-2.47l-3.2-2.5c-.9.6-2.05.95-3.4.95-2.6 0-4.8-1.76-5.59-4.12H3.1v2.57A10 10 0 0 0 12 22Zm-5.6-8.14A6.03 6.03 0 0 1 6 12c0-.65.12-1.28.33-1.86V7.57H3.1a10 10 0 0 0 0 8.86l3.3-2.57ZM12 6c1.48 0 2.8.5 3.85 1.5l2.88-2.88A9.64 9.64 0 0 0 12 2a10 10 0 0 0-8.9 5.57l3.3 2.57C7.2 7.76 9.4 6 12 6Z"/></svg><span>Continue with Google</span><ChevronRight size={18}/></Button>:<Button type="button" variant="outline" className="editorial-signin" onClick={()=>run(auth.signOutBrand)}><LogOut size={18}/><span>Sign out</span><ChevronRight size={18}/></Button>}
+     {busy?<div className="studio-auth-loading" role="status"><span className="studio-fold-auth"><StudioFoldMark size={80} animated/><span>Verifying owner access</span></span></div>:!user?<Button type="button" className="editorial-signin" disabled={!UI_CLOUD_ENABLED||!isCloudConfigured()} onClick={()=>run(auth.signInBrandGoogle)}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M21.6 12.2c0-.7-.06-1.4-.18-2H12v3.8h5.38a4.6 4.6 0 0 1-2 3.03v2.5h3.2c1.87-1.72 3.02-4.25 3.02-7.33ZM12 22c2.7 0 4.95-.9 6.6-2.47l-3.2-2.5c-.9.6-2.05.95-3.4.95-2.6 0-4.8-1.76-5.59-4.12H3.1v2.57A10 10 0 0 0 12 22Zm-5.6-8.14A6.03 6.03 0 0 1 6 12c0-.65.12-1.28.33-1.86V7.57H3.1a10 10 0 0 0 0 8.86l3.3-2.57ZM12 6c1.48 0 2.8.5 3.85 1.5l2.88-2.88A9.64 9.64 0 0 0 12 2a10 10 0 0 0-8.9 5.57l3.3 2.57C7.2 7.76 9.4 6 12 6Z"/></svg><span>Continue with Google</span><ChevronRight size={18}/></Button>:<Button type="button" variant="outline" className="editorial-signin" onClick={()=>run(auth.signOutBrand)}><LogOut size={18}/><span>Sign out</span><ChevronRight size={18}/></Button>}
      <p className="editorial-auth-status" role="status">{message}</p>
     </div>
     <div className="editorial-security"><LockKeyhole size={16}/><span>Access is restricted to the provisioned owner.</span></div>
