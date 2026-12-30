@@ -1,4 +1,6 @@
 'use client';
+import {Textarea} from '@/components/ui/textarea';
+import {Button} from '@/components/ui/button';
 import './identity-monochrome.css';
 import {Input} from '@/components/ui/input';
 import {StudioSelect} from '@/components/ui/studio-select';
@@ -49,35 +51,35 @@ export function CloudBrandConsole({selectedProduct,onProductChange}:{selectedPro
    <div className="identity-page-title"><p className="brand-kicker"><ShieldCheck size={15}/> PRIVATE BRAND SYSTEM</p><h1 className="brand-display">Identity<span>.</span></h1><p>Manage product names, icons, colors and typography. Changes stay private until published.</p></div>
    <div className="identity-head-actions">
     <div className="identity-revision"><ShieldCheck size={15}/><div><small>{statusLabel}</small><strong>{ownerReady?'Revision '+base:'Owner access'}</strong></div></div>
-    {user?<button type="button" className="brand-secondary identity-signout" disabled={busy} onClick={()=>run(cloud.signOutBrand)}><LogOut size={15}/> Sign out</button>:<button type="button" className="brand-primary" disabled={busy||!isCloudConfigured()} onClick={()=>run(cloud.signInBrandGoogle)}>Sign in with Google</button>}
+    {user?<Button variant="outline" size="studio" type="button" className="brand-secondary identity-signout" disabled={busy} onClick={()=>run(cloud.signOutBrand)}><LogOut size={15}/> Sign out</Button>:<Button variant="default" size="studio" type="button" className="brand-primary" disabled={busy||!isCloudConfigured()} onClick={()=>run(cloud.signInBrandGoogle)}>Sign in with Google</Button>}
    </div>
   </header>
   <div className="identity-command-bar">
    <div className="identity-notice" role="status" aria-live="polite">{noticeWarning?<AlertTriangle size={17}/>:<Check size={17}/>}<span>{message}</span></div>
    {ownerReady&&<div className="identity-command-actions">
-    <button type="button" className="brand-secondary" disabled={busy||!valid} onClick={()=>run(async()=>{await cloud.saveCloudDraft(user!,base,products);setSaved(true);setMessage('Draft saved privately. Public branding unchanged.')})}><Save size={15}/> Save private draft</button>
-    <button type="button" className="brand-primary" disabled={busy||!valid||!saved} onClick={()=>setConfirm(true)}><Send size={15}/> Review &amp; publish</button>
+    <Button variant="outline" size="studio" type="button" className="brand-secondary" disabled={busy||!valid} onClick={()=>run(async()=>{await cloud.saveCloudDraft(user!,base,products);setSaved(true);setMessage('Draft saved privately. Public branding unchanged.')})}><Save size={15}/> Save private draft</Button>
+    <Button variant="default" size="studio" type="button" className="brand-primary" disabled={busy||!valid||!saved} onClick={()=>setConfirm(true)}><Send size={15}/> Review &amp; publish</Button>
    </div>}
   </div>
   {ownerReady&&<>
    {confirm&&<div className="identity-publish-review" role="region" aria-label="Publication review">
     <div><strong>Publish revision {base+1} to public brand consumers?</strong><p>All seven approved products will receive the reviewed identity. No DNS, app accounts or product records will change.</p></div>
-    <div className="identity-command-actions"><button type="button" className="brand-secondary" onClick={()=>setConfirm(false)}>Cancel</button><button type="button" className="brand-primary" disabled={busy||!saved} onClick={()=>run(async()=>{const result=await cloud.publishCloudBrand(user!,base,products);setBase(result.revision);setConfirm(false);setSaved(false);setMessage('Published revision '+result.revision+' verified from server.');setHistory(await cloud.getBrandVersions(user!));})}>Confirm publication</button></div>
+    <div className="identity-command-actions"><Button variant="outline" size="studio" type="button" className="brand-secondary" onClick={()=>setConfirm(false)}>Cancel</Button><Button variant="default" size="studio" type="button" className="brand-primary" disabled={busy||!saved} onClick={()=>run(async()=>{const result=await cloud.publishCloudBrand(user!,base,products);setBase(result.revision);setConfirm(false);setSaved(false);setMessage('Published revision '+result.revision+' verified from server.');setHistory(await cloud.getBrandVersions(user!));})}>Confirm publication</Button></div>
    </div>}
-   <div className="identity-mobile-switch" aria-label="Identity mobile view"><button type="button" aria-pressed={mobilePane==='settings'} onClick={()=>setMobilePane('settings')}>Settings</button><button type="button" aria-pressed={mobilePane==='preview'} onClick={()=>setMobilePane('preview')}>Preview</button></div>
+   <div className="identity-mobile-switch" aria-label="Identity mobile view"><Button variant="ghost" size="studio" type="button" aria-pressed={mobilePane==='settings'} onClick={()=>setMobilePane('settings')}>Settings</Button><Button variant="ghost" size="studio" type="button" aria-pressed={mobilePane==='preview'} onClick={()=>setMobilePane('preview')}>Preview</Button></div>
    <div className="identity-editor admin-layout" data-mobile-pane={mobilePane}>
-    {!selectedProduct&&<nav className="identity-picker" aria-label="Approved public products">{PUBLIC_IDS.map(entry=><button type="button" key={entry} aria-pressed={id===entry} onClick={()=>setId(entry)}>{products[entry].displayName}</button>)}</nav>}
+    {!selectedProduct&&<nav className="identity-picker" aria-label="Approved public products">{PUBLIC_IDS.map(entry=><Button variant="ghost" size="studio" type="button" key={entry} aria-pressed={id===entry} onClick={()=>setId(entry)}>{products[entry].displayName}</Button>)}</nav>}
     <section className="identity-fields admin-fields" aria-label="Product identity settings">
      <div className="identity-field-group">
       <div className="identity-product-inline"><h3>Product details</h3><span className="identity-product-inline-name"><ProductIcon id={id} brand={brand}/>{p.displayName}</span></div>
       <label>Product name<Input maxLength={32} value={p.displayName} onChange={e=>patch({displayName:e.target.value})}/></label>
-      <label>Public description<textarea maxLength={240} rows={3} value={p.description} onChange={e=>patch({description:e.target.value})}/></label>
+      <label>Public description<Textarea maxLength={240} rows={3} value={p.description} onChange={e=>patch({description:e.target.value})}/></label>
       <small>{p.description.length}/240 characters</small>
      </div>
      <div className="identity-field-group">
       <h3>App icon</h3>
       <label>Approved icon<StudioSelect label="Approved icon" value={p.iconKey} onValueChange={v=>patch({iconKey:v as BrandProduct['iconKey']})} options={ICON_KEYS.map(value=>({value,label:value}))}/></label>
-      <div className="icon-control"><ProductIcon id={id} brand={brand}/><label className="upload-label">Upload app icon<input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={uploadIcon}/></label>{p.iconPng&&<button type="button" onClick={clearIcon} disabled={busy}>Remove upload</button>}</div>
+      <div className="icon-control"><ProductIcon id={id} brand={brand}/><label className="upload-label">Upload app icon<input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={uploadIcon}/></label>{p.iconPng&&<Button variant="ghost" size="studio" type="button" onClick={clearIcon} disabled={busy}>Remove upload</Button>}</div>
       <small>PNG, JPEG or WebP converted locally to 128 × 128 PNG; up to 24 KiB encoded. Saved with approved brand metadata.</small>
       <SignatureIcon key={id} id={id} disabled={busy} reduced={p.motion==='reduced'} onUse={iconPng=>patch({iconPng})}/>
      </div>
@@ -100,7 +102,7 @@ export function CloudBrandConsole({selectedProduct,onProductChange}:{selectedPro
      <small>Use Canvas to review the actual connected application. Appearance changes here remain a draft until reviewed and published.</small>
     </aside>
    </div>
-   <section className="identity-version-history" aria-label="Brand version history"><div className="identity-history-head"><History size={18}/><div><h2>Version history</h2><p>Immutable published revisions. Restore a version into a new draft.</p></div></div>{history.length?history.map(v=><div className="version-row" key={v.revision}><strong>Revision {v.revision}</strong><span>{new Date(v.publishedAt).toLocaleString()}</span><button type="button" className="brand-secondary" disabled={busy} onClick={()=>{setProducts(validatePublicProducts(v.products));setSaved(false);setConfirm(false);setMessage('Restored as a new unsaved draft.')}}>Restore as draft</button></div>):<p>No previous revisions available.</p>}</section>
+   <section className="identity-version-history" aria-label="Brand version history"><div className="identity-history-head"><History size={18}/><div><h2>Version history</h2><p>Immutable published revisions. Restore a version into a new draft.</p></div></div>{history.length?history.map(v=><div className="version-row" key={v.revision}><strong>Revision {v.revision}</strong><span>{new Date(v.publishedAt).toLocaleString()}</span><Button variant="outline" size="studio" type="button" className="brand-secondary" disabled={busy} onClick={()=>{setProducts(validatePublicProducts(v.products));setSaved(false);setConfirm(false);setMessage('Restored as a new unsaved draft.')}}>Restore as draft</Button></div>):<p>No previous revisions available.</p>}</section>
   </>}
  </div>
 }

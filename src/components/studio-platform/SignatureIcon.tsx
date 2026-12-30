@@ -1,4 +1,5 @@
 'use client';
+import {Button} from '@/components/ui/button';
 import {useState} from 'react';
 import {Download,Sparkles} from 'lucide-react';
 import {validateIconPng} from '@/lib/brand-contract/brand-consumer.mjs';
@@ -36,7 +37,7 @@ export function SignatureIcon({id,onUse,disabled=false,reduced=false}:{id:string
  }
  return <section className="signature-control" aria-label="Signature app icon">
   <div className="signature-heading"><span className="signature-mark"><img src={path(key,'svg')} alt={SIGNATURES[key].label+' signature icon'}/></span><div><strong>Signature icon</strong><small>Original vector mark · Anithix collection</small></div></div>
-  <div className="signature-actions"><button type="button" className="brand-secondary" disabled={working||disabled} onClick={select}><Sparkles size={14}/> {working?'Checking…':'Use in draft'}</button><a href={path(key,'svg')} download><Download size={14}/> SVG</a><button type="button" className="signature-text" aria-pressed={loading} onClick={()=>setLoading(v=>!v)}>{loading?'Hide motion':'Preview motion'}</button></div>
+  <div className="signature-actions"><Button variant="outline" size="studio" type="button" className="brand-secondary" disabled={working||disabled} onClick={select}><Sparkles size={14}/> {working?'Checking…':'Use in draft'}</Button><a href={path(key,'svg')} download><Download size={14}/> SVG</a><Button variant="ghost" size="studio" type="button" className="signature-text" aria-pressed={loading} onClick={()=>setLoading(v=>!v)}>{loading?'Hide motion':'Preview motion'}</Button></div>
   {loading&&<div className="signature-motion"><SignatureLoader id={key} reduced={reduced} label="Loading animation preview"/></div>}
   {message&&<p className="signature-message" role="status">{message}</p>}
   <details className="signature-library"><summary>Explore the full icon family</summary><div>{(Object.keys(SIGNATURES) as Key[]).map(i=><a key={i} href={path(i,'svg')} download title={'Download '+SIGNATURES[i].label+' SVG'}><img src={path(i,'svg')} alt=""/><span>{SIGNATURES[i].label}</span></a>)}</div><small>SVG source is downloadable. App identity uses compatible, verified PNG copies. Loading effects are proposals until each runtime integrates them.</small></details>

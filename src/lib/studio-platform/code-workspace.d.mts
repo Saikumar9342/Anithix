@@ -1,0 +1,17 @@
+export const MAX_FILES:number, MAX_FILE_BYTES:number,MAX_TOTAL_BYTES:number;
+export type SourceFile={path:string;original:string;edited:string};
+export type SourceDiff={path:string;added:number;removed:number;patch:string};
+export const REPOSITORIES:Readonly<Record<'atom'|'orbis'|'graviton'|'lumen'|'forge'|'univault'|'pulse',{name:string;base:string}|null>>;
+export function safeSourcePath(p:unknown):p is string;
+export function textBytes(s:string):number;
+export function sourceTextAllowed(s:unknown):s is string;
+export function normalizeEditorText(original:string,value:string):string;
+export function branchAllowed(s:unknown):s is string;
+export function commitAllowed(s:unknown):s is string;
+export function sourceDiff(path:string,original:string,edited:string):SourceDiff;
+export function buildSourcePatch(files:readonly SourceFile[]):{files:SourceDiff[];patch:string;added:number;removed:number};
+export const MAX_ENCRYPTED_BYTES:number;
+export type EncryptedPatchPayload={schemaVersion:1;productId:keyof typeof REPOSITORIES;branch:string;baseCommit:string;patch:string};
+export function passphraseAllowed(value:unknown):value is string;
+export function encryptPatchBundle(payload:EncryptedPatchPayload,passphrase:string):Promise<string>;
+export function decryptPatchBundle(serialized:string,passphrase:string):Promise<EncryptedPatchPayload>;

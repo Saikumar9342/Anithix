@@ -1,4 +1,5 @@
 'use client';
+import {Button} from '@/components/ui/button';
 import {Check,LayoutGrid,PanelLeft,Menu,Film,List,Scan,Layers,Accessibility} from 'lucide-react';
 import type {UiProduct} from '@/lib/ui-contract/ui-consumer.mjs';
 const presets=[
@@ -14,5 +15,5 @@ const presets=[
 export const STUDIO_PRESETS=presets;
 const equal=(a:UiProduct,b:UiProduct)=>Object.keys(a).length===Object.keys(b).length&&Object.entries(a).every(([k,v])=>b[k as keyof UiProduct]===v);
 export function StudioPresets({value,disabled,onSelect}:{value:UiProduct;disabled:boolean;onSelect:(config:UiProduct)=>void}){
- return <section className="studio-presets" aria-label="Design presets"><div className="studio-section-title"><strong>One-click design systems</strong><span>8 presets</span></div><p>Compose real Orbis settings into a draft. Review the result in the app before publishing.</p><div className="studio-preset-grid">{presets.map(({id,name,desc,icon:Icon,config})=><button type="button" key={id} data-preset={id} disabled={disabled} aria-pressed={equal(value,config)} onClick={()=>onSelect(config)}><div className={'studio-preset-graphic preset-'+id}><Icon size={20}/><span/><span/><span/></div><strong>{name}</strong><small>{desc}</small>{equal(value,config)&&<Check aria-hidden="true" size={15} className="studio-preset-check"/>}</button>)}</div></section>
+ return <section className="studio-presets" aria-label="Design presets"><div className="studio-section-title"><strong>One-click design systems</strong><span>8 presets</span></div><p>Compose real Orbis settings into a draft. Review the result in the app before publishing.</p><div className="studio-preset-grid">{presets.map(({id,name,desc,icon:Icon,config})=><Button variant="ghost" size="studio" type="button" key={id} data-preset={id} disabled={disabled} aria-pressed={equal(value,config)} onClick={()=>onSelect(config)}><div className={'studio-preset-graphic preset-'+id}><Icon size={20}/><span/><span/><span/></div><strong>{name}</strong><small>{desc}</small>{equal(value,config)&&<Check aria-hidden="true" size={15} className="studio-preset-check"/>}</Button>)}</div></section>
 }

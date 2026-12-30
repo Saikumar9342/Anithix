@@ -164,6 +164,73 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/uiPublished/current).data==request.resource.data;
       allow update,delete: if false;
     }
+
+    // Independent public-safe design manifest. Owner drafts are private and versioned.
+    // Contrast is verified by the read API and every consumer; rules validate exact types.
+    function safeDesignProduct(p) {
+      let t=p.tokens;
+      return p is map && p.size()==2 && p.preset in ['shadcn','tailwind','native']
+        && t is map && t.size()==15
+        && color(t.background) && color(t.foreground) && color(t.surface) && color(t.surfaceForeground)
+        && color(t.primary) && color(t.primaryForeground) && color(t.accent) && color(t.accentForeground)
+        && color(t.border) && color(t.muted) && color(t.mutedForeground)
+        && t.radiusPx is int && t.radiusPx>=0 && t.radiusPx<=32
+        && t.spacePx is int && t.spacePx>=2 && t.spacePx<=32
+        && t.fontFamily in ['system','jersey-15'] && t.motion in ['standard','reduced'];
+    }
+    function designStageMatches(uid,id,base,product) {
+      let d=get(/databases/$(database)/documents/designDraftStage/$(uid)/products/$(id)).data;
+      return d.baseRevision==base && d.product==product;
+    }
+    function designStaged(uid,base,p) {
+      return p is map && p.size()==7
+        && designStageMatches(uid,'atom',base,p.atom) && designStageMatches(uid,'orbis',base,p.orbis)
+        && designStageMatches(uid,'graviton',base,p.graviton) && designStageMatches(uid,'lumen',base,p.lumen)
+        && designStageMatches(uid,'forge',base,p.forge) && designStageMatches(uid,'univault',base,p.univault)
+        && designStageMatches(uid,'pulse',base,p.pulse);
+    }
+    function designNextRevision(s) {
+      return (!exists(/databases/$(database)/documents/designPublished/current) && s.revision==1)
+        || (exists(/databases/$(database)/documents/designPublished/current)
+          && s.revision==get(/databases/$(database)/documents/designPublished/current).data.revision+1);
+    }
+    function designDraftMatches(s) {
+      let d=get(/databases/$(database)/documents/designDrafts/$(request.auth.uid)).data;
+      return d.schemaVersion==1 && d.baseRevision==s.revision-1 && d.products==s.products;
+    }
+    match /designDraftStage/{uid}/products/{productId} {
+      allow get: if isOwner() && request.auth.uid==uid && approvedId(productId);
+      allow list,delete: if false;
+      allow create,update: if isOwner() && request.auth.uid==uid && approvedId(productId)
+        && request.resource.data.size()==2 && request.resource.data.baseRevision is int
+        && request.resource.data.baseRevision>=0 && request.resource.data.baseRevision<9007199254740991
+        && safeDesignProduct(request.resource.data.product);
+    }
+    match /designDrafts/{uid} {
+      allow get: if isOwner() && request.auth.uid==uid;
+      allow list,delete: if false;
+      allow create,update: if isOwner() && request.auth.uid==uid
+        && request.resource.data.size()==4 && request.resource.data.schemaVersion==1
+        && request.resource.data.baseRevision is int && request.resource.data.baseRevision>=0
+        && request.resource.data.baseRevision<9007199254740991 && request.resource.data.updatedAt==request.time
+        && designStaged(uid,request.resource.data.baseRevision,request.resource.data.products);
+    }
+    match /designPublished/current {
+      allow get: if true;
+      allow list,delete: if false;
+      allow create,update: if isOwner() && snapshotMetadata(request.resource.data)
+        && request.resource.data.revision<=9007199254740991 && designNextRevision(request.resource.data)
+        && designDraftMatches(request.resource.data)
+        && !exists(/databases/$(database)/documents/designVersions/$(request.resource.data.versionId))
+        && getAfter(/databases/$(database)/documents/designVersions/$(request.resource.data.versionId)).data==request.resource.data;
+    }
+    match /designVersions/{versionId} {
+      allow get,list: if isOwner();
+      allow create: if isOwner() && snapshotMetadata(request.resource.data)
+        && request.resource.data.versionId==versionId
+        && getAfter(/databases/$(database)/documents/designPublished/current).data==request.resource.data;
+      allow update,delete: if false;
+    }
     match /{document=**} { allow read, write: if false; }
   }
 }
