@@ -1,5 +1,7 @@
 'use client';
 import {Input} from '@/components/ui/input';
+import {Button} from '@/components/ui/button';
+import './studio-entrance-editorial.css';
 import {StudioSelect} from '@/components/ui/studio-select';
 import {useEffect,useState,type CSSProperties,type MouseEvent} from 'react';
 import Link from 'next/link';
@@ -63,11 +65,24 @@ export function UiConsole({selectedProduct,onProductChange,onOpenIdentity,onOwne
  const connectedCount=PRODUCT_IDS.filter(isConnected).length;
  const sections=['Presets',...GROUPS.map(g=>g.label),'Connection'] as const;
  const viewLabel=id==='orbis'?'Real app preview':isNativeDesign(id)?'Native runtime not connected':id==='lumen'?'Website preview only':'Temporary preview only';
- if(!ready)return <section className="studio-entrance" aria-label="Private Studio sign in">
-  <div className="entrance-hero" aria-hidden="true"><div className="entrance-mark"><i/><i/><i/><img src="/signature-icons/anithix.svg" alt=""/></div><div className="entrance-caption"><span>ANITHIX / STUDIO</span><strong>One workspace.<br/>Every product.</strong><p>Design with intention.</p></div><span className="entrance-coordinate">DESIGN SYSTEM · 01</span></div>
-  <div className="entrance-content"><span className="entrance-badge"><ShieldCheck size={16}/> Owner workspace</span><h1 className="brand-display">Enter Studio<span>.</span></h1><p>Configure your products, identity and design system in one secure place.</p>
-   {busy?<div className="studio-auth-loading"><SignatureLoader id="anithix" label="Verifying owner access"/></div>:!user?<button className="brand-primary entrance-signin" disabled={!UI_CLOUD_ENABLED||!isCloudConfigured()} onClick={()=>run(auth.signInBrandGoogle)}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M21.6 12.2c0-.7-.06-1.4-.18-2H12v3.8h5.38a4.6 4.6 0 0 1-2 3.03v2.5h3.2c1.87-1.72 3.02-4.25 3.02-7.33ZM12 22c2.7 0 4.95-.9 6.6-2.47l-3.2-2.5c-.9.6-2.05.95-3.4.95-2.6 0-4.8-1.76-5.59-4.12H3.1v2.57A10 10 0 0 0 12 22Zm-5.6-8.14A6.03 6.03 0 0 1 6 12c0-.65.12-1.28.33-1.86V7.57H3.1a10 10 0 0 0 0 8.86l3.3-2.57ZM12 6c1.48 0 2.8.5 3.85 1.5l2.88-2.88A9.64 9.64 0 0 0 12 2a10 10 0 0 0-8.9 5.57l3.3 2.57C7.2 7.76 9.4 6 12 6Z"/></svg>Sign in with Google<ChevronRight size={18}/></button>:<button className="brand-secondary entrance-signin" onClick={()=>run(auth.signOutBrand)}>Sign out<LogOut size={18}/></button>}
-   <div className="entrance-status" role="status">{message}</div><div className="entrance-footer"><LockKeyhole size={14}/> Access restricted to the provisioned owner.</div>
+ if(!ready)return <section className="studio-entrance entrance-editorial" aria-label="Private Studio sign in">
+  <div className="editorial-art" aria-hidden="true">
+   <img src="/studio/entrance-sculpture.webp" alt="" width={1120} height={1400} fetchPriority="high" className="editorial-image"/>
+   <div className="editorial-art-top"><span>ANITHIX STUDIO</span><span>01 / FORM</span></div>
+   <div className="editorial-caption"><span>THE DESIGN WORKSPACE</span><strong>Bring every product<br/> into focus.</strong><p>One place to shape what you build.</p></div>
+  </div>
+  <div className="editorial-form-area">
+   <div className="editorial-form">
+    <div className="editorial-kicker"><span className="editorial-dot"/><span>PRIVATE WORKSPACE</span></div>
+    <h1>Welcome back<span>.</span></h1>
+    <p className="editorial-intro">Sign in to manage the design, identity and configuration of your products.</p>
+    <div className="editorial-actions">
+     {busy?<div className="studio-auth-loading" role="status"><SignatureLoader id="anithix" label="Verifying owner access"/></div>:!user?<Button type="button" className="editorial-signin" disabled={!UI_CLOUD_ENABLED||!isCloudConfigured()} onClick={()=>run(auth.signInBrandGoogle)}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M21.6 12.2c0-.7-.06-1.4-.18-2H12v3.8h5.38a4.6 4.6 0 0 1-2 3.03v2.5h3.2c1.87-1.72 3.02-4.25 3.02-7.33ZM12 22c2.7 0 4.95-.9 6.6-2.47l-3.2-2.5c-.9.6-2.05.95-3.4.95-2.6 0-4.8-1.76-5.59-4.12H3.1v2.57A10 10 0 0 0 12 22Zm-5.6-8.14A6.03 6.03 0 0 1 6 12c0-.65.12-1.28.33-1.86V7.57H3.1a10 10 0 0 0 0 8.86l3.3-2.57ZM12 6c1.48 0 2.8.5 3.85 1.5l2.88-2.88A9.64 9.64 0 0 0 12 2a10 10 0 0 0-8.9 5.57l3.3 2.57C7.2 7.76 9.4 6 12 6Z"/></svg><span>Continue with Google</span><ChevronRight size={18}/></Button>:<Button type="button" variant="outline" className="editorial-signin" onClick={()=>run(auth.signOutBrand)}><LogOut size={18}/><span>Sign out</span><ChevronRight size={18}/></Button>}
+     <p className="editorial-auth-status" role="status">{message}</p>
+    </div>
+    <div className="editorial-security"><LockKeyhole size={16}/><span>Access is restricted to the provisioned owner.</span></div>
+   </div>
+   <footer className="editorial-footer"><span>ANITHIX STUDIO</span><span>DESIGN · IDENTITY · SYSTEMS</span></footer>
   </div>
  </section>;
  return <div className="ui-console ui-studio-v2 ui-reference-ready">
