@@ -5,6 +5,8 @@ import {Download,Sparkles} from 'lucide-react';
 import {validateIconPng} from '@/lib/brand-contract/brand-consumer.mjs';
 import './signature-loaders.css';
 import './signature-icons.css';
+import './orbis-aperture-motion.css';
+import {OrbisApertureMotion} from './OrbisApertureMotion';
 const SIGNATURES={
  anithix:{label:'Anithix',loader:'converge'},
  atom:{label:'Atom',loader:'orbit'},
@@ -20,7 +22,7 @@ const keyOf=(id:string):Key|null=>Object.hasOwn(SIGNATURES,id)?id as Key:null;
 const path=(id:Key,format:'svg'|'png',aperture=false)=>'/signature-icons/'+(id==='orbis'&&aperture?'orbis-aperture':id)+'.'+format;
 export function SignatureLoader({id,reduced=false,label='Loading…',aperture=false}:{id:string;reduced?:boolean;label?:string;aperture?:boolean}){
  const key=keyOf(id);if(!key)return null;
- return <span className="anx-loader" role="status" data-loader={SIGNATURES[key].loader} data-motion={reduced?'reduced':'standard'}><span className="anx-loader__visual" aria-hidden="true"><img alt="" src={path(key,'svg',aperture)}/></span><span className="anx-loader__status">{label}</span></span>;
+ return <span className="anx-loader" role="status" data-loader={SIGNATURES[key].loader} data-motion={reduced?'reduced':'standard'}><span className="anx-loader__visual" data-aperture={key==='orbis'&&aperture} aria-hidden="true">{key==='orbis'&&aperture?<OrbisApertureMotion/>:<img alt="" src={path(key,'svg',aperture)}/>}</span><span className="anx-loader__status">{label}</span></span>;
 }
 export function SignatureIcon({id,onUse,disabled=false,reduced=false}:{id:string;onUse:(png:string,modernTypography?:boolean)=>void;disabled?:boolean;reduced?:boolean}){
  const key=keyOf(id),[working,setWorking]=useState(false),[message,setMessage]=useState(''),[loading,setLoading]=useState(false),[aperture,setAperture]=useState(id==='orbis');

@@ -49,3 +49,5 @@
 .anx-loader[data-loader="scan"] .anx-loader__visual::after{border-radius:15px;border-left-color:var(--anx-loader-color);border-right-color:var(--anx-loader-color);border-top-color:transparent}
 @media(prefers-reduced-motion:reduce){.anx-loader__visual::before,.anx-loader__visual::after{animation:none!important;transform:none!important;opacity:1!important}}
 .anx-loader[data-motion="reduced"] .anx-loader__visual::before,.anx-loader[data-motion="reduced"] .anx-loader__visual::after{animation:none!important;transform:none!important;opacity:1!important}
+
+.anx-loader__visual[data-aperture=true]::before,.anx-loader__visual[data-aperture=true]::after{display:none;animation:none!important}

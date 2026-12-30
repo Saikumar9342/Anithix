@@ -16,3 +16,10 @@ export function parseRealLayoutFile(v){
 }
 export function realLayoutFile(layout,styles){return {schemaVersion:2,kind:'anithix-real-layout',product:'orbis',layout:validateDashboardLayout(layout),styles:styles===null?null:validateUiProduct(styles)}}
 export function publishedOrbisStyles(v){return validateUiSnapshot(v).products.orbis??{}}
+
+/** Import only allowlisted runtime fields. Omitted fields keep their current draft values. */
+export function mergeImportedAppearance(base,incoming,capabilities){
+ const patch=validateUiProduct(incoming),next=validateUiProduct({...validateUiProduct(base),...patch});
+ if(!capabilities||Object.entries(next).some(([field,value])=>!Array.isArray(capabilities[field])||!capabilities[field].includes(value)))throw Error('The actual product does not support these settings');
+ return next;
+}

@@ -8,3 +8,5 @@ export function editStyle(base:unknown,field:UiField,value:string):UiProduct;
 export function parseRealLayoutFile(v:unknown):{layout:DashboardLayout;styles:UiProduct|null};
 export function realLayoutFile(layout:DashboardLayout,styles:UiProduct|null):{schemaVersion:2;kind:'anithix-real-layout';product:'orbis';layout:DashboardLayout;styles:UiProduct|null};
 export function publishedOrbisStyles(v:unknown):UiProduct;
+
+export function mergeImportedAppearance(base:unknown,incoming:unknown,capabilities:Partial<Record<UiField,readonly string[]>>|undefined):UiProduct;

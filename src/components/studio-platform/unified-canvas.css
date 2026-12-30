@@ -1,0 +1,17 @@
+/* One actual editor; modes share the existing owner-authenticated Design draft. */
+.unified-canvas [hidden]{display:none!important}
+.studio-halo .unified-canvas{min-width:0}
+.studio-halo .uc-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px 15px;border-bottom:1px solid var(--halo-divider);background:var(--halo-card);min-width:0}
+.uc-heading{flex:none;min-width:0}.uc-heading>span{display:block;font-size:10px;font-weight:650;color:var(--halo-muted);letter-spacing:.095em}.studio-halo .uc-heading h1{font-size:25px;font-weight:700;letter-spacing:-.045em;line-height:1.1;margin:4px 0}.uc-heading p{font-size:12px;margin:0;color:var(--halo-muted)}
+.uc-modes{display:flex;align-items:stretch;min-width:0;gap:4px;padding:4px;border:1px solid var(--halo-divider);border-radius:12px;background:var(--halo-surface,var(--halo-card));flex:0 1 auto}
+.studio-halo .uc-modes button{display:flex;align-items:center;gap:8px;justify-content:flex-start;text-align:left;min-height:49px;padding:8px 13px;color:var(--halo-muted);border-radius:9px;white-space:normal;min-width:0;background:transparent;border:1px solid transparent;box-shadow:none}
+.studio-halo .uc-modes button span{display:grid;gap:2px;text-align:left;min-width:0}.uc-modes button b{font-size:13px;line-height:1.2}.uc-modes button small{font-size:10px;line-height:1.3;color:inherit;white-space:nowrap}.uc-modes button svg{flex:none}
+.studio-halo .uc-modes button[aria-pressed=true]{color:var(--halo-strong);border-color:var(--halo-divider);background:var(--halo-card);box-shadow:0 2px 5px #0001}
+.studio-halo .uc-modes button:hover:not(:disabled){color:var(--halo-strong)}
+.uc-stage{display:flex;align-items:center;gap:7px;color:var(--halo-muted);font-size:11px;flex:none;white-space:nowrap}.uc-stage span{display:inline-flex;align-items:center;gap:4px}.uc-stage span[data-active=true]{color:var(--halo-strong);font-weight:650}.uc-stage i{height:1px;width:14px;background:var(--halo-divider)}
+.uc-compose-note{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap;padding:12px 20px;margin:0 0 12px;border-bottom:1px solid var(--halo-divider);font-size:12px;color:var(--halo-muted);background:var(--halo-card)}.uc-compose-note b{color:var(--halo-strong)}
+.studio-halo .uc-import-review{display:grid;gap:8px;border:1px solid var(--halo-divider);margin:10px 0}.studio-halo .uc-import-review button{width:100%;white-space:normal}
+@media(max-width:1050px){.studio-halo .uc-toolbar{flex-wrap:wrap}.uc-stage{flex:1;justify-content:flex-end}.uc-modes button small{display:none}.uc-heading p{font-size:11px}}
+@media(max-width:680px){.studio-halo .uc-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 10px;padding:12px}.uc-modes{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}.studio-halo .uc-modes button{justify-content:center;gap:6px;min-height:40px;padding:7px 5px}.uc-stage{white-space:normal;font-size:10px;gap:4px}.uc-stage i{width:7px}.studio-halo .uc-heading h1{font-size:22px}.uc-heading>span{font-size:9px}.uc-heading p{overflow-wrap:anywhere}.uc-compose-note{padding:10px 12px}}
+@media(max-width:350px){.uc-stage{font-size:9px;gap:3px}.uc-stage svg{display:none}.studio-halo .uc-modes button{gap:4px}.uc-modes button b{font-size:12px}}
+@media(min-width:1051px){.studio-halo .unified-canvas .reference-workbench{height:max(420px,calc(100dvh - 177px));min-height:0}}

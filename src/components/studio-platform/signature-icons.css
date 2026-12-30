@@ -4,3 +4,5 @@
 .workspace-mark:has(img){background:none!important;border:0!important;box-shadow:none!important;overflow:hidden}.workspace-mark img{width:100%;height:100%;object-fit:contain}.studio-auth-loading{display:grid;place-items:center;min-height:230px;padding:36px 12px}
 
 .signature-variants{display:flex;gap:8px;flex-wrap:wrap}.signature-variants button{justify-content:flex-start;gap:8px;min-height:42px}.signature-variants button img{width:25px;height:25px}.signature-variants button[aria-pressed=true]{outline:1px solid currentColor;outline-offset:1px}
+
+.product-mark:has(img[src^="data:image/png;base64,"]){background:transparent!important;box-shadow:none!important;border-color:transparent!important}.product-mark img[src^="data:image/png;base64,"]{width:100%!important;height:100%!important;object-fit:contain}
