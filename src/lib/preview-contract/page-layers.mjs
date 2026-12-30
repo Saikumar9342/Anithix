@@ -1,3 +1,4 @@
+import {controlsForPage} from "./control-registry.mjs";
 /** Only fixed route and layer identifiers cross the trusted preview bridge. */
 export const PAGE_LAYERS='ANITHIX_ORBIS_PAGE_LAYERS';
 export const LAYER_SELECT='ANITHIX_ORBIS_LAYER_SELECT';
@@ -31,7 +32,7 @@ const SHARED_LAYERS=Object.freeze([
  ...Object.entries(defs).map(([id,v])=>L('shell-nav-'+id,v.title+' navigation link','.sidebar-nav a[href="'+v.path+'"], .ui-config-nav a[href="'+v.path+'"]','Navigation destination')),
 
 ]);
-export const LAYER_PAGES=Object.freeze(Object.fromEntries(Object.entries(defs).map(([id,x])=>[id,Object.freeze({...x,layers:Object.freeze([...x.layers,...SHARED_LAYERS])})])));
+export const LAYER_PAGES=Object.freeze(Object.fromEntries(Object.entries(defs).map(([id,x])=>[id,Object.freeze({...x,layers:Object.freeze([...x.layers,...SHARED_LAYERS,...controlsForPage(id).map(c=>L("control-"+c.id,c.title,"[data-studio-control-id="+JSON.stringify(c.id)+"]",c.family+" · actual mounted control"))])})])));
 export const pageForPath=path=>Object.keys(LAYER_PAGES).find(id=>LAYER_PAGES[id].path===path)??null;
 const exact=(v,keys)=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&[Object.prototype,null].includes(Object.getPrototypeOf(v))&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
 const nOk=n=>typeof n==='string'&&/^[0-9a-f]{32}$/.test(n);

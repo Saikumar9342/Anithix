@@ -2,6 +2,7 @@
 import {useCallback,useEffect,useMemo,useRef,useState,type ChangeEvent,type DragEvent,type ReactNode} from 'react';
 import {ArrowDown,ArrowUp,ArrowUpRight,Download,Upload,GripVertical,Layers,Link2Off,Monitor,RotateCcw,Smartphone,Tablet,Scan,SlidersHorizontal,Save,Send,CheckCircle2} from 'lucide-react';
 import {Button} from '@/components/ui/button';
+import {Input} from '@/components/ui/input';
 import {useBrand} from '@/components/brand/BrandProvider';
 import {UI_POSITION_READY,UI_ARRANGE_READY} from '@/lib/ui-cloud-contract';
 import {PREVIEW} from '@/lib/brand-manifest';
@@ -22,8 +23,9 @@ const devices=[{id:'desktop' as const,Icon:Monitor},{id:'tablet' as const,Icon:T
 function OrbisLayoutEditor({layout,setLayout,resetLayout,styleDraft,active,onApplyAppearance,onOpenDesign,collapseOffset,setCollapseOffset,onPreviewReady,orderNeedsReview,busy,canWrite,saved,onSave,onReview,review,message,previewOnlyEdits}:{layout:DashboardLayout;setLayout:(v:DashboardLayout)=>void;resetLayout:()=>void;styleDraft:UiProduct;active:boolean;onApplyAppearance:(v:UiProduct)=>boolean;onOpenDesign:()=>void;collapseOffset:number;setCollapseOffset:(value:number)=>void}&PublishControls){
  const [hideLayers,setHideLayers]=usePanelCollapsed('arrange-layers'); const [device,setDevice]=useState<'desktop'|'tablet'|'mobile'>('desktop'),[connected,setConnected]=useState(false),[confirmed,setConfirmed]=useState(false),[epoch,setEpoch]=useState(0),[hover,setHover]=useState('');
  const drag=useRef<{group:Group;id:string}|null>(null),fileRef=useRef<HTMLInputElement>(null),[notice,setNotice]=useState(''),[pendingStyles,setPendingStyles]=useState<UiProduct|null>(null);
+ const [controlSearch,setControlSearch]=useState('');
  const [page,setPage]=useState<PageLayerState|null>(null),[selected,setSelected]=useState<string|null>(null),[selectionConfirmed,setSelectionConfirmed]=useState(false),[trigger,setTrigger]=useState(0);
- const receivePage=useCallback((value:PageLayerState|null)=>{setPage(value);setSelected(null);setSelectionConfirmed(false)},[]);
+ const receivePage=useCallback((value:PageLayerState|null)=>{setPage(value);setControlSearch('');setSelected(null);setSelectionConfirmed(false)},[]);
  const visible=page&&active?LAYER_PAGES[page.page]:null;
  const liveLayers=visible?.layers.filter(l=>page?.layers.includes(l.id))??[];
  const dashboard=page?.page==='dashboard'&&!!visible;
@@ -49,7 +51,9 @@ function OrbisLayoutEditor({layout,setLayout,resetLayout,styleDraft,active,onApp
  const labelFor=(id:string)=>liveLayers.find(l=>l.id===id);
  const grouped=dashboard?[...(layout.order as readonly string[]),...(layout.sidebar as readonly string[])]:[];
  const shared=liveLayers.filter(l=>l.id.startsWith('shell-'));
- const pageParts=liveLayers.filter(l=>!l.id.startsWith('shell-')&&!grouped.includes(l.id));
+ const pageParts=liveLayers.filter(l=>!l.id.startsWith('shell-')&&!l.id.startsWith('control-')&&!grouped.includes(l.id));
+ const controlParts=liveLayers.filter(l=>l.id.startsWith('control-'));
+ const filteredControls=controlParts.filter(l=>(l.title+' '+l.detail+' '+l.id).toLowerCase().includes(controlSearch.trim().toLowerCase()));
  function layerRow(l:LayerInfo,group?:Group,i=0,total=0){return <div className="rl-layer" key={l.id} data-selected={selected===l.id} data-drop={!!group&&hover===group+':'+l.id} draggable={!!group&&!busy} onDragStart={group?e=>start(e,group,l.id):undefined} onDragEnd={stop} onDragOver={group?e=>over(e,group,l.id):undefined} onDrop={group?e=>drop(e,group,l.id):undefined}>
    {group?<GripVertical size={16}/>:<Scan size={15}/>}<Button type="button" variant="ghost" size="studio" className="rl-layer-pick" aria-pressed={selected===l.id} aria-label={'Select '+l.title} onClick={()=>pick(l.id)}><span><b>{l.title}</b><small>{l.detail}</small></span></Button>
    {group&&<div className="rl-layer-buttons"><Button type="button" variant="ghost" size="studio" aria-label={'Move '+l.title+' up'} disabled={busy||i===0} onClick={()=>step(group,l.id,-1)}><ArrowUp size={15}/></Button><Button type="button" variant="ghost" size="studio" aria-label={'Move '+l.title+' down'} disabled={busy||i===total-1} onClick={()=>step(group,l.id,1)}><ArrowDown size={15}/></Button></div>}
@@ -70,6 +74,7 @@ function OrbisLayoutEditor({layout,setLayout,resetLayout,styleDraft,active,onApp
      {pageParts.length>0&&<section className="rl-group"><h3>{visible.title} elements</h3>{pageParts.map(l=>layerRow(l))}</section>}
      {dashboard&&(['order','sidebar'] as const).map(group=>{const list=layout[group].filter(id=>page?.layers.includes(id));return <section key={group} className="rl-group"><h3>{group==='order'?'Dashboard sections':'Activity panels'}</h3>{list.map((id,i)=>{const l=labelFor(id);return l?layerRow(l,group,i,list.length):null})}<div className="rl-drop-end" data-drop={hover===group+':end'} onDragOver={e=>over(e,group,'end')} onDrop={e=>drop(e,group)}>Drop here to move to end</div></section>})}
      {shared.length>0&&<section className="rl-group"><h3>Shared application chrome</h3>{shared.map(l=>layerRow(l))}</section>}
+     {controlParts.length>0&&<section className="rl-group rl-control-inventory"><h3>Real UI controls · {controlParts.length}</h3><Input value={controlSearch} onChange={e=>setControlSearch(e.currentTarget.value)} placeholder="Find a real control" aria-label="Search mapped UI controls"/><p className="rl-control-caption">Mounted controls use the shared design recipes. Select any to highlight it; repeated list controls are grouped by declaration.</p>{filteredControls.map(l=>layerRow(l))}{filteredControls.length===0&&<p>No matching controls on this screen.</p>}</section>}
     </>}
    </aside>
    <div className="rl-preview"><div className="rl-preview-toolbar"><span><i/> {verified?'Actual '+visible?.title+' confirmed':connected?'Waiting for real page layers':'Waiting for app confirmation'}</span><div className="rl-devices">{devices.map(({id,Icon})=><Button key={id} variant="ghost" size="studio" type="button" aria-label={id+' device'} aria-pressed={id===device} onClick={()=>setDevice(id)}><Icon size={18}/></Button>)}</div><Button variant="outline" size="studio" className="rl-button" type="button" onClick={()=>{setConfirmed(false);setConnected(false);receivePage(null);setEpoch(v=>v+1)}}>Reconnect</Button></div>
