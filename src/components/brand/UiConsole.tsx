@@ -2,6 +2,7 @@
 import {Input} from '@/components/ui/input';
 import {Button} from '@/components/ui/button';
 import './studio-entrance-editorial.css';
+import './studio-auth-reload.css';
 import {StudioSelect} from '@/components/ui/studio-select';
 import {useEffect,useState,type CSSProperties,type MouseEvent} from 'react';
 import Link from 'next/link';
@@ -35,8 +36,30 @@ const LABEL:Record<string,string>={'wide-gallery':'Wide gallery','two-column':'T
 const human=(value:string)=>LABEL[value]||value[0].toUpperCase()+value.slice(1);
 function viewportDevice(): 'desktop'|'tablet'|'mobile' {if(typeof window==='undefined')return 'desktop';return window.innerWidth<=560?'mobile':window.innerWidth<=900?'tablet':'desktop';}
 export function UiConsole({selectedProduct,onProductChange,onOpenIdentity,onOwnerStatus,workspaceActive=true}:{selectedProduct?:UiProductId;onProductChange?:(id:UiProductId)=>void;onOpenIdentity?:()=>void;onOwnerStatus?:(ready:boolean)=>void;workspaceActive?:boolean}={}){
- const {manifest}=useBrand(),[id,setId]=useState<UiProductId>(selectedProduct||'orbis'),[draft,setDraft]=useState<CompleteUiProducts>(emptyUiProducts),[temporary,setTemporary]=useState<CompleteUiProducts>(emptyUiProducts),[bridgeApplied,setBridgeApplied]=useState(false),[previewEpoch,setPreviewEpoch]=useState(0),[published,setPublished]=useState<UiSnapshot|null>(null),[history,setHistory]=useState<UiSnapshot[]>([]),[user,setUser]=useState<User|null>(null),[verified,setVerified]=useState(false),[busy,setBusy]=useState(!PREVIEW),[saved,setSaved]=useState(false),[confirm,setConfirm]=useState(false),[message,setMessage]=useState(PREVIEW?'Local simulation only. No cloud data is changed.':'Checking owner access…'),[device,setDevice]=useState<'desktop'|'tablet'|'mobile'>('desktop'),[view,setView]=useState<'draft'|'published'>('draft'),[query,setQuery]=useState(''),[group,setGroup]=useState<(typeof GROUPS)[number]['label']|'Presets'|'Connection'>('Structure'),[mobilePane,setMobilePane]=useState<'preview'|'properties'>('preview'),[productQuery,setProductQuery]=useState(''),[historyOpen,setHistoryOpen]=useState(false),[focusCanvas,setFocusCanvas]=useState(false),[previous,setPrevious]=useState<UiProduct|null>(null);
- useEffect(()=>{if(PREVIEW||!UI_CLOUD_ENABLED||!isCloudConfigured()){setBusy(false);return}let disposed=false,seq=0,unsubscribe:(()=>void)|undefined;auth.listenBrandAuth(async u=>{const attempt=++seq;if(disposed)return;setUser(u);setVerified(false);setSaved(false);setConfirm(false);setPublished(null);setHistory([]);setDraft(emptyUiProducts());setTemporary(emptyUiProducts());setPrevious(null);setBridgeApplied(false);if(!u){setBusy(false);setMessage('Sign in with the provisioned owner account.');return}setBusy(true);try{await auth.verifyBrandOwner(u);const [p,d,h]=await Promise.all([cloud.currentUi(),cloud.readUiDraft(u),cloud.uiHistory(u)]);if(disposed||attempt!==seq)return;setPublished(p);setHistory(h);const rev=p?.revision||0;const matches=d?.baseRevision===rev;setDraft(matches&&d?d.products:p?validateCompleteUiProducts(p.products):emptyUiProducts());setSaved(!!matches);setVerified(true);setMessage(d&&!matches?'Newer publication found. Stale draft ignored.':p?'Loaded published UI revision '+p.revision:'No published UI configuration. Products retain their own defaults.');}catch{if(!disposed&&attempt===seq)setMessage('Owner access or UI storage unavailable. No writes enabled.')}finally{if(!disposed&&attempt===seq)setBusy(false)}}).then(fn=>{if(disposed)fn();else unsubscribe=fn}).catch(()=>{if(!disposed){setMessage('UI service could not initialize.');setBusy(false)}});return()=>{disposed=true;++seq;unsubscribe?.()}},[]);
+ const {manifest}=useBrand(),[id,setId]=useState<UiProductId>(selectedProduct||'orbis'),[draft,setDraft]=useState<CompleteUiProducts>(emptyUiProducts),[temporary,setTemporary]=useState<CompleteUiProducts>(emptyUiProducts),[bridgeApplied,setBridgeApplied]=useState(false),[previewEpoch,setPreviewEpoch]=useState(0),[published,setPublished]=useState<UiSnapshot|null>(null),[history,setHistory]=useState<UiSnapshot[]>([]),[user,setUser]=useState<User|null>(null),[verified,setVerified]=useState(false),[authPending,setAuthPending]=useState(!PREVIEW),[authFailure,setAuthFailure]=useState(false),[authStage,setAuthStage]=useState('Restoring your session…'),[busy,setBusy]=useState(!PREVIEW),[saved,setSaved]=useState(false),[confirm,setConfirm]=useState(false),[message,setMessage]=useState(PREVIEW?'Local simulation only. No cloud data is changed.':'Checking owner access…'),[device,setDevice]=useState<'desktop'|'tablet'|'mobile'>('desktop'),[view,setView]=useState<'draft'|'published'>('draft'),[query,setQuery]=useState(''),[group,setGroup]=useState<(typeof GROUPS)[number]['label']|'Presets'|'Connection'>('Structure'),[mobilePane,setMobilePane]=useState<'preview'|'properties'>('preview'),[productQuery,setProductQuery]=useState(''),[historyOpen,setHistoryOpen]=useState(false),[focusCanvas,setFocusCanvas]=useState(false),[previous,setPrevious]=useState<UiProduct|null>(null);
+ useEffect(()=>{
+  if(PREVIEW){setAuthPending(false);setBusy(false);return}
+  if(!UI_CLOUD_ENABLED||!isCloudConfigured()){setAuthPending(false);setAuthFailure(true);setBusy(false);setMessage('Studio authentication is not configured.');return}
+  let disposed=false,seq=0,unsubscribe:(()=>void)|undefined,timer:ReturnType<typeof setTimeout>|undefined;
+  const active=(attempt:number)=>!disposed&&attempt===seq;
+  const fail=(attempt:number,message:string)=>{if(!active(attempt))return;++seq;clearTimeout(timer);setVerified(false);setAuthPending(false);setAuthFailure(true);setBusy(false);setMessage(message)};
+  const deadline=(attempt:number)=>{clearTimeout(timer);timer=setTimeout(()=>fail(attempt,'Owner access could not be verified in time. Check your connection and try again.'),20000)};
+  deadline(seq);
+  auth.listenBrandAuth(async u=>{
+   if(disposed)return;const attempt=++seq;clearTimeout(timer);
+   setUser(u);setVerified(false);setSaved(false);setConfirm(false);setPublished(null);setHistory([]);setDraft(emptyUiProducts());setTemporary(emptyUiProducts());setPrevious(null);setBridgeApplied(false);setAuthFailure(false);
+   if(!u){setAuthPending(false);setBusy(false);setMessage('Sign in with the provisioned owner account.');return}
+   setAuthPending(true);setAuthStage('Verifying owner access…');setBusy(true);deadline(attempt);
+   try{
+    await auth.verifyBrandOwner(u);if(!active(attempt))return;setAuthStage('Opening your workspace…');
+    const [p,d,h]=await Promise.all([cloud.currentUi(),cloud.readUiDraft(u),cloud.uiHistory(u)]);
+    if(!active(attempt))return;
+    setPublished(p);setHistory(h);const rev=p?.revision||0;const matches=d?.baseRevision===rev;setDraft(matches&&d?d.products:p?validateCompleteUiProducts(p.products):emptyUiProducts());setSaved(!!matches);setVerified(true);setAuthPending(false);setMessage(d&&!matches?'Newer publication found. Stale draft ignored.':p?'Loaded published UI revision '+p.revision:'No published UI configuration. Products retain their own defaults.');
+   }catch{fail(attempt,'Owner access or UI storage could not be verified. No writes enabled.')}
+   finally{if(active(attempt)){clearTimeout(timer);setBusy(false)}}
+  },()=>fail(seq,'Studio authentication could not be initialized. Check your connection and try again.')).then(fn=>{if(disposed)fn();else unsubscribe=fn}).catch(()=>fail(seq,'Studio authentication could not be initialized. Check your connection and try again.'));
+  return()=>{disposed=true;++seq;clearTimeout(timer);unsubscribe?.()}
+ },[]);
  const ready=PREVIEW||verified,eligible=id==='orbis'&&ORBIS_EMBED_READY&&(PREVIEW||ORBIS_READY),connected=isRealEmbedEnabled(id),editable=eligible||id!=='orbis'&&connected,active=id==='orbis'?draft[id]:temporary[id],allCapabilities=getPreviewConnection(id)?.fields,capabilities=id==='orbis'&&!PREVIEW&&!NEXT_UI_READY?Object.fromEntries(Object.entries(allCapabilities||{}).map(([key,values])=>[key,values.filter(v=>!isNextUiOption(key,v))])) as typeof allCapabilities:allCapabilities,fieldCount=connected?Object.keys(capabilities||{}).length:0,variantCount=connected?Object.values(capabilities||{}).reduce((n,v)=>n+(v?.length||0),0):0;
  const actualWrite=PREVIEW||verified&&ORBIS_READY&&!!user;
  const expandedBlocked=!PREVIEW&&((!EXPANDED_UI_READY&&hasExpandedUiOptions(draft.orbis))||(!NEXT_UI_READY&&hasNextUiOptions(draft.orbis)));
@@ -65,6 +88,10 @@ export function UiConsole({selectedProduct,onProductChange,onOpenIdentity,onOwne
  const connectedCount=PRODUCT_IDS.filter(isConnected).length;
  const sections=['Presets',...GROUPS.map(g=>g.label),'Connection'] as const;
  const viewLabel=id==='orbis'?'Real app preview':isNativeDesign(id)?'Native runtime not connected':id==='lumen'?'Website preview only':'Temporary preview only';
+ if(authPending&&!ready)return <section className="studio-reload-loader" aria-label="Opening Anithix Studio" aria-busy="true">
+  <div className="studio-reload-center"><div className="studio-reload-mark" aria-hidden="true"><span/><i/><img src="/signature-icons/anithix.svg" alt="" width={88} height={88} fetchPriority="high"/></div><div className="studio-reload-wordmark">ANITHIX <span>STUDIO</span></div><p role="status" aria-live="polite">{authStage}</p></div>
+ </section>;
+ if(authFailure&&!ready)return <section className="studio-reload-loader studio-reload-error" aria-label="Studio access not verified"><div className="studio-reload-center"><img src="/signature-icons/anithix.svg" alt="" width={64} height={64}/><h1>Studio is locked</h1><p role="alert">{message}</p><div className="studio-reload-actions"><Button type="button" onClick={()=>window.location.reload()}>Try again</Button>{user&&<Button type="button" variant="outline" disabled={busy} onClick={()=>run(auth.signOutBrand)}>Sign out</Button>}</div></div></section>;
  if(!ready)return <section className="studio-entrance entrance-editorial" aria-label="Private Studio sign in">
   <div className="editorial-art" aria-hidden="true">
    <img src="/studio/entrance-sculpture.webp" alt="" width={1120} height={1400} fetchPriority="high" className="editorial-image"/>

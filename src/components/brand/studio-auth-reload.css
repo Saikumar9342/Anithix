@@ -1,0 +1,20 @@
+/* Full viewport, only while Firebase restores the session and verifies owner access.
+ * This is not a timed intro: verified workspace or actual signed-out state replaces it. */
+.studio-halo.studio-unified:has(.studio-reload-loader){display:block!important;min-height:100dvh!important;background:var(--halo-card)!important}
+.studio-halo.studio-unified:has(.studio-reload-loader) .workspace-titlebar{display:none!important}
+.studio-halo.studio-unified:has(.studio-reload-loader) .workspace-main{width:100%!important;max-width:none!important;padding:0!important;margin:0!important}
+.studio-reload-loader{min-height:100vh;min-height:100dvh;width:100%;box-sizing:border-box;display:grid;place-items:center;padding:24px;isolation:isolate;background:var(--halo-card,#fafafa);color:var(--halo-strong,#151515);text-align:center}
+.studio-reload-center{display:grid;justify-items:center;gap:16px;max-width:420px;width:100%}
+.studio-reload-mark{width:144px;height:144px;position:relative;display:grid;place-items:center;isolation:isolate}
+.studio-reload-mark img,.studio-reload-error img{display:block;filter:grayscale(1)}
+.studio-reload-mark img{position:relative;z-index:2;animation:studio-mark-breathe 2.2s ease-in-out infinite}
+.studio-reload-mark span,.studio-reload-mark i{position:absolute;inset:7px;pointer-events:none;border-radius:34px;border:1px solid currentColor;opacity:.12}
+.studio-reload-mark i{inset:0;border-color:transparent;border-top-color:currentColor;border-bottom-color:currentColor;opacity:.65;animation:studio-mark-converge 2.2s cubic-bezier(.65,0,.35,1) infinite}
+.studio-reload-wordmark{font:700 17px/1.35 system-ui,sans-serif;letter-spacing:.15em}
+.studio-reload-wordmark span{display:block;font-size:10px;font-weight:600;letter-spacing:.30em;margin-top:6px;color:var(--halo-muted,#555)}
+.studio-reload-center p{font:500 13px/1.55 system-ui,sans-serif;margin:0;color:var(--halo-muted,#555)}
+.studio-reload-error h1{font:650 26px/1.25 system-ui,sans-serif;letter-spacing:-.035em;margin:0}
+.studio-reload-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:6px}
+@keyframes studio-mark-breathe{0%,100%{transform:scale(.94)}50%{transform:scale(1.04)}}
+@keyframes studio-mark-converge{0%,100%{transform:scale(.80) rotate(0);opacity:.3}50%{transform:scale(1.03) rotate(90deg);opacity:.7}}
+@media(prefers-reduced-motion:reduce){.studio-reload-mark img,.studio-reload-mark i{animation:none!important;transform:none!important}}
