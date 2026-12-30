@@ -1,0 +1,118 @@
+/* Studio-only editor rails: keep every action, reclaim duplicated chrome. */
+.studio-halo .real-a11y{position:absolute!important;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.studio-halo .studio-preview-tool-dock{min-width:0;display:flex;align-items:center;flex:0 1 auto}
+.studio-halo .studio-preview-tool-dock:empty{display:none}
+.studio-halo .real-preview-compact-tools{gap:5px!important;padding:3px 6px!important;min-height:32px;flex-wrap:wrap;align-items:center}
+.studio-halo .studio-preview-tool-dock .real-preview-compact-tools{width:auto;flex:0 1 auto;border:0!important;background:transparent!important;padding:0!important;gap:5px!important;min-width:0}
+.studio-halo .real-preview-compact-tools .real-preview-status{min-width:0;flex:0 0 auto;font-size:10px;white-space:nowrap;gap:4px;cursor:help}
+.studio-halo .real-preview-status .real-status-dot{width:7px;height:7px}
+.studio-halo .real-preview-scale{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;color:var(--halo-muted);font:600 10px/1 var(--studio-ui-font);cursor:help;flex:none}
+.studio-halo .real-preview-scale svg{flex:none}
+.studio-halo .real-preview-compact-tools .real-open-icon{display:grid!important;place-items:center;min-width:30px;min-height:30px!important;padding:4px!important;border-radius:6px!important;flex:none}
+.studio-halo .real-preview-compact-tools .real-preview-zoom{padding:2px;gap:2px}
+.studio-halo .real-preview-compact-tools .real-preview-zoom button{min-height:26px!important;font-size:10px!important;padding:3px 6px!important}
+.studio-halo .real-preview-compact-tools .real-retry{min-height:30px!important;padding:4px 6px!important;font-size:10px!important}
+.studio-halo .real-preview[data-tools-docked=true]{gap:0!important;border:0!important;box-shadow:none!important}
+.studio-halo .real-preview[data-tools-docked=true] .real-device{border-radius:9px!important;border:1px solid var(--halo-divider)!important;box-shadow:none!important}
+.studio-halo .real-preview[data-tools-docked=true] .real-device[data-live-size=true]{border-radius:7px!important}
+.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-canvas-toolbar{column-gap:5px!important;row-gap:3px!important;justify-content:space-between;min-height:0}
+.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-canvas-toolbar .reference-canvas-product{gap:5px;white-space:nowrap}
+.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-canvas-toolbar .studio-canvas-actions{gap:4px;flex:0 0 auto}
+.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-canvas-toolbar .studio-panel-toggle{min-height:30px;min-width:30px;padding:4px!important}
+.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-canvas-toolbar .reference-icon{min-height:30px;width:30px;padding:4px!important}
+.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-canvas-toolbar .ui-device-switch button{min-height:28px;padding:3px 7px!important}
+.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-canvas-toolbar .ui-device-switch button span{display:none}
+.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-canvas-toolbar .studio-design-panel-controls{gap:3px}
+.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-footer{min-height:0!important;padding:2px 6px!important;font-size:10px!important;line-height:1.2;justify-content:flex-start}
+.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-footer-status{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-inspector-title{padding:0 0 8px!important;margin:0 0 7px!important}
+.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-inspector-title .reference-eyebrow{display:none}
+.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-inspector-title h2{font-size:16px!important;margin:0 0 4px!important}
+.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-inspector-title p{font-size:11px!important;line-height:1.3;margin:0 0 7px!important}
+.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-control-search{padding:4px 8px!important;min-height:36px!important;margin:0 0 5px!important}
+.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-control-search input{min-height:28px!important;height:28px!important}
+@media(min-width:1200px) and (min-height:550px){
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .ui-canvas-stage:has(.real-preview[data-tools-docked=true]){padding:0!important;background-image:none!important}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .ui-canvas-stage .real-preview[data-tools-docked=true][data-preview-sizing=live]{border-radius:0!important}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .real-preview[data-tools-docked=true] .real-device[data-live-size=true]{border:0!important;border-radius:0!important}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-top{padding:3px 7px!important}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-top .reference-actions>button{min-height:31px}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-workbench .ui-inspector{padding:10px!important}
+}
+@container(max-width:820px){
+ .studio-halo .reference-canvas-toolbar .real-status-short{display:none}
+ .studio-halo .reference-canvas-toolbar .reference-canvas-product{display:none}
+ .studio-halo .reference-canvas-toolbar .ui-device-switch{flex:0 0 auto!important;order:0!important;width:auto!important}
+}
+@media(max-width:900px){
+ .studio-halo .studio-preview-tool-dock{max-width:100%;flex-wrap:wrap}
+ .studio-halo .studio-preview-tool-dock .real-preview-compact-tools{max-width:100%;justify-content:flex-start}
+}
+
+/* Arrange uses the same single-row viewport dock, with independently scrolling layers. */
+.studio-halo .rl-editor-head{padding:9px 12px;gap:7px}
+.studio-halo .rl-editor-head .rl-kicker{display:none}
+.studio-halo .rl-editor-head h2{font-size:17px!important;margin:0 0 3px}
+.studio-halo .rl-editor-head p{font-size:11px;margin:0}
+.studio-halo .rl-publication-state{padding:5px 12px;font-size:11px}
+.studio-halo .rl-top-actions{gap:5px}
+.studio-halo .rl-top-actions button{min-height:31px;padding:5px 8px!important;font-size:11px}
+.studio-halo .rl-preview-toolbar{margin:0 0 5px;padding:0;gap:6px}
+.studio-halo .rl-preview-toolbar>span{font-size:10px;white-space:nowrap}
+.studio-halo .rl-preview-toolbar .rl-devices{padding:2px;gap:2px}
+.studio-halo .rl-preview-toolbar .rl-devices button{min-height:28px;padding:3px 6px}
+.studio-halo .rl-preview-toolbar .rl-button{min-height:30px;padding:4px 8px}
+.studio-halo .rl-howto{margin:6px 0;padding:5px 0}
+.studio-halo .rl-howto summary{cursor:pointer;color:var(--halo-muted);font-size:11px}
+.studio-halo .rl-howto p{margin:5px 0}
+.studio-halo .rl-layers .rl-page-chip{margin-top:8px;padding:6px 8px}
+.studio-halo .rl-preview-foot{padding:4px 6px;font-size:11px}
+.studio-halo .rl-selection-status{padding:4px 7px;margin-bottom:5px;font-size:11px}
+.studio-halo .uc-compose-note{padding:6px 12px;margin-bottom:6px;font-size:11px}
+@media(min-width:1200px) and (min-height:550px){
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=arrange]{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:5px 7px;gap:5px}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=arrange]>.uc-toolbar{flex:0 0 auto;margin:0!important;padding:3px 9px;gap:8px}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=arrange] .uc-heading>span,.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=arrange] .uc-heading>p,.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=arrange] .uc-modes button small{display:none}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=arrange] .uc-modes button{min-height:34px;padding:4px 9px}
+ .studio-halo .unified-canvas[data-editor-mode=arrange] .rl-root,.studio-halo .unified-canvas[data-editor-mode=arrange] .rl-root>div:not([hidden]),.studio-halo .unified-canvas[data-editor-mode=arrange] .rl-workspace{display:flex;flex-direction:column;flex:1 1 0;min-height:0;min-width:0;overflow:hidden}
+ .studio-halo .unified-canvas[data-editor-mode=arrange] .rl-grid{flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch;overflow:hidden}
+ .studio-halo .unified-canvas[data-editor-mode=arrange] .rl-layers{max-height:none;height:auto;min-height:0;padding:9px;overflow:auto}
+ .studio-halo .unified-canvas[data-editor-mode=arrange] .rl-preview{position:static;display:flex;flex-direction:column;align-self:stretch;min-height:0;min-width:0;padding:4px;overflow:hidden}
+ .studio-halo .unified-canvas[data-editor-mode=arrange] .rl-preview-stage{display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain}
+ .studio-halo .unified-canvas[data-editor-mode=arrange] .rl-preview-stage .real-preview[data-preview-sizing=live]{height:100%;min-height:0;flex:1 1 0;display:flex}
+ .studio-halo .unified-canvas[data-editor-mode=arrange] .rl-preview-stage .real-preview[data-preview-sizing=live] .real-device[data-live-size=true]{height:0!important;flex:1 1 0!important;min-height:0!important;border:0!important}
+ .studio-halo .unified-canvas[data-editor-mode=arrange] .rl-editor-head,.studio-halo .unified-canvas[data-editor-mode=arrange] .rl-publication-state,.studio-halo .unified-canvas[data-editor-mode=arrange] .rl-preview-toolbar{flex:0 0 auto}
+}
+
+.studio-halo .real-preview-inspect{position:relative;flex:none}
+.studio-halo .real-preview-inspect summary{list-style:none;padding:5px 3px;border-radius:5px;cursor:pointer}
+.studio-halo .real-preview-inspect summary::-webkit-details-marker{display:none}
+.studio-halo .real-preview-inspect summary:focus-visible{outline:2px solid var(--halo-primary);outline-offset:2px}
+.studio-halo .real-preview-detail-card{position:absolute;z-index:50;right:0;top:calc(100% + 5px);width:230px;max-width:calc(100vw - 32px);border:1px solid var(--halo-border);border-radius:9px;padding:10px;background:var(--halo-card);color:var(--halo-fg);box-shadow:0 12px 30px #0004;white-space:normal;font-size:11px;line-height:1.45}
+.studio-halo .real-preview-detail-card strong{display:block;color:var(--halo-strong);font-size:12px}
+.studio-halo .real-preview-detail-card p{margin:5px 0 0;color:var(--halo-muted)}
+.studio-halo .reference-canvas-toolbar:has(.real-preview-inspect[open]),.studio-halo .rl-preview-toolbar:has(.real-preview-inspect[open]){position:relative;z-index:20}
+/* Mobile keeps the same functions but removes extra headings and stacked gutters. */
+@media(max-width:760px){
+ .studio-halo[data-studio-appearance] .unified-canvas>.uc-toolbar{padding:5px 8px!important;gap:5px;margin:0!important}
+ .studio-halo .unified-canvas .uc-heading>span,.studio-halo .unified-canvas .uc-heading>p{display:none}
+ .studio-halo[data-studio-appearance] .unified-canvas .uc-heading h1{font-size:19px;margin:0!important}
+ .studio-halo[data-studio-appearance] .unified-canvas .uc-modes{padding:2px;gap:2px}
+ .studio-halo[data-studio-appearance] .unified-canvas .uc-modes button{min-height:32px;padding:4px!important}
+ .studio-halo[data-studio-appearance] .unified-canvas .uc-modes button b{font-size:11px}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-top{padding:4px!important}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-top .reference-actions{gap:3px;padding:0}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-top .reference-actions button{min-height:32px!important;padding-block:4px!important}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-mobile-toolbar{padding:3px 6px!important;gap:4px!important}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .ui-mobile-pane-switch{padding:2px!important;margin:0!important}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .ui-mobile-pane-switch button{min-height:32px!important;padding:4px 6px!important}
+ .studio-halo .unified-canvas[data-editor-mode=design] .reference-canvas-toolbar .reference-canvas-product{display:none}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-canvas-toolbar{padding:4px!important;gap:4px!important}
+ .studio-halo .unified-canvas[data-editor-mode=design] .reference-canvas-toolbar .ui-device-switch{order:3;width:100%!important;flex:1 0 100%!important}
+ .studio-halo .unified-canvas[data-editor-mode=design] .reference-canvas-toolbar .ui-device-switch button{flex:1}
+ .studio-halo .unified-canvas[data-editor-mode=design] .studio-preview-tool-dock{flex:1 1 auto}
+ .studio-halo .unified-canvas[data-editor-mode=design] .real-preview-compact-tools .real-status-short{display:none}
+ .studio-halo .unified-canvas[data-editor-mode=design] .real-preview-compact-tools .real-preview-status{flex:none}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .ui-canvas-stage:has(.real-preview[data-tools-docked=true]){padding:2px!important}
+}
+@media(max-width:760px){.studio-halo .real-preview-inspect{position:static}.studio-halo .real-preview-detail-card{left:50%;right:auto;transform:translateX(-50%);top:calc(100% + 3px)}}
