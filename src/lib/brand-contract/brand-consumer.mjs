@@ -6,7 +6,7 @@ export const ICON_KEYS = Object.freeze(['atom', 'orbit', 'gravity', 'layers', 'v
 export const MOTION_VALUES = Object.freeze(['standard', 'reduced']);
 export const MAX_SNAPSHOT_CHARS = 200_000;
 export const MAX_ICON_CHARS = 24_576;
-export const REFRESH_MS = 15 * 60 * 1000;
+export const REFRESH_MS = 30_000;
 export const MAX_CACHE_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 const SNAPSHOT_KEYS = ['schemaVersion', 'revision', 'publishedAt', 'products'];
 const PRODUCT_KEYS = ['displayName', 'description', 'iconKey', 'primaryColor', 'accentColor', 'headingFont', 'motion'];
@@ -183,7 +183,7 @@ export function createBrandConsumer({ productId, fallback, storage = undefined,
       const timeout = setTimeout(() => abort.abort(), 4000);
       try {
         const response = await fetcher(endpoint, { method:'GET', credentials:'omit', redirect:'error',
-          signal:abort.signal, headers:{ Accept:'application/json' }, cache:'no-cache' });
+          signal:abort.signal, headers:{ Accept:'application/json' }, cache:'no-store' });
         if (!response.ok || !response.headers.get('content-type')?.toLowerCase().includes('application/json'))
           throw new Error('brand fetch failed');
         const raw = await response.text();
