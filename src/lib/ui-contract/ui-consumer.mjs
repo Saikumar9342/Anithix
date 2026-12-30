@@ -11,7 +11,9 @@ const extra={navigation:['rail','dock','split','compact'],cardStyle:['flat','acc
 export const UI_EXTRA_ENUMS=Object.freeze(Object.fromEntries(Object.entries(extra).map(([k,v])=>[k,Object.freeze(v)])));
 const next={'radius': ['sharp', 'subtle', 'medium', 'large', 'pill'], 'density': ['tight', 'cozy', 'relaxed', 'airy', 'roomy'], 'layout': ['wide-gallery', 'focus', 'two-column', 'split', 'stacked'], 'modalStyle': ['wide', 'fullscreen', 'bottom-sheet', 'left-sheet', 'compact', 'tall'], 'tableStyle': ['bordered', 'compact', 'cards', 'grid', 'highlight', 'minimal'], 'loadingStyle': ['pulse', 'shimmer', 'dots', 'bar', 'ring', 'static']};
 export const UI_NEXT_ENUMS=Object.freeze(Object.fromEntries(Object.entries(next).map(([k,v])=>[k,Object.freeze(v)])));
-export const UI_ENUMS=Object.freeze(Object.fromEntries(Object.entries(UI_BASE_ENUMS).map(([k,v])=>[k,Object.freeze([...v,...(UI_EXTRA_ENUMS[k]||[]),...(UI_NEXT_ENUMS[k]||[])])])));
+export const UI_POSITION_ENUMS=Object.freeze({sidebarToggleOffset:Object.freeze(['0','2','4','6','8','10','12','14','16','18','20','22','24','26','28','30','32','34','36','38','40','42','44','46','48'])});
+export const UI_ENUMS=Object.freeze({...Object.fromEntries(Object.entries(UI_BASE_ENUMS).map(([k,v])=>[k,Object.freeze([...v,...(UI_EXTRA_ENUMS[k]||[]),...(UI_NEXT_ENUMS[k]||[])])])),...UI_POSITION_ENUMS});
+export function assertPositionUiAllowed(product,enabled){const p=validateUiProduct(product);if(Object.hasOwn(p,'sidebarToggleOffset')&&enabled!==true)throw Error('Position controls are not yet activated for publication.');return true}
 export const isNextUiOption=(key,value)=>Object.hasOwn(UI_NEXT_ENUMS,key)&&UI_NEXT_ENUMS[key].includes(value);
 export const hasNextUiOptions=(product)=>Object.entries(validateUiProduct(product)).some(([key,value])=>isNextUiOption(key,value));
 export function assertNextUiAllowed(product,enabled){if(hasNextUiOptions(product)&&enabled!==true)throw Error('New UI variants are not yet activated.');return true;}

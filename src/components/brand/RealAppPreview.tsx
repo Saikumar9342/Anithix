@@ -9,7 +9,10 @@ import type {PreviewMode} from '@/lib/preview-contract/orbis-bridge.mjs';
 import {buildAppPreviewConfig,appPreviewUrl,readAppPreviewEvent,getPreviewConnection,GRAVITON_STAGING_ORIGIN,LUMEN_ORIGIN,PULSE_ORIGIN} from '@/lib/preview-contract/app-bridge.mjs';
 import type {UiProduct,UiProductId} from '@/lib/ui-contract/ui-consumer.mjs';
 import {layoutConfig,readLayoutApplied,type DashboardLayout} from '@/lib/preview-contract/real-layout.mjs';
-import './real-app-preview.css';
+import "./real-app-preview.css";
+import {layerSelect,readPageLayers,readLayerSelected,type PageLayerState,type LayerSelection} from "@/lib/preview-contract/page-layers.mjs";
+type LayerPick={page:string;revision:number;id:string|null;offset:number;trigger:number};
+type AppPreviewProps={id:UiProductId;mode:PreviewMode;settings:UiProduct;device:"desktop"|"tablet"|"mobile";onApplied:(applied:boolean)=>void;layout?:DashboardLayout;onLayoutApplied?:(applied:boolean)=>void;onPageLayers?:(value:PageLayerState|null)=>void;layerPick?:LayerPick;onLayerSelected?:(applied:boolean)=>void};
 
 export const ORBIS_EMBED_READY=process.env.NEXT_PUBLIC_ANITHIX_ORBIS_EMBED_READY==='1';
 export const GRAVITON_EMBED_READY=process.env.NEXT_PUBLIC_ANITHIX_GRAVITON_EMBED_READY==='1';
@@ -32,12 +35,13 @@ function Disconnected({id}:{id:UiProductId}){
  const {manifest}=useBrand(),brand=manifest.products[id];
  return <section className="real-disconnected" aria-label="Real application not connected"><div className="real-disconnected-icon"><ProductIcon id={id} brand={brand}/><span><Link2Off size={19}/></span></div><h3>{brand.name}</h3><p>Real app preview not connected</p><p>{DISCONNECTED_REASON[id]}</p><OpenApp id={id}>Open {brand.name}</OpenApp><small>Configuration is read-only until a verified live preview is connected.</small></section>
 }
-function EmbeddedApp({id,mode,settings,device,onApplied,layout,onLayoutApplied}:{id:UiProductId;mode:PreviewMode;settings:UiProduct;device:'desktop'|'tablet'|'mobile';onApplied:(applied:boolean)=>void;layout?:DashboardLayout;onLayoutApplied?:(applied:boolean)=>void}){
+function EmbeddedApp({id,mode,settings,device,onApplied,layout,onLayoutApplied,onPageLayers,layerPick,onLayerSelected}:AppPreviewProps){
  const {manifest}=useBrand(),name=manifest.products[id].name,connection=getPreviewConnection(id)!,origin=connection.origin,design=connection.kind==='desktop-design',website=connection.kind==='website';
  const frame=useRef<HTMLIFrameElement>(null),deviceBox=useRef<HTMLDivElement>(null),[width,setWidth]=useState(0),[session,setSession]=useState(0),[nonce,setNonce]=useState<string|null>(null),[status,setStatus]=useState<Status>('connecting');
  const transport=useRef(false),pending=useRef<number|null>(null),sequence=useRef(0),nonceRef=useRef<string|null>(null),timer=useRef<ReturnType<typeof setTimeout>|null>(null),lastSent=useRef(''),latest=useRef({mode,settings}),notify=useRef(onApplied);
  const key=useMemo(()=>JSON.stringify({mode,config:mode==='draft'?settings:null}),[mode,settings]);latest.current={mode,settings};notify.current=onApplied;
  const layoutRequest=useRef(0),layoutPending=useRef<number|null>(null),layoutSent=useRef(''),layoutTimer=useRef<ReturnType<typeof setTimeout>|null>(null),layoutLatest=useRef({layout,onLayoutApplied});
+ const layerPage=useRef<PageLayerState|null>(null),layerPending=useRef<LayerSelection|null>(null),layerSequence=useRef(0),layerLatest=useRef({onPageLayers,onLayerSelected});layerLatest.current={onPageLayers,onLayerSelected};
  const layoutKey=useMemo(()=>JSON.stringify(layout??null),[layout]);layoutLatest.current={layout,onLayoutApplied};
  const clearLayout=()=>{if(layoutTimer.current)clearTimeout(layoutTimer.current);layoutTimer.current=null};
  const clearTimer=()=>{if(timer.current)clearTimeout(timer.current);timer.current=null};
@@ -48,14 +52,15 @@ function EmbeddedApp({id,mode,settings,device,onApplied,layout,onLayoutApplied}:
  };
  useEffect(()=>{
   let n:string;try{n=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')}catch{setStatus('timeout');notify.current(false);return}
-  transport.current=false;pending.current=null;sequence.current=0;nonceRef.current=n;lastSent.current='';notify.current(false);layoutRequest.current=0;layoutPending.current=null;layoutSent.current='';layoutLatest.current.onLayoutApplied?.(false);clearLayout();setStatus('connecting');wait();
+  transport.current=false;pending.current=null;sequence.current=0;nonceRef.current=n;lastSent.current='';notify.current(false);layoutRequest.current=0;layoutPending.current=null;layoutSent.current='';layoutLatest.current.onLayoutApplied?.(false);clearLayout();setStatus('connecting');layerPage.current=null;layerPending.current=null;layerSequence.current=0;layerLatest.current.onPageLayers?.(null);layerLatest.current.onLayerSelected?.(false);wait();
   function receive(event:MessageEvent){
+   if(id==='orbis'&&layerLatest.current.onPageLayers){const page=readPageLayers(event,frame.current?.contentWindow||null,n,layerPage.current?.revision??0);if(page){layerPage.current=page;layerPending.current=null;layerLatest.current.onLayerSelected?.(false);layerLatest.current.onPageLayers(page);return}if(readLayerSelected(event,frame.current?.contentWindow||null,n,layerPending.current)){layerPending.current=null;layerLatest.current.onLayerSelected?.(true);return}}
    if(id==='orbis'&&layoutPending.current!==null&&readLayoutApplied(event,frame.current?.contentWindow||null,n,layoutPending.current)){
     layoutPending.current=null;clearLayout();if(JSON.stringify(layoutLatest.current.layout??null)===layoutSent.current)layoutLatest.current.onLayoutApplied?.(true);return;
    }
-   const kind=readAppPreviewEvent(id,event,frame.current?.contentWindow||null,n,pending.current);if(kind==='disconnected'){transport.current=false;pending.current=null;lastSent.current='';clearTimer();setStatus('timeout');notify.current(false);return}if(kind==='ready'&&!transport.current){transport.current=true;sendLatest()}else if(kind==='applied'){pending.current=null;clearTimer();const input=latest.current,currentKey=JSON.stringify({mode:input.mode,config:input.mode==='draft'?input.settings:null});if(currentKey===lastSent.current){setStatus('applied');notify.current(true)}else sendLatest()}}
+   const kind=readAppPreviewEvent(id,event,frame.current?.contentWindow||null,n,pending.current);if(kind==='disconnected'){transport.current=false;pending.current=null;lastSent.current='';clearTimer();setStatus('timeout');notify.current(false);layerPage.current=null;layerPending.current=null;layerLatest.current.onPageLayers?.(null);layerLatest.current.onLayerSelected?.(false);return}if(kind==='ready'&&!transport.current){transport.current=true;sendLatest()}else if(kind==='applied'){pending.current=null;clearTimer();const input=latest.current,currentKey=JSON.stringify({mode:input.mode,config:input.mode==='draft'?input.settings:null});if(currentKey===lastSent.current){setStatus('applied');notify.current(true)}else sendLatest()}}
   window.addEventListener('message',receive);setNonce(n);
-  return()=>{window.removeEventListener('message',receive);clearTimer();clearLayout();transport.current=false;pending.current=null;layoutPending.current=null;nonceRef.current=null;notify.current(false);layoutLatest.current.onLayoutApplied?.(false)};
+  return()=>{window.removeEventListener('message',receive);clearTimer();clearLayout();transport.current=false;pending.current=null;layoutPending.current=null;nonceRef.current=null;notify.current(false);layoutLatest.current.onLayoutApplied?.(false);layerLatest.current.onPageLayers?.(null);layerLatest.current.onLayerSelected?.(false)};
   // A fresh session is exclusively created by explicit Retry; device resizing does not reload the app.
   // eslint-disable-next-line react-hooks/exhaustive-deps
  },[session]);
@@ -69,6 +74,7 @@ function EmbeddedApp({id,mode,settings,device,onApplied,layout,onLayoutApplied}:
   try{const requestId=++layoutRequest.current;const message=layoutConfig(n,requestId,layout);layoutSent.current=layoutKey;layoutPending.current=requestId;layoutLatest.current.onLayoutApplied?.(false);clearLayout();layoutTimer.current=setTimeout(()=>{layoutPending.current=null;layoutLatest.current.onLayoutApplied?.(false)},WAIT_MS);w.postMessage(message,origin)}catch{layoutLatest.current.onLayoutApplied?.(false)}
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[status,layoutKey,session]);
+ useEffect(()=>{const n=nonceRef.current,w=frame.current?.contentWindow,p=layerPage.current;if(id!=='orbis'||status!=='applied'||!layerPick||!n||!w||!p||p.page!==layerPick.page||p.revision!==layerPick.revision)return;const {page,revision,offset,id:layerId}=layerPick;if(layerId!==null&&!p.layers.includes(layerId))return;try{const requestId=++layerSequence.current;layerPending.current={page,revision,id:layerId,requestId};layerLatest.current.onLayerSelected?.(false);w.postMessage(layerSelect(n,page,revision,layerId,requestId,offset),origin)}catch{layerLatest.current.onLayerSelected?.(false)}},[id,status,layerPick,origin]);
  const virtualWidth=device==='desktop'?1280:device==='tablet'?768:390,virtualHeight=device==='desktop'?800:device==='tablet'?900:844;
  const scale=Math.min(1,(width||virtualWidth)/virtualWidth);
  useEffect(()=>{const el=deviceBox.current;if(!el)return;const measure=()=>setWidth(el.clientWidth||0);const observer=new ResizeObserver(measure);observer.observe(el);measure();return()=>observer.disconnect()},[]);
@@ -78,8 +84,8 @@ function EmbeddedApp({id,mode,settings,device,onApplied,layout,onLayoutApplied}:
   <div className="real-preview-info"><LockKeyhole size={14}/><span>{mode==='draft'?'Draft UI settings are temporary inside this frame.':'Published view uses the actual app’s current settings.'} {design?'Native activity and account data are unavailable.':website?'Public website only; portfolio editor is not connected.':<>Sign-in and permissions remain with {name}.</>} <span>{virtualWidth} px viewport · {Math.round(scale*100)}% scale</span></span></div>
  </div>
 }
-export function RealAppPreview({id,mode,settings,device,onApplied,layout,onLayoutApplied}:{id:UiProductId;mode:PreviewMode;settings:UiProduct;device:'desktop'|'tablet'|'mobile';onApplied:(applied:boolean)=>void;layout?:DashboardLayout;onLayoutApplied?:(applied:boolean)=>void}){
+export function RealAppPreview({id,mode,settings,device,onApplied,layout,onLayoutApplied,onPageLayers,layerPick,onLayerSelected}:AppPreviewProps){
  useEffect(()=>{onApplied(false)},[id,onApplied]);
- if(isRealEmbedEnabled(id))return <EmbeddedApp key={id} id={id} mode={isNativeDesign(id)?'draft':mode} settings={settings} device={isMobileDesign(id)?'mobile':device} onApplied={onApplied} layout={layout} onLayoutApplied={onLayoutApplied}/>;
+ if(isRealEmbedEnabled(id))return <EmbeddedApp key={id} id={id} mode={isNativeDesign(id)?'draft':mode} settings={settings} device={isMobileDesign(id)?'mobile':device} onApplied={onApplied} layout={layout} onLayoutApplied={onLayoutApplied} onPageLayers={onPageLayers} layerPick={layerPick} onLayerSelected={onLayerSelected}/>;
  return <Disconnected id={id}/>;
 }

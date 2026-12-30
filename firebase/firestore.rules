@@ -95,7 +95,7 @@ service cloud.firestore {
 
     // UI configuration is isolated from the existing brand manifest and owner data.
     function safeUiProduct(p) {
-      return p is map && p.keys().hasOnly(['navigation','density','radius','layout','motion','cardStyle','buttonStyle','inputStyle','tabStyle','chipStyle','modalStyle','tableStyle','loadingStyle'])
+      return p is map && p.keys().hasOnly(['navigation','density','radius','layout','motion','cardStyle','buttonStyle','inputStyle','tabStyle','chipStyle','modalStyle','tableStyle','loadingStyle','sidebarToggleOffset'])
         && p.get('navigation','sidebar') in ['sidebar','top','main','mega','rail','dock','split','compact']
         && p.get('density','comfortable') in ['compact','comfortable','spacious','tight','cozy','relaxed','airy','roomy']
         && p.get('radius','soft') in ['square','soft','rounded','sharp','subtle','medium','large','pill']
@@ -108,7 +108,8 @@ service cloud.firestore {
         && p.get('chipStyle','solid') in ['solid','outline','soft','dot','mono','pill','square','strong']
         && p.get('modalStyle','dialog') in ['dialog','sheet','wide','fullscreen','bottom-sheet','left-sheet','compact','tall']
         && p.get('tableStyle','plain') in ['plain','striped','bordered','compact','cards','grid','highlight','minimal']
-        && p.get('loadingStyle','skeleton') in ['skeleton','spinner','pulse','shimmer','dots','bar','ring','static'];
+        && p.get('loadingStyle','skeleton') in ['skeleton','spinner','pulse','shimmer','dots','bar','ring','static']
+        && p.get('sidebarToggleOffset','0') in ['0','2','4','6','8','10','12','14','16','18','20','22','24','26','28','30','32','34','36','38','40','42','44','46','48'];
     }
     function uiStageMatches(uid,id,base,product) {
       let d=get(/databases/$(database)/documents/uiDraftStage/$(uid)/products/$(id)).data;

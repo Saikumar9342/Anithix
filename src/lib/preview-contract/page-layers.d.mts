@@ -1,0 +1,11 @@
+export type LayerInfo={id:string;title:string;selector:string;detail:string};
+export type PageLayerState={page:string;revision:number;layers:readonly string[]};
+export type LayerSelection={page:string;revision:number;id:string|null;requestId:number;offset?:number};
+export const LAYER_PAGES:Readonly<Record<string,{path:string;title:string;layers:readonly LayerInfo[]}>>;
+export function pageForPath(path:string):string|null;
+export function pageLayers(nonce:string,page:string,revision:number,layers:readonly string[]):unknown;
+export function readPageLayers(event:MessageEvent,frame:Window|null,nonce:string,previous?:number):PageLayerState|null;
+export function layerSelect(nonce:string,page:string,revision:number,id:string|null,requestId:number,offset?:number):unknown;
+export function readLayerSelect(event:MessageEvent,parent:Window,nonce:string,current:PageLayerState|null,previous?:number):LayerSelection|null;
+export function layerSelected(nonce:string,selection:LayerSelection):unknown;
+export function readLayerSelected(event:MessageEvent,frame:Window|null,nonce:string,pending:LayerSelection|null):boolean;
