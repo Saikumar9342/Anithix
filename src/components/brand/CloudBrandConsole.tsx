@@ -14,8 +14,9 @@ import {ICON_KEYS,validateProduct,type BrandProduct,type BrandSnapshot} from '@/
 import * as cloud from '@/lib/firebase-brand-client';
 import {defaultManifest,CATALOG} from '@/lib/brand-manifest';
 import {ProductIcon} from './ProductVisual';
-export function CloudBrandConsole({selectedProduct,onProductChange,onOpenCanvas}:{selectedProduct?:PublicId;onProductChange?:(id:PublicId)=>void;onOpenCanvas?:()=>void}={}){
+export function CloudBrandConsole({selectedProduct,onProductChange,onOpenCanvas,workspaceSignOut=false,onBusyChange}:{selectedProduct?:PublicId;onProductChange?:(id:PublicId)=>void;onOpenCanvas?:()=>void;workspaceSignOut?:boolean;onBusyChange?:(busy:boolean)=>void}={}){
  const [user,setUser]=useState<User|null>(null),[verified,setVerified]=useState(false),[busy,setBusy]=useState(true),[ready,setReady]=useState(false),[message,setMessage]=useState('Checking configuration…'),[localId,setLocalId]=useState<PublicId>('atom'),[base,setBase]=useState(0),[products,setProducts]=useState<PublicProducts>(defaultPublicProducts),[saved,setSaved]=useState(false),[history,setHistory]=useState<BrandSnapshot[]>([]),[confirm,setConfirm]=useState(false),[mobilePane,setMobilePane]=useState<'settings'|'preview'>('settings');
+ useEffect(()=>{onBusyChange?.(busy)},[busy,onBusyChange]);
  const [section,setSection]=useState<IdentitySection>('details');
  const id=selectedProduct??localId;const setId=(key:PublicId)=>{setLocalId(key);onProductChange?.(key)};
  useEffect(()=>{if(selectedProduct)return;const selected=new URLSearchParams(window.location.search).get("product");if(selected&&PUBLIC_IDS.includes(selected as PublicId))setId(selected as PublicId)},[]);
@@ -50,13 +51,12 @@ export function CloudBrandConsole({selectedProduct,onProductChange,onOpenCanvas}
  return <div className="admin-console mono-identity cloud-identity-console identity-studio-redesign">
   <header className="identity-page-head">
    <div className="identity-page-title"><p className="brand-kicker"><ShieldCheck size={15}/> PRIVATE BRAND SYSTEM</p><h1 className="brand-display">Identity</h1><p>Shape the identity of your product. Review the mark, palette and type before publishing.</p></div>
-   <div className="identity-head-actions">
-    <div className="identity-revision"><ShieldCheck size={15}/><div><small>{statusLabel}</small><strong>{ownerReady?'Revision '+base:'Owner access'}</strong></div></div>
+   {!workspaceSignOut&&<div className="identity-head-actions">
     {user?<Button variant="outline" size="studio" type="button" className="brand-secondary identity-signout" disabled={busy} onClick={()=>run(cloud.signOutBrand)}><LogOut size={15}/> Sign out</Button>:<Button variant="default" size="studio" type="button" className="brand-primary" disabled={busy||!isCloudConfigured()} onClick={()=>run(cloud.signInBrandGoogle)}>Sign in with Google</Button>}
-   </div>
+   </div>}
   </header>
   <div className="identity-command-bar">
-   <div className="identity-notice" role="status" aria-live="polite">{noticeWarning?<AlertTriangle size={17}/>:<Check size={17}/>}<span>{message}</span></div>
+   <div className="identity-status-group"><div className="identity-revision" aria-label={statusLabel+(ownerReady?", Revision "+base:"")}><ShieldCheck size={15}/><strong>{ownerReady?"Revision "+base:"Owner access"}</strong><small>{statusLabel}</small></div><div className="identity-notice" role="status" aria-live="polite">{noticeWarning?<AlertTriangle size={17}/>:<Check size={17}/>}<span>{message}</span></div></div>
    {ownerReady&&<div className="identity-command-actions">
     <Button variant="outline" size="studio" type="button" className="brand-secondary" disabled={busy||!valid} onClick={()=>run(async()=>{await cloud.saveCloudDraft(user!,base,products);setSaved(true);setMessage('Draft saved privately. Public branding unchanged.')})}><Save size={15}/> Save private draft</Button>
     <Button variant="default" size="studio" type="button" className="brand-primary" disabled={busy||!valid||!saved} onClick={()=>setConfirm(true)}><Send size={15}/> Review &amp; publish</Button>

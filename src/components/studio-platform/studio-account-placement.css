@@ -1,0 +1,71 @@
+/* Shared account action belongs in the shell, not the editing toolbars. */
+.studio-halo .workspace-signout-host:empty{display:none}
+.studio-halo .workspace-signout-host{flex:none;min-width:0}
+.studio-halo[data-studio-appearance] .workspace-signout{
+ display:flex;align-items:center;justify-content:center;gap:8px;min-height:36px;
+ color:var(--halo-muted)!important;background:transparent!important;border:1px solid transparent!important;
+ border-radius:8px;padding:7px 10px!important;font-size:12px;white-space:nowrap;box-shadow:none!important;
+}
+.studio-halo[data-studio-appearance] .workspace-signout:hover:not(:disabled){color:var(--halo-strong)!important;background:var(--halo-control)!important;border-color:var(--halo-border)!important}
+.studio-halo .workspace-signout svg{flex:none}
+.studio-halo[data-studio-appearance] .identity-studio-redesign .identity-status-group{display:flex;align-items:center;gap:8px;flex:1 1 360px;min-width:0;flex-wrap:wrap}
+.studio-halo[data-studio-appearance] .identity-studio-redesign .identity-status-group .identity-revision{display:inline-flex;align-items:center;gap:6px;padding:7px 9px!important;flex:none;min-height:34px;border-radius:7px;background:transparent!important;border-color:var(--halo-divider)!important;color:var(--halo-muted)!important;font-size:11px}
+.studio-halo .identity-status-group .identity-revision strong{font-size:12px;color:var(--halo-strong)!important;font-weight:650;white-space:nowrap}
+.studio-halo .identity-status-group .identity-revision small{font-size:11px;color:var(--halo-muted)!important;white-space:nowrap;border-left:1px solid var(--halo-border);padding-left:6px}
+.studio-halo .identity-status-group .identity-revision svg{color:var(--halo-primary);flex:none}
+.studio-halo[data-studio-appearance] .identity-studio-redesign .identity-page-head,
+.studio-halo[data-studio-appearance] .identity-studio-redesign .admin-lead{margin:0 0 7px!important;padding:6px 0 6px!important}
+.studio-halo[data-studio-appearance] .identity-status-group :is(.identity-notice,.demo-notice){margin:0!important;flex:1 1 auto;max-width:100%;padding:7px 9px!important}
+.studio-halo[data-studio-appearance] .identity-studio-redesign .identity-command-bar{flex-wrap:wrap;gap:8px}
+.studio-halo[data-studio-appearance] .identity-studio-redesign .identity-command-actions{min-width:0;flex-wrap:wrap}
+@media(min-width:1200px){
+ .studio-halo .workspace-signout-host{order:4;width:100%}
+ .studio-halo .workspace-signout{width:100%;justify-content:flex-start!important}
+ .studio-halo .workspace-security{order:5}
+ .studio-halo[data-navigation-collapsed=true] .workspace-signout-host{width:40px;align-self:center}
+ .studio-halo[data-navigation-collapsed=true] .workspace-signout{width:40px;justify-content:center!important;padding:6px!important}
+ .studio-halo[data-navigation-collapsed=true] .workspace-signout span{display:none}
+ .studio-halo[data-navigation-collapsed=true] .workspace-security{order:5}
+ .studio-halo[data-studio-appearance][data-navigation-collapsed=true] .workspace-help{order:6}
+}
+@media(max-width:1199px){
+ .studio-halo .workspace-signout{width:34px;padding:5px!important}
+ .studio-halo .workspace-signout span{display:none}
+}
+@media(max-width:720px){
+ .studio-halo[data-studio-appearance] .identity-studio-redesign .identity-status-group{flex:1 1 100%}
+ .studio-halo[data-studio-appearance] .identity-status-group :is(.identity-notice,.demo-notice){flex-basis:100%}
+}
+/* Precision wordmark: clear geometric lettering with a quiet gold studio stamp. */
+.studio-halo[data-studio-appearance] .workspace-wordmark b{
+ font-family:"Space Grotesk","Segoe UI",system-ui,sans-serif!important;
+ font-size:16px!important;font-weight:600!important;letter-spacing:.045em!important;
+ line-height:1.04!important;white-space:nowrap;color:var(--halo-strong)!important;
+}
+.studio-halo[data-studio-appearance] .workspace-wordmark b span{font-weight:700;color:var(--halo-primary)!important}
+.studio-halo[data-studio-appearance] .workspace-wordmark b small{
+ font-family:"Space Grotesk","Segoe UI",system-ui,sans-serif!important;
+ font-size:9px!important;font-weight:500!important;letter-spacing:.245em!important;
+ line-height:1.15!important;margin-top:6px!important;color:var(--halo-primary)!important;
+}
+@media(min-width:1200px){
+ .studio-halo[data-studio-appearance]:not([data-navigation-collapsed=true]) .workspace-wordmark{gap:7px!important;padding-left:2px!important;padding-right:2px!important}
+}
+@media(max-width:780px){
+ .studio-halo[data-studio-appearance] .workspace-wordmark b{font-size:13px!important}
+ .studio-halo[data-studio-appearance] .workspace-wordmark b small{font-size:8px!important;margin-top:4px!important}
+}
+@media(max-width:520px){
+ .studio-halo[data-studio-appearance] .workspace-titlebar{grid-template-columns:minmax(0,1fr) auto;gap:5px!important;padding-inline:8px!important}
+ .studio-halo[data-studio-appearance] .workspace-context{gap:3px!important}
+ .studio-halo[data-studio-appearance] .workspace-context .workspace-product{width:49px!important;min-width:49px!important;max-width:49px!important;padding:1px!important}
+ .studio-halo[data-studio-appearance] .workspace-product .workspace-product-trigger{padding:3px!important;gap:2px!important;min-height:34px!important}
+ .studio-halo[data-studio-appearance] .workspace-product .studio-project-mark{width:24px!important;height:24px!important}
+ .studio-halo[data-studio-appearance] .workspace-product .workspace-product-current{display:none}
+ .studio-halo[data-studio-appearance] .workspace-product .workspace-product-trigger>svg{width:12px!important;height:12px!important}
+ .studio-halo[data-studio-appearance] .workspace-signout,.studio-halo[data-studio-appearance] .workspace-theme-switch,.studio-halo[data-studio-appearance] .workspace-command-trigger,.studio-halo[data-studio-appearance] .workspace-help summary{width:30px!important;min-height:32px!important;padding:4px!important;flex:none}
+}
+@media(max-width:340px){
+ .studio-halo[data-studio-appearance] .workspace-wordmark b{font-size:11px!important}
+ .studio-halo[data-studio-appearance] .workspace-wordmark b small{font-size:7px!important}
+}
