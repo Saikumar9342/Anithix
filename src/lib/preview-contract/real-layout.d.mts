@@ -1,0 +1,12 @@
+export type DashboardSection='launch'|'metrics'|'content';
+export type DashboardAside='pipeline'|'accounts'|'publication'|'formats';
+export type DashboardLayout={readonly screen:'dashboard';readonly order:readonly DashboardSection[];readonly sidebar:readonly DashboardAside[]};
+export const DEFAULT_DASHBOARD_LAYOUT:DashboardLayout;
+export const LAYOUT_CONFIG:'ANITHIX_REAL_LAYOUT_CONFIG';export const LAYOUT_APPLIED:'ANITHIX_REAL_LAYOUT_APPLIED';
+export const ORBIS_LAYOUT_ORIGIN:'https://orbis.anithix.com';export const STUDIO_LAYOUT_ORIGIN:'https://studio.anithix.com';
+export function validateDashboardLayout(v:unknown):DashboardLayout;
+export function layoutConfig(nonce:string,requestId:number,layout:unknown):{type:typeof LAYOUT_CONFIG;schemaVersion:1;nonce:string;productId:'orbis';requestId:number;layout:DashboardLayout};
+export function readLayoutConfig(event:Pick<MessageEvent,'origin'|'source'|'data'>,options:{parent:Window|null;nonce:string;lastRequest?:number}):{requestId:number;layout:DashboardLayout}|null;
+export function layoutApplied(nonce:string,requestId:number):{type:typeof LAYOUT_APPLIED;schemaVersion:1;nonce:string;productId:'orbis';requestId:number};
+export function readLayoutApplied(event:Pick<MessageEvent,'origin'|'source'|'data'>,frame:Window|null,nonce:string,requestId:number|null):boolean;
+export function reorderLayout(layout:DashboardLayout,group:'order'|'sidebar',slot:string,before?:string):DashboardLayout;

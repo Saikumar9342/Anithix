@@ -1,0 +1,63 @@
+/* Studio chrome only. Product typography tokens, embedded apps and specimens remain untouched. */
+.studio-halo {
+  --studio-ui-font: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  font-family: var(--studio-ui-font);
+}
+/* Explicit legacy system-font roots and chrome controls, not the specimen content. */
+.studio-halo :is(.ui-console,.ui-reference-ready,.clab,.pw-root,.pi-root,.vb-workspace,.cw-root,.design-panel,.cloud-identity-console,.mono-identity,.rl-root,.studio-entrance,.studio-reload-loader) {
+  font-family: var(--studio-ui-font);
+}
+.studio-halo :is(button,input,select,textarea,label,summary):not(:where(.mini-app,.mini-app *,.pv,.pv *,.ui-sample,.ui-sample *,.clab-stage,.clab-stage *,.vb-spec,.vb-spec *,.design-preview,.design-preview *,.type-spec,.type-spec *,.cw-editor,.cw-editor *)) {
+  font-family: var(--studio-ui-font);
+}
+/* Keep the baseline sans inside isolated specimens; their explicit display/mono styles still win. */
+.studio-halo :is(.mini-app,.pv,.ui-sample,.clab-stage,.vb-spec,.type-spec) {
+  font-family: system-ui, sans-serif;
+}
+/* All actual Studio chrome headings opt out of legacy pixel display defaults. Specimen boundaries
+   keep their own font contracts, including intentional Jersey 15 and monospace recipes. */
+.studio-halo :is(h1,h2,h3,h4,h5,h6,.brand-display):not(:where(.mini-app,.mini-app *,.pv,.pv *,.ui-sample,.ui-sample *,.clab-stage,.clab-stage *,.vb-spec,.vb-spec *,.design-preview,.design-preview *,.type-spec,.type-spec *)) {font-family:var(--studio-ui-font) !important}
+/* Main shell and title hierarchy. Intentionally no --font-display or --font-jersey override. */
+.studio-halo .workspace-wordmark b {font-family:var(--studio-ui-font);font-weight:700;font-size:1.12rem;letter-spacing:-.035em;line-height:1.15}
+.studio-halo .workspace-wordmark small {font-family:var(--studio-ui-font);font-weight:600;letter-spacing:.14em;line-height:1.25}
+.studio-halo .reference-brand b {font-family:var(--studio-ui-font);font-weight:700;letter-spacing:.09em}
+.studio-halo .reference-brand small {font-family:var(--studio-ui-font);font-weight:500;letter-spacing:.20em}
+.studio-halo :is(.pw-page-title,.clab .lab-title,.design-head,.cw-heading,.identity-page-title,.mono-identity .admin-lead,.ui-console-heading) h1 {
+  font-family:var(--studio-ui-font) !important;
+  font-size:clamp(1.85rem,3vw,2.5rem);
+  font-weight:700;
+  letter-spacing:-.045em;
+  line-height:1.13;
+}
+.studio-halo .admin-console.mono-identity .admin-lead h1,
+.studio-halo .cloud-identity-console .identity-page-title h1 {font-size:clamp(1.85rem,3vw,2.5rem);font-weight:700;letter-spacing:-.045em;line-height:1.13}
+.studio-halo :is(.pw-content-title,.pw-workspace-v2 .pw-product-title) h2 {
+  font-family:var(--studio-ui-font);
+  font-size:clamp(1.4rem,2.1vw,1.9rem);
+  font-weight:650;
+  letter-spacing:-.035em;
+  line-height:1.2;
+}
+.studio-halo :is(.reference-sidebar-title h1,.reference-inspector-title h2,.real-disconnected h3,.identity-product-head h2,.vb-title h1,.vb-empty h2,.vb-inspector-title h2,.lab-selection-copy h2,.rl-editor-head h2,.rl-unconnected-title h2) {
+  font-family:var(--studio-ui-font) !important;
+  font-weight:650;
+  letter-spacing:-.025em;
+  line-height:1.2;
+}
+.studio-halo .vb-title h1 {font-size:clamp(1.5rem,2.5vw,1.9rem)}
+.studio-halo .real-disconnected h3 {font-size:clamp(1.45rem,2.5vw,1.85rem)}
+.studio-halo :is(.identity-page-title .brand-kicker,.identity-notice,.identity-field-group h3,.identity-field-group>label,.identity-two-fields label,.identity-preview-panel>small,.ui-panel-title>span,.pw-button,.pw-sections button,.pw-setting-group h4,.pi-button,.pi-environment-button,.pi-badge,.pi-field,.pw-module-heading h3,.pw-connection-card h3,.pi-root .pi-heading,.vb-button,.vb-icon,.vb-library-item,select option) {font-family:var(--studio-ui-font)}
+/* Authentication and actual waiting state retain their existing structure and motion. */
+.studio-halo .entrance-editorial .editorial-form h1 {font-family:var(--studio-ui-font);font-weight:700;letter-spacing:-.045em}
+.studio-halo .entrance-editorial .editorial-caption strong {font-family:var(--studio-ui-font);font-weight:700;letter-spacing:-.045em}
+.studio-halo :is(.studio-reload-wordmark,.studio-reload-center p,.studio-reload-error h1) {font-family:var(--studio-ui-font)}
+/* Existing sample heading controls still use Jersey 15; do not cascade chrome fonts into them. */
+@media(max-width:600px){
+  .studio-halo .workspace-wordmark b {font-size:1rem}
+  .studio-halo .admin-console.mono-identity .admin-lead h1,
+  .studio-halo .cloud-identity-console .identity-page-title h1 {font-size:1.8rem;line-height:1.18}
+  .studio-halo :is(.pw-page-title,.clab .lab-title,.design-head,.cw-heading,.identity-page-title,.mono-identity .admin-lead,.ui-console-heading) h1 {font-size:1.8rem;line-height:1.18}
+  .studio-halo .admin-console.mono-identity .admin-lead h1,
+.studio-halo .cloud-identity-console .identity-page-title h1 {font-size:clamp(1.85rem,3vw,2.5rem);font-weight:700;letter-spacing:-.045em;line-height:1.13}
+.studio-halo :is(.pw-content-title,.pw-workspace-v2 .pw-product-title) h2 {font-size:1.4rem}
+}

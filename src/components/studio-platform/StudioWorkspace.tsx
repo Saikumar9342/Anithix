@@ -15,7 +15,7 @@ import {CloudBrandConsole} from '@/components/brand/CloudBrandConsole';
 import '@/components/brand/studio-shell.css';
 import '@/components/brand/brand-console-polish.css';
 import {ComponentLab} from './ComponentLab';
-import {VisualBuilder} from './VisualBuilder';
+import {RealLayoutWorkspace} from './RealLayoutWorkspace';
 import {DesignSystemPanel} from './DesignSystemPanel';
 import {CodeWorkspace} from './CodeWorkspace';
 import ProjectWorkshop from './ProjectWorkshop';
@@ -26,6 +26,10 @@ import './studio-halo.css';
 import './shadcn-canvas-identity-audit.css';
 import './studio-projects-visual-audit.css';
 import './noninput-lab-audit.css';
+import '@fontsource/space-grotesk/500.css';
+import '@fontsource/space-grotesk/600.css';
+import '@fontsource/space-grotesk/700.css';
+import './studio-typography.css';
 
 const baseTabs=[{id:'canvas',label:'Canvas',icon:Monitor},{id:'builder',label:'Builder',icon:LayoutGrid},{id:'identity',label:'Identity',icon:Palette},{id:'components',label:'Components',icon:Box},{id:'design',label:'Design system',icon:Layers},{id:'projects',label:'Projects',icon:FolderKanban},{id:'code',label:'Code',icon:Code2}] as const;
 type Tab='canvas'|'builder'|'identity'|'components'|'design'|'projects'|'code'|'integrations'|'environments';
@@ -51,7 +55,7 @@ export function StudioWorkspace({projects,integrations,environments,initialTab='
  return <div className="studio-shell brand-page studio-unified studio-halo" data-studio-appearance={appearance}><header className="workspace-titlebar"><div className="workspace-wordmark"><span className="workspace-mark"><StudioFoldMark/></span><b>ANITHIX<span>.</span><small>STUDIO</small></b></div><nav role="tablist" aria-label="Studio workspace" className="workspace-tabs">{tabs.map(t=>{const Icon=t.icon;return <Button variant="ghost" size="studio" type="button" key={t.id} id={'workspace-tab-'+t.id} role="tab" aria-label={t.label} aria-selected={active===t.id} aria-controls={'workspace-panel-'+t.id} ref={el=>{refs.current[t.id]=el}} tabIndex={active===t.id?0:-1} disabled={!ownerReady&&t.id!=='canvas'} onClick={()=>changeTab(t.id)} onKeyDown={e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();moveTab(t.id,e.key)}}}><Icon size={17}/><span className="studio-tab-long">{t.label}</span><span aria-hidden="true" className="studio-tab-short">{t.id==='components'?'Lab':t.id==='design'?'Styles':t.label}</span></Button>})}</nav><div className="workspace-context"><div className="workspace-product"><ProductIcon id={product} brand={brand}/><StudioSelect label="Workspace product" value={product} onValueChange={v=>changeProduct(v as ProductId)} disabled={!ownerReady} options={PRODUCT_IDS.map(id=>({value:id,label:manifest.products[id].name}))}/></div><Button variant="ghost" size="studio" type="button" className="workspace-theme-switch" aria-label={appearance==='dark'?'Switch to light theme':'Switch to dark theme'} onClick={toggleAppearance}>{appearance==='dark'?<Sun size={17}/>:<Moon size={17}/>}<span>{appearance==='dark'?'Light theme':'Dark theme'}</span></Button><span className="workspace-security"><ShieldCheck size={16}/>{PREVIEW?'Review':ownerReady?'Owner':'Private'}</span><details className="workspace-help"><summary aria-label="Workspace help"><HelpCircle size={19}/></summary><p>UI and Identity keep independent drafts, review steps and revisions. Component recipes stay local. Select the same product across supported tools.</p></details></div></header>
  <main className="studio-shell-main brand-main admin-main workspace-main">
  <div role="tabpanel" aria-labelledby="workspace-tab-canvas" id="workspace-panel-canvas" hidden={active!=='canvas'}><UiConsole selectedProduct={product} onProductChange={changeProduct} onOpenIdentity={()=>changeTab('identity')} onOwnerStatus={setOwnerReady} workspaceActive={active==='canvas'}/></div>
- <div role="tabpanel" aria-labelledby="workspace-tab-builder" id="workspace-panel-builder" className="workspace-secondary workspace-builder" hidden={active!=='builder'}>{show('builder')&&ownerReady&&<VisualBuilder product={product}/>}</div>
+ <div role="tabpanel" aria-labelledby="workspace-tab-builder" id="workspace-panel-builder" className="workspace-secondary workspace-builder" hidden={active!=='builder'}>{show('builder')&&ownerReady&&<RealLayoutWorkspace product={product} onOpenCanvas={()=>changeTab('canvas')}/>}</div>
  <div role="tabpanel" aria-labelledby="workspace-tab-identity" id="workspace-panel-identity" className="workspace-secondary workspace-identity" hidden={active!=='identity'}>{show('identity')&&ownerReady&&(PREVIEW?<BrandConsole selectedProduct={product} onProductChange={changeProduct}/>:<CloudBrandConsole selectedProduct={product} onProductChange={changeProduct}/>)}</div>
  <div role="tabpanel" aria-labelledby="workspace-tab-components" id="workspace-panel-components" className="workspace-secondary" hidden={active!=='components'}>{show('components')&&ownerReady&&<ComponentLab/>}</div>
  <div role="tabpanel" aria-labelledby="workspace-tab-design" id="workspace-panel-design" className="workspace-secondary" hidden={active!=='design'}>{show('design')&&ownerReady&&<DesignSystemPanel selectedProduct={product}/>}</div>
