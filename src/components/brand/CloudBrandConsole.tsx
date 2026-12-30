@@ -14,7 +14,7 @@ import {ICON_KEYS,validateProduct,type BrandProduct,type BrandSnapshot} from '@/
 import * as cloud from '@/lib/firebase-brand-client';
 import {defaultManifest,CATALOG} from '@/lib/brand-manifest';
 import {ProductIcon} from './ProductVisual';
-export function CloudBrandConsole({selectedProduct,onProductChange}:{selectedProduct?:PublicId;onProductChange?:(id:PublicId)=>void}={}){
+export function CloudBrandConsole({selectedProduct,onProductChange,onOpenCanvas}:{selectedProduct?:PublicId;onProductChange?:(id:PublicId)=>void;onOpenCanvas?:()=>void}={}){
  const [user,setUser]=useState<User|null>(null),[verified,setVerified]=useState(false),[busy,setBusy]=useState(true),[ready,setReady]=useState(false),[message,setMessage]=useState('Checking configuration…'),[localId,setLocalId]=useState<PublicId>('atom'),[base,setBase]=useState(0),[products,setProducts]=useState<PublicProducts>(defaultPublicProducts),[saved,setSaved]=useState(false),[history,setHistory]=useState<BrandSnapshot[]>([]),[confirm,setConfirm]=useState(false),[mobilePane,setMobilePane]=useState<'settings'|'preview'>('settings');
  const [section,setSection]=useState<IdentitySection>('details');
  const id=selectedProduct??localId;const setId=(key:PublicId)=>{setLocalId(key);onProductChange?.(key)};
@@ -95,7 +95,7 @@ export function CloudBrandConsole({selectedProduct,onProductChange}:{selectedPro
      </div>
     </section>
     <aside className="identity-preview-panel" aria-label="Identity specimen">
-     <IdentityBoard id={id} brand={brand} description={p.description}/>
+     <IdentityBoard id={id} brand={brand} description={p.description} onOpenCanvas={onOpenCanvas}/>
     </aside>
    </div>
    <section className="identity-version-history" aria-label="Brand version history"><div className="identity-history-head"><History size={18}/><div><h2>Version history</h2><p>Immutable published revisions. Restore a version into a new draft.</p></div></div>{history.length?history.map(v=><div className="version-row" key={v.revision}><strong>Revision {v.revision}</strong><span>{new Date(v.publishedAt).toLocaleString()}</span><Button variant="outline" size="studio" type="button" className="brand-secondary" disabled={busy} onClick={()=>{setProducts(validatePublicProducts(v.products));setSaved(false);setConfirm(false);setMessage('Restored as a new unsaved draft.')}}>Restore as draft</Button></div>):<p>No previous revisions available.</p>}</section>

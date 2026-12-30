@@ -10,7 +10,7 @@ const sections=[{id:'details',label:'Details',icon:ScanLine},{id:'icon',label:'A
 export function IdentitySections({section,onChange}:{section:IdentitySection;onChange:(v:IdentitySection)=>void}){
  return <div className="identity-section-nav" role="group" aria-label="Identity sections">{sections.map(({id,label,icon:Icon})=><Button key={id} variant="ghost" size="studio" type="button" aria-pressed={section===id} onClick={()=>onChange(id)}><Icon size={16}/><span>{label}</span></Button>)}</div>
 }
-export function IdentityBoard({id,brand,description,local=false}:{id:ProductId;brand:Brand;description:string;local?:boolean}){
+export function IdentityBoard({id,brand,description,local=false,onOpenCanvas}:{id:ProductId;brand:Brand;description:string;local?:boolean;onOpenCanvas?:()=>void}){
  const colors=[{label:'Primary',value:brand.theme.primary},{label:'Accent',value:brand.theme.accent},{label:'Canvas',value:brand.theme.background}];
  return <section className="identity-board" aria-label="Current identity draft">
  <header><div><span className="identity-board-index">01 / BRAND BOARD</span><h2>Identity in focus</h2></div><span className="identity-board-pill"><i/> {local?'Local draft':'Draft preview'}</span></header>
@@ -22,6 +22,6 @@ export function IdentityBoard({id,brand,description,local=false}:{id:ProductId;b
  </div>
  <div className="identity-board-colors">{colors.map(({label,value})=><div key={label}><span className="identity-board-swatch" style={{backgroundColor:value}}/><span><b>{label}</b><code>{value.toUpperCase()}</code></span></div>)}</div>
  <div className="identity-board-type"><span className="identity-board-type-sample" style={{fontFamily:brand.headingFont==='system'?'system-ui':undefined}}>Aa</span><div><strong>{brand.headingFont==='system'?'System sans':'Jersey 15'}</strong><small>Heading style · {brand.theme.motion==='off'?'Reduced motion':'Standard motion'}</small></div><span>TYPE / 01</span></div>
- <p className="identity-board-note"><CircleHelp size={15}/> {local?'This local brand board uses your local draft. It does not change any published identity.':'This board reflects your current draft. Open Canvas to preview the real connected application.'}</p>
+ <div className="identity-board-footer"><p className="identity-board-note"><CircleHelp size={15}/> {local?'This local brand board uses your local draft. It does not change any published identity.':'This board reflects your current draft. Open Canvas to preview the real connected application.'}</p>{onOpenCanvas&&<Button type="button" variant="outline" size="studio" onClick={onOpenCanvas} className="identity-board-open">Open Canvas <ArrowUpRight size={14}/></Button>}</div>
  </section>
 }
