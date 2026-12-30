@@ -1,0 +1,203 @@
+/* Atelier Studio: obsidian, champagne gold and warm stone. All chrome is scoped
+   to Studio; iframe documents, product identity and specimen tokens remain independent. */
+.studio-halo[data-studio-appearance=light] {
+  --halo-bg:#eae4d9; --halo-sidebar:#e0d6c6; --halo-card:#f5efe3; --halo-control:#e8dfcf;
+  --halo-border:#c8bba5; --halo-divider:#d7cbb9; --halo-fg:#41341f; --halo-muted:#665337;
+  --halo-strong:#312416; --halo-selected:#e0cba4; --halo-primary:#815410; --halo-ink:#fff9ed;
+  --atelier-stage:#ded0b9; --atelier-dot:#bba78a; --atelier-active:#ecd8ab; --atelier-active-fg:#64410a;
+  --atelier-shadow:0 12px 32px #5a3c1c17; --atelier-focus:#815410;
+}
+.studio-halo[data-studio-appearance=dark] {
+  --halo-bg:#141310; --halo-sidebar:#1c1915; --halo-card:#24211c; --halo-control:#302b23;
+  --halo-border:#5a4d38; --halo-divider:#3a3328; --halo-fg:#ece4d4; --halo-muted:#b9ab94;
+  --halo-strong:#fff6e2; --halo-selected:#453723; --halo-primary:#e2bb75; --halo-ink:#2c2110;
+  --atelier-stage:#191713; --atelier-dot:#443a2b; --atelier-active:#453723; --atelier-active-fg:#f0ce8e;
+  --atelier-shadow:0 12px 32px #0000004d; --atelier-focus:#e2bb75;
+}
+.studio-halo[data-studio-appearance] {
+  --work-bg:var(--halo-bg);--work-panel:var(--halo-card);--work-line:var(--halo-divider);--work-muted:var(--halo-muted);--work-accent:var(--halo-primary);
+  --glass-bg:var(--halo-bg);--glass-panel:var(--halo-card);--glass-control:var(--halo-control);--glass-hairline:var(--halo-divider);--glass-text:var(--halo-fg);--glass-muted:var(--halo-muted);--glass-accent:var(--halo-primary);
+  --shell-bg:var(--halo-bg);--shell-panel:var(--halo-card);--shell-card:var(--halo-control);--shell-border:var(--halo-divider);--shell-muted:var(--halo-muted);--shell-cyan:var(--halo-primary);
+  --studio-sh-ring:var(--atelier-focus);background:var(--halo-bg)!important;color:var(--halo-fg)!important;
+}
+.studio-halo[data-studio-appearance] .workspace-titlebar {
+  background:linear-gradient(160deg,var(--halo-sidebar),var(--halo-bg))!important;
+  border-color:var(--halo-border)!important;
+}
+.studio-halo[data-studio-appearance] .workspace-wordmark small {color:var(--halo-primary)!important}
+.studio-halo[data-studio-appearance] .workspace-tabs button[aria-selected=true] {
+ background:var(--atelier-active)!important;color:var(--atelier-active-fg)!important;
+ box-shadow:inset 3px 0 0 var(--halo-primary),0 2px 7px #4d331710!important;
+}
+.studio-halo[data-studio-appearance] .workspace-tabs button[aria-selected=true] svg{color:var(--atelier-active-fg)!important}
+.studio-halo[data-studio-appearance] .workspace-product,
+.studio-halo[data-studio-appearance] .workspace-theme-switch{background:var(--halo-card)!important;border-color:var(--halo-border)!important;box-shadow:none!important}
+.studio-halo[data-studio-appearance] .uc-toolbar{background:var(--halo-card)!important;border-color:var(--halo-border)!important}
+.studio-halo[data-studio-appearance] .uc-heading>span{color:var(--halo-primary);letter-spacing:.12em}
+.studio-halo[data-studio-appearance] .uc-heading h1{color:var(--halo-strong);font-size:clamp(23px,2vw,30px)}
+.studio-halo[data-studio-appearance] .uc-modes{background:var(--halo-control);border:1px solid var(--halo-border);border-radius:14px}
+.studio-halo[data-studio-appearance] .uc-modes button[aria-pressed=true]{background:var(--halo-primary)!important;border-color:var(--halo-primary)!important;color:var(--halo-ink)!important;box-shadow:0 3px 10px #3c2e1020}
+.studio-halo[data-studio-appearance] .uc-modes button[aria-pressed=true] :is(b,small,svg){color:var(--halo-ink)!important}
+.studio-halo[data-studio-appearance] .uc-stage span[data-active=true]{color:var(--halo-primary)}
+.studio-halo[data-studio-appearance] .ui-reference-ready {
+ --ref-bg:var(--halo-bg);--ref-panel:var(--halo-card);--ref-ink:var(--halo-fg);--ref-muted:var(--halo-muted);--ref-line:var(--halo-divider);--ref-cyan:var(--halo-primary);
+ background:var(--halo-bg)!important;color:var(--halo-fg)!important;border-color:var(--halo-border)!important;box-shadow:var(--atelier-shadow)!important;border-radius:16px!important;
+}
+.studio-halo[data-studio-appearance] .ui-reference-ready :is(.reference-top,.reference-canvas-toolbar,.reference-versionbar,.reference-footer,.reference-mobile-toolbar,.ui-canvas-foot) {
+ background:var(--halo-card)!important;color:var(--halo-fg)!important;border-color:var(--halo-divider)!important;
+}
+.studio-halo[data-studio-appearance] .ui-reference-ready :is(.ui-product-tree,.ui-inspector) {
+ background:var(--halo-card)!important;color:var(--halo-fg)!important;border-color:var(--halo-border)!important;
+}
+.studio-halo[data-studio-appearance] .ui-reference-ready :is(.reference-sync,.reference-action,.reference-icon,.ui-toggle,.ui-mobile-pane-switch,.reference-search,.real-preview-toolbar,.reference-frame-address,.variant-trigger,.variant-default,.variant-grid button,.studio-preset-grid button,.studio-capability-link,.ui-adapter-note){
+ background:var(--halo-card)!important;color:var(--halo-fg)!important;border-color:var(--halo-border)!important;
+}
+.studio-halo[data-studio-appearance] .ui-reference-ready .ui-canvas{background:var(--halo-bg)!important;color:var(--halo-fg)!important}
+.studio-halo[data-studio-appearance] .ui-reference-ready .ui-canvas-stage {
+ background-color:var(--atelier-stage)!important;
+ background-image:radial-gradient(ellipse at 48% 18%,color-mix(in srgb,var(--halo-card) 55%,transparent),transparent 72%),radial-gradient(circle,var(--atelier-dot) 1px,transparent 1px)!important;
+ background-size:auto,18px 18px!important;border-color:var(--halo-divider)!important;
+}
+.studio-halo[data-studio-appearance] .ui-reference-ready .real-preview{border-color:var(--halo-border)!important;box-shadow:var(--atelier-shadow)!important;border-radius:13px!important}
+.studio-halo[data-studio-appearance] .ui-reference-ready .reference-frame-address>div{background:var(--halo-control)!important;border-color:var(--halo-border)!important;color:var(--halo-muted)!important}
+.studio-halo[data-studio-appearance] .ui-reference-ready :is(.reference-frame-address>div svg,.ui-canvas-foot span){color:var(--halo-muted)!important}
+.studio-halo[data-studio-appearance] .ui-reference-ready .ui-product-tree .ui-product-picker button[aria-pressed=true],
+.studio-halo[data-studio-appearance] .ui-reference-ready .ui-product-tree .ui-product-picker button[aria-pressed=true]:hover{
+ background:var(--atelier-active)!important;color:var(--atelier-active-fg)!important;border-color:var(--halo-border)!important;box-shadow:inset 3px 0 0 var(--halo-primary)!important;
+}
+.studio-halo[data-studio-appearance] .ui-reference-ready .ui-product-tree .ui-product-picker button[aria-pressed=true] :is(b,small,.reference-product-badge){color:var(--atelier-active-fg)!important}
+.studio-halo[data-studio-appearance] .ui-reference-ready .ui-product-tree .studio-link-progress i{background:var(--halo-primary)!important}
+.studio-halo[data-studio-appearance] .ui-reference-ready :is(.reference-inspector-header h2,.reference-inspector-header strong,.studio-section-title strong,.studio-control-title strong,.reference-identity-heading,.reference-product-tree h2){color:var(--halo-strong)!important}
+.studio-halo[data-studio-appearance] .ui-reference-ready .ui-inspector :where(h1,h2,h3,h4,strong,b,p,small,label,summary,span){color:var(--halo-fg)!important}
+.studio-halo[data-studio-appearance] .ui-reference-ready .ui-inspector :where(svg,small,.ui-muted,.variant-help){color:var(--halo-muted)!important}
+.studio-halo[data-studio-appearance] .ui-reference-ready :is(.ui-property-tabs button[aria-pressed=true],.variant-grid button[aria-pressed=true],.studio-preset-grid button[aria-pressed=true]){
+ background:var(--atelier-active)!important;color:var(--atelier-active-fg)!important;border-color:var(--halo-primary)!important;
+}
+.studio-halo[data-studio-appearance] .ui-reference-ready :is(.ui-property-tabs button[aria-pressed=true],.variant-grid button[aria-pressed=true],.studio-preset-grid button[aria-pressed=true]) :is(b,strong,span,svg){color:var(--atelier-active-fg)!important}
+.studio-halo[data-studio-appearance] .ui-reference-ready :is(.ui-toggle button[aria-pressed=true],.ui-mobile-pane-switch button[aria-pressed=true],.ui-device-switch button[aria-pressed=true],.reference-live.connected,.reference-publish:not(:disabled),.brand-primary:not(:disabled)){
+ background:var(--halo-primary)!important;color:var(--halo-ink)!important;border-color:var(--halo-primary)!important;
+}
+.studio-halo[data-studio-appearance] .ui-reference-ready :is(.reference-publish:disabled,.brand-primary:disabled){background:var(--halo-control)!important;color:var(--halo-muted)!important;border-color:var(--halo-divider)!important}
+.studio-halo[data-studio-appearance] .ui-reference-ready :is(.reference-search input,.ui-inspector input)::placeholder{color:var(--halo-muted)!important;opacity:1}
+.studio-halo[data-studio-appearance] .ui-reference-ready .reference-action:hover:not(:disabled){background:var(--halo-control)!important;color:var(--halo-strong)!important}
+.studio-halo[data-studio-appearance] .ui-reference-ready .reference-live.connected :is(span,svg){color:var(--halo-ink)!important}
+.studio-halo[data-studio-appearance] :is(.workspace-secondary,.studio-entrance){background:var(--halo-bg)!important;color:var(--halo-fg)!important}
+.studio-halo[data-studio-appearance] .clab-workbench-v3 :is(.clab-catalog,.lab-top,.lab-selection,.lab-recipes,.clab-recipe,.lab-controls,.clab-panel-head,.clab-export-details summary,.clab-width){
+ background:var(--halo-card)!important;border-color:var(--halo-divider)!important;color:var(--halo-fg)!important;
+}
+.studio-halo[data-studio-appearance] .clab-workbench-v3 :is(.clab-catalog-item[aria-current=true],.clab-recipe[aria-pressed=true]){background:var(--atelier-active)!important;border-color:var(--halo-border)!important;color:var(--atelier-active-fg)!important}
+.studio-halo[data-studio-appearance] .clab-workbench-v3 :is(.clab-catalog-item[aria-current=true],.clab-recipe[aria-pressed=true]) :is(b,span,small,svg){color:var(--atelier-active-fg)!important}
+.studio-halo[data-studio-appearance] .clab-workbench-v3 .clab-canvas{background-color:var(--atelier-stage)!important;background-image:radial-gradient(ellipse at 45% 30%,var(--halo-card),transparent 75%),radial-gradient(circle,var(--atelier-dot) 1px,transparent 1px)!important}
+.studio-halo[data-studio-appearance] .clab-workbench-v3 .clab-btn.primary{background:var(--halo-primary)!important;color:var(--halo-ink)!important;border-color:var(--halo-primary)!important}
+.studio-halo[data-studio-appearance] .cloud-identity-console .identity-editor .identity-fields,
+.studio-halo[data-studio-appearance] .cloud-identity-console :is(.identity-preview-panel,.identity-revision){background:var(--halo-card)!important;border-color:var(--halo-border)!important;color:var(--halo-fg)!important}
+.studio-halo[data-studio-appearance] .pw-root :is(.pw-main,.pw-sidebar,.pw-row[aria-pressed=false],.pi-panel){background:var(--halo-card)!important;border-color:var(--halo-divider)!important;color:var(--halo-fg)!important}
+.studio-halo[data-studio-appearance] .pw-root .pw-row[aria-pressed=true]{background:var(--atelier-active)!important;border-color:var(--halo-primary)!important;color:var(--atelier-active-fg)!important}
+.studio-halo[data-studio-appearance] .pw-root .pw-row[aria-pressed=true] :is(b,strong,small,span,svg){color:var(--atelier-active-fg)!important}
+.studio-halo[data-studio-appearance] :is(.pw-root,.cloud-identity-console,.design-panel,.code-workspace,.rl-root,.vb-workspace) :is(.pw-primary,.pi-primary,.brand-primary,.design-primary,[data-slot=button][data-variant=default]):not(:disabled):not(:where(.design-preview *,.vb-spec *,.mini-app *)){
+ background:var(--halo-primary)!important;color:var(--halo-ink)!important;border-color:var(--halo-primary)!important;
+}
+.studio-halo[data-studio-appearance] .studio-entrance .entrance-signin:not(:disabled){background:var(--halo-primary)!important;color:var(--halo-ink)!important;border-color:var(--halo-primary)!important}
+.studio-halo[data-studio-appearance] :is(.workspace-tabs button,.uc-modes button,.reference-action,.reference-icon,.studio-panel-toggle):focus-visible{outline:2px solid var(--atelier-focus)!important;outline-offset:2px!important}
+@media(min-width:1200px){
+ .studio-halo[data-studio-appearance] .workspace-titlebar{box-shadow:inset -1px 0 0 var(--halo-border)!important}
+ .studio-halo[data-studio-appearance] .workspace-tabs button {min-height:46px;border-radius:10px}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .ui-reference-ready{margin:12px 12px 14px}
+}
+@media(prefers-reduced-motion:reduce){.studio-halo[data-studio-appearance] :is(.workspace-tabs button,.uc-modes button,.reference-action){transition:none!important}}
+
+
+/* Give each work surface a clear depth level instead of a white or black slab. */
+.studio-halo[data-studio-appearance] .clab-workbench-v3 :is(.lab-topbar,.lab-selection-head,.lab-recipe-gallery,.clab-preview-panel,.lab-footer){
+ background:var(--halo-card)!important;color:var(--halo-fg)!important;border-color:var(--halo-divider)!important;
+}
+.studio-halo[data-studio-appearance] .clab-workbench-v3 :is(.clab-width button[aria-pressed=true],.lab-width button[aria-pressed=true]){
+ background:var(--halo-primary)!important;color:var(--halo-ink)!important;border-color:var(--halo-primary)!important
+}
+.studio-halo[data-studio-appearance] .ui-reference-ready .real-disconnected{
+ background:var(--halo-card)!important;border:1px solid var(--halo-border)!important;border-radius:15px!important;color:var(--halo-fg)!important;box-shadow:var(--atelier-shadow)!important;
+}
+.studio-halo[data-studio-appearance] .ui-reference-ready .real-disconnected :is(h3,p){color:var(--halo-fg)!important}
+.studio-halo[data-studio-appearance] .ui-reference-ready .real-disconnected a{background:var(--halo-primary)!important;color:var(--halo-ink)!important;border-color:var(--halo-primary)!important}
+.studio-halo[data-studio-appearance] .workspace-titlebar .workspace-product [data-slot=select-trigger]{color:var(--halo-fg)!important}
+.studio-halo[data-studio-appearance] .workspace-titlebar :is(.workspace-tabs button,.workspace-theme-switch,.studio-panel-toggle,.workspace-product),.studio-halo[data-studio-appearance] .ui-reference-ready :is(.reference-action,.reference-icon,.ui-toggle button,.reference-publish,.ui-product-picker button,.ui-device-switch button){transition-property:box-shadow!important}
+
+
+/* Atelier workspace: a compact command bar with independent, floating tools.
+   Keep existing keyboard, scroll regions, panel toggles and editor functions. */
+.studio-halo[data-studio-appearance]{
+ background:radial-gradient(ellipse at 11% 0%,color-mix(in srgb,var(--halo-primary) 5%,var(--halo-bg)),var(--halo-bg) 45%)!important;
+}
+.studio-halo[data-studio-appearance] .workspace-wordmark .workspace-mark{
+ border:1px solid var(--halo-border)!important;box-shadow:0 4px 15px #0002;
+}
+.studio-halo[data-studio-appearance] .workspace-tabs button[aria-selected=true]{
+ border:1px solid color-mix(in srgb,var(--halo-primary) 28%,var(--halo-border))!important;
+ box-shadow:inset 3px 0 0 var(--halo-primary),0 3px 12px #0001!important;
+}
+.studio-halo[data-studio-appearance] .workspace-tabs button:not([aria-selected=true]){border:1px solid transparent}
+.studio-halo[data-studio-appearance] .uc-modes button[aria-pressed=true]{
+ background:var(--halo-primary)!important;box-shadow:inset 0 1px 0 #fff3,0 4px 12px #0002!important;
+}
+.studio-halo[data-studio-appearance] .ui-reference-ready .reference-live.connected{
+ background:var(--atelier-active)!important;color:var(--atelier-active-fg)!important;border:1px solid var(--halo-primary)!important;
+}
+.studio-halo[data-studio-appearance] .ui-reference-ready .reference-live.connected :is(span,svg){color:var(--atelier-active-fg)!important}
+.studio-halo[data-studio-appearance] .ui-reference-ready .reference-sidebar-title h1,
+.studio-halo[data-studio-appearance] .ui-reference-ready .reference-inspector-header h2{letter-spacing:-.035em;font-size:17px}
+.studio-halo[data-studio-appearance] .ui-reference-ready .ui-inspector .ui-property-tabs{
+ background:var(--halo-control)!important;padding:4px!important;gap:3px;border:1px solid var(--halo-divider)!important;border-radius:10px;margin-block:10px;
+}
+.studio-halo[data-studio-appearance] .ui-reference-ready .ui-inspector .ui-property-tabs button{border-radius:6px}
+.studio-halo[data-studio-appearance] .ui-reference-ready .ui-inspector .ui-property-tabs button[aria-pressed=true]{
+ box-shadow:inset 0 -2px 0 var(--halo-primary)!important;background:var(--atelier-active)!important;
+}
+.studio-halo[data-studio-appearance] .ui-reference-ready .reference-search{border-radius:9px!important}
+.studio-halo[data-studio-appearance] .ui-reference-ready .reference-publish:not(:disabled){box-shadow:inset 0 1px 0 #fff4,0 3px 10px #0002}
+@media(min-width:1200px){
+ .studio-halo[data-studio-appearance].studio-unified[data-navigation-collapsed=false]{grid-template-columns:190px minmax(0,1fr)}
+ .studio-halo[data-studio-appearance] .workspace-titlebar{padding:18px 11px 14px!important}
+ .studio-halo[data-studio-appearance] .workspace-wordmark{padding-bottom:16px!important}
+ .studio-halo[data-studio-appearance] .workspace-tabs{gap:4px}
+ .studio-halo[data-studio-appearance] .workspace-tabs button{min-height:43px;padding-inline:10px!important}
+ .studio-halo[data-studio-appearance] .uc-toolbar{margin:12px 14px 0;padding:9px 14px;border:1px solid var(--halo-border)!important;border-radius:14px;box-shadow:0 3px 16px #0001}
+ .studio-halo[data-studio-appearance] .uc-heading h1{margin:2px 0;line-height:1;font-size:26px}
+ .studio-halo[data-studio-appearance] .uc-modes{border-radius:11px;padding:3px}
+ .studio-halo[data-studio-appearance] .uc-modes button{min-height:42px;padding:6px 11px}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .ui-reference-ready{
+  margin:10px 14px 12px!important;border:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;gap:8px;
+ }
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-top{
+  border:1px solid var(--halo-border)!important;border-radius:12px!important;padding:6px 10px!important;
+ }
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-workbench{gap:9px;overflow:hidden}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-workbench[data-focus-canvas=false][data-products-collapsed=false][data-inspector-collapsed=false]{grid-template-columns:minmax(180px,16%) minmax(0,1fr) minmax(245px,22%)!important}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-workbench :is(.ui-product-tree,.ui-inspector,.ui-canvas){
+  border:1px solid var(--halo-border)!important;border-radius:14px!important;box-shadow:0 3px 16px #0001;
+ }
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-workbench .ui-product-tree{padding:13px 9px 10px!important}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-workbench .ui-inspector{padding:14px 12px!important}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-workbench .ui-canvas{overflow:hidden}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-footer{border:0!important;background:transparent!important;padding:3px 7px!important}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .ui-canvas-stage{padding:16px 12px}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-canvas-toolbar{padding:8px 10px!important}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-versionbar{padding:5px 10px!important}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .ui-canvas-foot{padding:5px 10px!important}
+}
+@media(prefers-reduced-motion:no-preference){
+ .studio-halo[data-studio-appearance] .workspace-tabs button[aria-selected=true] svg{animation:atelier-icon-in .22s ease-out both}
+ @keyframes atelier-icon-in{from{transform:scale(.91);opacity:.72}to{transform:scale(1);opacity:1}}
+}
+
+@media(min-width:1101px){
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .ui-product-tree .ui-product-picker button{
+  display:grid!important;grid-template-columns:32px minmax(0,1fr) auto;grid-template-rows:auto auto;gap:2px 7px!important;align-items:center;min-height:49px;padding:7px 6px!important;
+ }
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .ui-product-picker button> :first-child{grid-column:1;grid-row:1/3;align-self:center}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .ui-product-picker button>span:nth-child(2){display:contents}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .ui-product-picker button>span:nth-child(2) b{grid-column:2;grid-row:1;min-width:0}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .ui-product-picker button>span:nth-child(2) small{grid-column:2/-1;grid-row:2;min-width:0}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .ui-product-picker button>.reference-product-badge{grid-column:3;grid-row:1;justify-self:end;font-size:8px!important}
+}
+.studio-halo[data-studio-appearance=dark] .workspace-wordmark .workspace-mark{border-color:#746244!important}
+
