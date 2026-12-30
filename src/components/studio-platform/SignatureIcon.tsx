@@ -7,6 +7,8 @@ import './signature-loaders.css';
 import './signature-icons.css';
 import './orbis-aperture-motion.css';
 import {OrbisApertureMotion} from './OrbisApertureMotion';
+import OrbisOrbitMotion from './OrbisOrbitMotion';
+import './orbis-selected-motion.css';
 const SIGNATURES={
  anithix:{label:'Anithix',loader:'converge'},
  atom:{label:'Atom',loader:'orbit'},
@@ -22,10 +24,10 @@ const keyOf=(id:string):Key|null=>Object.hasOwn(SIGNATURES,id)?id as Key:null;
 const path=(id:Key,format:'svg'|'png',aperture=false)=>'/signature-icons/'+(id==='orbis'&&aperture?'orbis-aperture':id)+'.'+format;
 export function SignatureLoader({id,reduced=false,label='Loading…',aperture=false}:{id:string;reduced?:boolean;label?:string;aperture?:boolean}){
  const key=keyOf(id);if(!key)return null;
- return <span className="anx-loader" role="status" data-loader={SIGNATURES[key].loader} data-motion={reduced?'reduced':'standard'}><span className="anx-loader__visual" data-aperture={key==='orbis'&&aperture} aria-hidden="true">{key==='orbis'&&aperture?<OrbisApertureMotion/>:<img alt="" src={path(key,'svg',aperture)}/>}</span><span className="anx-loader__status">{label}</span></span>;
+ return <span className="anx-loader" role="status" data-loader={SIGNATURES[key].loader} data-motion={reduced?'reduced':'standard'}><span className="anx-loader__visual" data-aperture={key==='orbis'&&aperture} data-logo-motion={key==='orbis'} aria-hidden="true">{key==='orbis'?(aperture?<OrbisApertureMotion/>:<span className="orbis-selected-mark-motion"><img alt="" src={path(key,'png',false)}/></span>):<img alt="" src={path(key,'svg',aperture)}/>}</span><span className="anx-loader__status">{label}</span></span>;
 }
-export function SignatureIcon({id,onUse,disabled=false,reduced=false}:{id:string;onUse:(png:string,modernTypography?:boolean)=>void;disabled?:boolean;reduced?:boolean}){
- const key=keyOf(id),[working,setWorking]=useState(false),[message,setMessage]=useState(''),[loading,setLoading]=useState(false),[aperture,setAperture]=useState(id==='orbis');
+export function SignatureIcon({id,onUse,disabled=false,reduced=false,currentOrbit=false}:{id:string;onUse:(png:string,modernTypography?:boolean)=>void;disabled?:boolean;reduced?:boolean;currentOrbit?:boolean}){
+ const key=keyOf(id),[working,setWorking]=useState(false),[message,setMessage]=useState(''),[loading,setLoading]=useState(false),[aperture,setAperture]=useState(id==='orbis'),[showCurrent,setShowCurrent]=useState(false);
  if(!key||key==='anithix')return null;
  async function select(modernTypography=false){
   if(!key||working||disabled)return;setWorking(true);setMessage('');
@@ -41,6 +43,7 @@ export function SignatureIcon({id,onUse,disabled=false,reduced=false}:{id:string
   <div className="signature-heading"><span className="signature-mark"><img src={path(key,'svg',aperture)} alt={SIGNATURES[key].label+' signature icon'}/></span><div><strong>{key==='orbis'&&aperture?'Aperture · Orbis':'Signature icon'}</strong><small>Original vector mark · Anithix collection</small></div></div>
   {key==='orbis'&&<div className="signature-variants" role="group" aria-label="Orbis icon designs">{[true,false].map(v=><Button key={String(v)} variant="outline" size="studio" type="button" aria-pressed={aperture===v} disabled={working||disabled} onClick={()=>{setAperture(v);setMessage('')}}><img src={path(key,'svg',v)} alt=""/>{v?'Aperture':'Original orbit'}</Button>)}</div>}
   <div className="signature-actions"><Button variant="outline" size="studio" type="button" className="brand-secondary" disabled={working||disabled} onClick={()=>select(false)}><Sparkles size={14}/> {working?'Checking…':'Use in draft'}</Button>{key==='orbis'&&aperture&&<Button type="button" variant="default" size="studio" className="brand-primary" disabled={working||disabled} onClick={()=>select(true)}>Use icon + modern type</Button>}<a href={path(key,'svg',aperture)} download><Download size={14}/> SVG</a><Button variant="ghost" size="studio" type="button" className="signature-text" aria-pressed={loading} onClick={()=>setLoading(v=>!v)}>{loading?'Hide motion':'Preview motion'}</Button></div>
+  {currentOrbit&&key==="orbis"&&<><Button variant="ghost" size="studio" type="button" aria-pressed={showCurrent} onClick={()=>setShowCurrent(v=>!v)}>{showCurrent?"Hide current icon motion":"Preview current orbit motion"}</Button>{showCurrent&&<div className="signature-motion" data-motion={reduced?"reduced":"standard"} role="status"><OrbisOrbitMotion/><small>Current orbit logo · real Orbis loading animation</small></div>}</>}
   {loading&&<div className="signature-motion"><SignatureLoader id={key} reduced={reduced} aperture={aperture} label="Loading animation preview"/></div>}
   {message&&<p className="signature-message" role="status">{message}</p>}
   <details className="signature-library"><summary>Explore the full icon family</summary><div>{(Object.keys(SIGNATURES) as Key[]).map(i=><a key={i} href={path(i,'svg')} download title={'Download '+SIGNATURES[i].label+' SVG'}><img src={path(i,'svg')} alt=""/><span>{SIGNATURES[i].label}</span></a>)}</div><small>SVG source is downloadable. App identity uses compatible, verified PNG copies. Loading effects are proposals until each runtime integrates them.</small></details>

@@ -1,0 +1,13 @@
+/* Animate the published logo itself, retaining uploaded artwork. */
+.orbis-orbit-motion,.orbis-selected-mark-motion{width:76px;height:76px;display:grid;place-items:center;position:relative;isolation:isolate;transform-origin:center;animation:orbis-mark-settle 2.15s cubic-bezier(.22,.72,.25,1) infinite;filter:drop-shadow(0 5px 12px #0002)}
+.orbis-orbit-motion .orbit-light{stroke-dasharray:19 81;stroke-dashoffset:100;animation:orbis-light-pass 2.15s cubic-bezier(.33,.02,.32,1) infinite;opacity:0}
+.orbis-orbit-motion .orbit-satellite{transform-origin:24.2px 15.4px;animation:orbis-satellite 2.15s cubic-bezier(.16,1,.3,1) infinite;opacity:0}
+.orbis-selected-mark-motion>img,.orbis-selected-mark-motion>svg{display:block;width:76px!important;height:76px!important;object-fit:contain;border-radius:17px!important}
+.orbis-selected-mark-motion:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:17px;box-shadow:inset 0 0 0 1px #fff6;animation:orbis-mark-sheen 2.15s ease-in-out infinite}
+@keyframes orbis-mark-settle{0%,100%{transform:scale(.97);filter:drop-shadow(0 4px 9px #0002)}30%,70%{transform:scale(1);filter:drop-shadow(0 7px 15px #0003)}}
+@keyframes orbis-light-pass{0%,8%{stroke-dashoffset:100;opacity:0}19%{opacity:.85}59%{stroke-dashoffset:0;opacity:.85}72%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes orbis-satellite{0%,45%{transform:scale(.9);opacity:0}58%{transform:scale(1.22);opacity:1}72%{transform:scale(1);opacity:.9}100%{transform:scale(1);opacity:0}}
+@keyframes orbis-mark-sheen{0%,100%{opacity:0}40%{opacity:.75}70%{opacity:.15}}
+:is([data-motion=reduced],[data-brand-motion=reduced],[data-ui-motion=reduced],[data-ui-loading-style=static]) :is(.orbis-orbit-motion,.orbis-orbit-motion *,.orbis-selected-mark-motion,.orbis-selected-mark-motion:after){animation:none!important;transform:none!important}
+:is([data-motion=reduced],[data-brand-motion=reduced],[data-ui-motion=reduced],[data-ui-loading-style=static]) :is(.orbit-light,.orbit-satellite,.orbis-selected-mark-motion:after){opacity:0!important}
+@media(prefers-reduced-motion:reduce){.orbis-orbit-motion,.orbis-orbit-motion *,.orbis-selected-mark-motion,.orbis-selected-mark-motion:after{animation:none!important;transform:none!important}.orbit-light,.orbit-satellite,.orbis-selected-mark-motion:after{opacity:0!important}}

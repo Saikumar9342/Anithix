@@ -51,3 +51,5 @@
 .anx-loader[data-motion="reduced"] .anx-loader__visual::before,.anx-loader[data-motion="reduced"] .anx-loader__visual::after{animation:none!important;transform:none!important;opacity:1!important}
 
 .anx-loader__visual[data-aperture=true]::before,.anx-loader__visual[data-aperture=true]::after{display:none;animation:none!important}
+
+.anx-loader__visual[data-logo-motion=true]::before,.anx-loader__visual[data-logo-motion=true]::after{display:none;animation:none!important}
