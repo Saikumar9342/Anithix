@@ -36,3 +36,35 @@
 
 /* Theme-aware, restrained scrollbars on these independent panels. */
 .studio-halo .unified-canvas[data-editor-mode=design] :is(.ui-product-picker,.ui-product-tree,.ui-inspector,.ui-canvas-stage){scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--halo-muted) 55%,transparent) transparent}
+
+/* Products navigation is Studio chrome, not a product-themed surface. Keep text
+   readable in every selection, hover and focus state using the Studio palette. */
+.studio-halo .ui-reference-ready .ui-product-tree .ui-product-picker button{color:var(--halo-fg)!important}
+.studio-halo .ui-reference-ready .ui-product-tree .ui-product-picker button b{color:var(--halo-strong)!important;font-size:13px;font-weight:650}
+.studio-halo .ui-reference-ready .ui-product-tree .ui-product-picker button>span:nth-child(2) small{color:var(--halo-muted)!important;font-size:11px;letter-spacing:0}
+.studio-halo .ui-reference-ready .ui-product-tree .ui-product-picker .reference-product-badge{color:var(--halo-muted)!important;font-size:9px;letter-spacing:.025em}
+.studio-halo .ui-reference-ready .ui-product-tree .ui-product-picker button[aria-pressed=false]:hover{background:var(--halo-control)!important;color:var(--halo-strong)!important}
+.studio-halo .ui-reference-ready .ui-product-tree .ui-product-picker button[aria-pressed=true],.studio-halo .ui-reference-ready .ui-product-tree .ui-product-picker button[aria-pressed=true]:hover{background:#242424!important;color:#fff!important;box-shadow:inset 2px 0 0 #fff}
+.studio-halo .ui-reference-ready .ui-product-tree .ui-product-picker button[aria-pressed=true] b{color:#fff!important}
+.studio-halo .ui-reference-ready .ui-product-tree .ui-product-picker button[aria-pressed=true]>span:nth-child(2) small,.studio-halo .ui-reference-ready .ui-product-tree .ui-product-picker button[aria-pressed=true] .reference-product-badge{color:#d8d8d8!important}
+.studio-halo .ui-reference-ready .ui-product-tree :is(.reference-legend,.reference-legend span,.studio-connection-summary>div:first-child,.studio-connection-summary span,.studio-connection-summary p){color:var(--halo-muted)!important}
+.studio-halo .ui-reference-ready .ui-product-tree .studio-connection-summary b{color:var(--halo-strong)!important}
+.studio-halo .ui-reference-ready .ui-product-tree .studio-connection-summary button{background:var(--halo-control)!important;color:var(--halo-fg)!important;border:1px solid var(--halo-border)!important}
+.studio-halo .ui-reference-ready .ui-product-tree .studio-connection-summary button:hover{background:var(--halo-selected)!important;color:var(--halo-strong)!important}
+.studio-halo .ui-reference-ready .ui-product-tree .studio-link-progress{background:var(--halo-border)!important}
+.studio-halo .ui-reference-ready .ui-product-tree .studio-link-progress i{background:var(--halo-muted)!important}
+.studio-halo .ui-reference-ready .reference-search input::placeholder{color:var(--halo-muted)!important;opacity:1}
+.studio-halo .ui-reference-ready .reference-identity-heading a,.studio-halo .ui-reference-ready .reference-identity-heading a svg{color:var(--halo-strong)!important}
+
+.studio-halo .ui-reference-ready .ui-product-tree .ui-product-picker .reference-product-badge.connected{background:transparent!important;color:var(--halo-strong)!important}
+.studio-halo .ui-reference-ready .ui-product-tree .ui-product-picker button[aria-pressed=true] .reference-product-badge.connected{color:#d8d8d8!important}
+.studio-halo .ui-reference-ready .real-disconnected small{color:var(--halo-muted)!important;opacity:1!important}
+.studio-halo .ui-reference-ready .studio-connection-card .studio-link-next{background:var(--halo-control)!important;border-color:var(--halo-border)!important;color:var(--halo-muted)!important}
+.studio-halo .ui-reference-ready .studio-connection-card .studio-link-next :is(span,svg){color:var(--halo-muted)!important}
+
+/* Foreground and background must change together, not fade through illegible intermediate shades. */
+.studio-halo .ui-reference-ready :is(.ui-product-picker button,.reference-canvas-toolbar .ui-device-switch button){transition-property:box-shadow!important}
+
+.studio-halo .ui-reference-ready .studio-connection-card>a,.studio-halo .ui-reference-ready .studio-connection-card>a svg{color:var(--halo-strong)!important}
+.studio-halo .ui-reference-ready .studio-connection-card>a:hover{text-decoration:underline}
+.studio-halo .unified-canvas :is(.uc-modes button,.ui-property-tabs button,.reference-identity-heading a,.studio-connection-card>a){transition-property:box-shadow!important}
