@@ -95,7 +95,7 @@ service cloud.firestore {
 
     // UI configuration is isolated from the existing brand manifest and owner data.
     function safeUiProduct(p) {
-      return p is map && p.keys().hasOnly(['navigation','density','radius','layout','motion','cardStyle','buttonStyle','inputStyle','tabStyle','chipStyle','modalStyle','tableStyle','loadingStyle','sidebarToggleOffset'])
+      return p is map && p.keys().hasOnly(['navigation','density','radius','layout','motion','cardStyle','buttonStyle','inputStyle','tabStyle','chipStyle','modalStyle','tableStyle','loadingStyle','sidebarToggleOffset','dashboardSectionOrder','dashboardActivityOrder'])
         && p.get('navigation','sidebar') in ['sidebar','top','main','mega','rail','dock','split','compact']
         && p.get('density','comfortable') in ['compact','comfortable','spacious','tight','cozy','relaxed','airy','roomy']
         && p.get('radius','soft') in ['square','soft','rounded','sharp','subtle','medium','large','pill']
@@ -109,7 +109,9 @@ service cloud.firestore {
         && p.get('modalStyle','dialog') in ['dialog','sheet','wide','fullscreen','bottom-sheet','left-sheet','compact','tall']
         && p.get('tableStyle','plain') in ['plain','striped','bordered','compact','cards','grid','highlight','minimal']
         && p.get('loadingStyle','skeleton') in ['skeleton','spinner','pulse','shimmer','dots','bar','ring','static']
-        && p.get('sidebarToggleOffset','0') in ['0','2','4','6','8','10','12','14','16','18','20','22','24','26','28','30','32','34','36','38','40','42','44','46','48'];
+        && p.get('sidebarToggleOffset','0') in ['0','2','4','6','8','10','12','14','16','18','20','22','24','26','28','30','32','34','36','38','40','42','44','46','48']
+        && p.get('dashboardSectionOrder','012') in ['012','021','102','120','201','210']
+        && p.get('dashboardActivityOrder','0123') in ['0123','0132','0213','0231','0312','0321','1023','1032','1203','1230','1302','1320','2013','2031','2103','2130','2301','2310','3012','3021','3102','3120','3201','3210'];
     }
     function uiStageMatches(uid,id,base,product) {
       let d=get(/databases/$(database)/documents/uiDraftStage/$(uid)/products/$(id)).data;

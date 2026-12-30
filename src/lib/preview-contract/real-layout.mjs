@@ -6,6 +6,19 @@ export const STUDIO_LAYOUT_ORIGIN='https://studio.anithix.com';
 export const DEFAULT_DASHBOARD_LAYOUT=Object.freeze({screen:'dashboard',order:Object.freeze(['launch','metrics','content']),sidebar:Object.freeze(['pipeline','accounts','publication','formats'])});
 export const EDITORIAL_DASHBOARD_LAYOUT=Object.freeze({screen:'dashboard',order:Object.freeze(['launch','content','metrics']),sidebar:Object.freeze(['accounts','pipeline','publication','formats'])});
 export function layoutForStyle(style){return style==='media-first'?EDITORIAL_DASHBOARD_LAYOUT:DEFAULT_DASHBOARD_LAYOUT;}
+// Encode exact permutations of fixed, non-data slot identifiers; no arbitrary CSS or DOM selectors.
+export const SECTION_ORDERS=Object.freeze(['012','021','102','120','201','210']);
+export const ACTIVITY_ORDERS=Object.freeze(['0123','0132','0213','0231','0312','0321','1023','1032','1203','1230','1302','1320','2013','2031','2103','2130','2301','2310','3012','3021','3102','3120','3201','3210']);
+export function layoutForConfig(config={}){
+ const base=layoutForStyle(config.layout);
+ const order=SECTION_ORDERS.includes(config.dashboardSectionOrder)?[...config.dashboardSectionOrder].map(i=>DEFAULT_DASHBOARD_LAYOUT.order[Number(i)]):base.order;
+ const sidebar=ACTIVITY_ORDERS.includes(config.dashboardActivityOrder)?[...config.dashboardActivityOrder].map(i=>DEFAULT_DASHBOARD_LAYOUT.sidebar[Number(i)]):base.sidebar;
+ return validateDashboardLayout({screen:'dashboard',order,sidebar});
+}
+export function layoutPatch(layout){
+ const v=validateDashboardLayout(layout);
+ return {dashboardSectionOrder:v.order.map(id=>DEFAULT_DASHBOARD_LAYOUT.order.indexOf(id)).join(''),dashboardActivityOrder:v.sidebar.map(id=>DEFAULT_DASHBOARD_LAYOUT.sidebar.indexOf(id)).join('')};
+}
 const nonceOk=n=>typeof n==='string'&&/^[0-9a-f]{32}$/.test(n);
 const exact=(v,keys)=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&[Object.prototype,null].includes(Object.getPrototypeOf(v))&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
 const validId=n=>Number.isSafeInteger(n)&&n>0;

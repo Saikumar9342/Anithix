@@ -4,6 +4,9 @@ export type DashboardLayout={readonly screen:'dashboard';readonly order:readonly
 export const DEFAULT_DASHBOARD_LAYOUT:DashboardLayout;
 export const EDITORIAL_DASHBOARD_LAYOUT:DashboardLayout;
 export function layoutForStyle(style:unknown):DashboardLayout;
+export const SECTION_ORDERS:readonly string[];export const ACTIVITY_ORDERS:readonly string[];
+export function layoutForConfig(config?:{layout?:string;dashboardSectionOrder?:string;dashboardActivityOrder?:string}):DashboardLayout;
+export function layoutPatch(layout:DashboardLayout):{dashboardSectionOrder:string;dashboardActivityOrder:string};
 export const LAYOUT_CONFIG:'ANITHIX_REAL_LAYOUT_CONFIG';export const LAYOUT_APPLIED:'ANITHIX_REAL_LAYOUT_APPLIED';
 export const ORBIS_LAYOUT_ORIGIN:'https://orbis.anithix.com';export const STUDIO_LAYOUT_ORIGIN:'https://studio.anithix.com';
 export function validateDashboardLayout(v:unknown):DashboardLayout;
