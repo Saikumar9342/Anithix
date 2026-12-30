@@ -89,7 +89,25 @@ export function UiConsole({selectedProduct,onProductChange,onOpenIdentity,onOwne
  const sections=['Presets',...GROUPS.map(g=>g.label),'Connection'] as const;
  const viewLabel=id==='orbis'?'Real app preview':isNativeDesign(id)?'Native runtime not connected':id==='lumen'?'Website preview only':'Temporary preview only';
  if(authPending&&!ready)return <section className="studio-reload-loader" aria-label="Opening Anithix Studio" aria-busy="true">
-  <div className="studio-reload-center"><div className="studio-reload-mark" aria-hidden="true"><span/><i/><img src="/signature-icons/anithix.svg" alt="" width={88} height={88} fetchPriority="high"/></div><div className="studio-reload-wordmark">ANITHIX <span>STUDIO</span></div><p role="status" aria-live="polite">{authStage}</p></div>
+  <div className="studio-reload-center"><div className="studio-reload-mark" aria-hidden="true">
+   <svg className="studio-reload-vector" viewBox="0 0 88 88" width="132" height="132" focusable="false" aria-hidden="true">
+    <defs>
+     <linearGradient id="studio-reveal-plate" x1="0" y1="0" x2="88" y2="88" gradientUnits="userSpaceOnUse"><stop stopColor="#343434"/><stop offset="1" stopColor="#101010"/></linearGradient>
+     <linearGradient id="studio-reveal-ink" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse"><stop stopColor="#fff"/><stop offset="1" stopColor="#b8b8b8"/></linearGradient>
+     <linearGradient id="studio-reveal-sheen"><stop stopColor="#fff" stopOpacity="0"/><stop offset=".5" stopColor="#fff" stopOpacity=".15"/><stop offset="1" stopColor="#fff" stopOpacity="0"/></linearGradient>
+     <clipPath id="studio-reveal-clip"><rect x="14" y="14" width="60" height="60" rx="15"/></clipPath>
+    </defs>
+    <g className="studio-reveal-backplate"><rect x="14" y="14" width="60" height="60" rx="15" fill="url(#studio-reveal-plate)" stroke="#6b6b6b" strokeWidth=".8"/></g>
+    <g clipPath="url(#studio-reveal-clip)"><path className="studio-reveal-sheen" d="M-34 -14H-11L62 102H39Z" fill="url(#studio-reveal-sheen)"/></g>
+    <g transform="translate(12 12)">
+     <path className="studio-reveal-letter" d="M16 47 29 16h6l13 31h-8l-8-20-8 20z" fill="url(#studio-reveal-ink)"/>
+     <path className="studio-reveal-crossbar" d="M24 38h16l3 6H21z" fill="#f7f7f7"/>
+     <path className="studio-reveal-left" d="m13 32 3-6 5 3-3 6z" fill="#c5c5c5"/>
+     <path className="studio-reveal-right" d="m51 32-3-6-5 3 3 6z" fill="#c5c5c5"/>
+    </g>
+   </svg>
+   <span className="studio-reveal-activity"/>
+  </div><div className="studio-reload-wordmark">ANITHIX <span>STUDIO</span></div><p role="status" aria-live="polite">{authStage}</p></div>
  </section>;
  if(authFailure&&!ready)return <section className="studio-reload-loader studio-reload-error" aria-label="Studio access not verified"><div className="studio-reload-center"><img src="/signature-icons/anithix.svg" alt="" width={64} height={64}/><h1>Studio is locked</h1><p role="alert">{message}</p><div className="studio-reload-actions"><Button type="button" onClick={()=>window.location.reload()}>Try again</Button>{user&&<Button type="button" variant="outline" disabled={busy} onClick={()=>run(auth.signOutBrand)}>Sign out</Button>}</div></div></section>;
  if(!ready)return <section className="studio-entrance entrance-editorial" aria-label="Private Studio sign in">
