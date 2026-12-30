@@ -1,13 +1,14 @@
 'use client';
 import {Textarea} from '@/components/ui/textarea';
 import {Button} from '@/components/ui/button';
+import {IdentityBoard,IdentitySections,type IdentitySection} from './IdentityWorkbench';
 import './identity-monochrome.css';
 import {Input} from '@/components/ui/input';
 import {StudioSelect} from '@/components/ui/studio-select';
 import {SignatureIcon} from '@/components/studio-platform/SignatureIcon';
-import {useEffect,useState,type ChangeEvent,type CSSProperties} from 'react';
+import {useEffect,useState,type ChangeEvent} from 'react';
 import type {User} from 'firebase/auth';
-import {ShieldCheck,AlertTriangle,LogOut,Save,Send,Palette,History,Check} from 'lucide-react';
+import {ShieldCheck,AlertTriangle,LogOut,Save,Send,History,Check} from 'lucide-react';
 import {isCloudConfigured,PUBLIC_IDS,defaultPublicProducts,validatePublicProducts,type PublicId,type PublicProducts} from '@/lib/brand-cloud-contract';
 import {ICON_KEYS,validateProduct,type BrandProduct,type BrandSnapshot} from '@/lib/brand-contract/brand-consumer.mjs';
 import * as cloud from '@/lib/firebase-brand-client';
@@ -15,6 +16,7 @@ import {defaultManifest,CATALOG} from '@/lib/brand-manifest';
 import {ProductIcon} from './ProductVisual';
 export function CloudBrandConsole({selectedProduct,onProductChange}:{selectedProduct?:PublicId;onProductChange?:(id:PublicId)=>void}={}){
  const [user,setUser]=useState<User|null>(null),[verified,setVerified]=useState(false),[busy,setBusy]=useState(true),[ready,setReady]=useState(false),[message,setMessage]=useState('Checking configuration…'),[localId,setLocalId]=useState<PublicId>('atom'),[base,setBase]=useState(0),[products,setProducts]=useState<PublicProducts>(defaultPublicProducts),[saved,setSaved]=useState(false),[history,setHistory]=useState<BrandSnapshot[]>([]),[confirm,setConfirm]=useState(false),[mobilePane,setMobilePane]=useState<'settings'|'preview'>('settings');
+ const [section,setSection]=useState<IdentitySection>('details');
  const id=selectedProduct??localId;const setId=(key:PublicId)=>{setLocalId(key);onProductChange?.(key)};
  useEffect(()=>{if(selectedProduct)return;const selected=new URLSearchParams(window.location.search).get("product");if(selected&&PUBLIC_IDS.includes(selected as PublicId))setId(selected as PublicId)},[]);
  useEffect(()=>{let stopped=false,seq=0,unsub:(()=>void)|undefined;
@@ -45,10 +47,9 @@ export function CloudBrandConsole({selectedProduct,onProductChange}:{selectedPro
  const ownerReady=verified&&ready&&!!user;
  const noticeWarning=message.includes('stale draft')||message.includes('could not')||message.includes('missing')||message.includes('disabled');
  const statusLabel=ownerReady?'Server verified':busy?'Verifying':'Not verified';
- const previewStyle={'--mini-bg':brand.theme.background,'--mini-surface':brand.theme.surface,'--mini-fg':brand.theme.foreground,'--mini-primary':brand.theme.primary,'--mini-accent':brand.theme.accent,'--mini-radius':brand.theme.radius+'px'} as CSSProperties;
- return <div className="admin-console mono-identity cloud-identity-console">
+ return <div className="admin-console mono-identity cloud-identity-console identity-studio-redesign">
   <header className="identity-page-head">
-   <div className="identity-page-title"><p className="brand-kicker"><ShieldCheck size={15}/> PRIVATE BRAND SYSTEM</p><h1 className="brand-display">Identity<span>.</span></h1><p>Manage product names, icons, colors and typography. Changes stay private until published.</p></div>
+   <div className="identity-page-title"><p className="brand-kicker"><ShieldCheck size={15}/> PRIVATE BRAND SYSTEM</p><h1 className="brand-display">Identity</h1><p>Shape the identity of your product. Review the mark, palette and type before publishing.</p></div>
    <div className="identity-head-actions">
     <div className="identity-revision"><ShieldCheck size={15}/><div><small>{statusLabel}</small><strong>{ownerReady?'Revision '+base:'Owner access'}</strong></div></div>
     {user?<Button variant="outline" size="studio" type="button" className="brand-secondary identity-signout" disabled={busy} onClick={()=>run(cloud.signOutBrand)}><LogOut size={15}/> Sign out</Button>:<Button variant="default" size="studio" type="button" className="brand-primary" disabled={busy||!isCloudConfigured()} onClick={()=>run(cloud.signInBrandGoogle)}>Sign in with Google</Button>}
@@ -70,36 +71,31 @@ export function CloudBrandConsole({selectedProduct,onProductChange}:{selectedPro
    <div className="identity-editor admin-layout" data-mobile-pane={mobilePane}>
     {!selectedProduct&&<nav className="identity-picker" aria-label="Approved public products">{PUBLIC_IDS.map(entry=><Button variant="ghost" size="studio" type="button" key={entry} aria-pressed={id===entry} onClick={()=>setId(entry)}>{products[entry].displayName}</Button>)}</nav>}
     <section className="identity-fields admin-fields" aria-label="Product identity settings">
-     <div className="identity-field-group">
+     <IdentitySections section={section} onChange={setSection}/><div className="identity-field-group" hidden={section!=='details'}>
       <div className="identity-product-inline"><h3>Product details</h3><span className="identity-product-inline-name"><ProductIcon id={id} brand={brand}/>{p.displayName}</span></div>
       <label>Product name<Input maxLength={32} value={p.displayName} onChange={e=>patch({displayName:e.target.value})}/></label>
       <label>Public description<Textarea maxLength={240} rows={3} value={p.description} onChange={e=>patch({description:e.target.value})}/></label>
       <small>{p.description.length}/240 characters</small>
      </div>
-     <div className="identity-field-group">
+     <div className="identity-field-group" hidden={section!=='icon'}>
       <h3>App icon</h3>
       <label>Approved icon<StudioSelect label="Approved icon" value={p.iconKey} onValueChange={v=>patch({iconKey:v as BrandProduct['iconKey']})} options={ICON_KEYS.map(value=>({value,label:value}))}/></label>
       <div className="icon-control"><ProductIcon id={id} brand={brand}/><label className="upload-label">Upload app icon<input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={uploadIcon}/></label>{p.iconPng&&<Button variant="ghost" size="studio" type="button" onClick={clearIcon} disabled={busy}>Remove upload</Button>}</div>
       <small>PNG, JPEG or WebP converted locally to 128 × 128 PNG; up to 24 KiB encoded. Saved with approved brand metadata.</small>
       <SignatureIcon key={id} id={id} currentOrbit={id==="orbis" && !p.iconPng && p.iconKey==="orbit"} disabled={busy} reduced={p.motion==='reduced'} onUse={(iconPng,modernTypography)=>patch({iconPng,...(modernTypography?{headingFont:'system' as const}:{})})}/>
      </div>
-     <div className="identity-field-group">
+     <div className="identity-field-group" hidden={section!=='colors'}>
       <h3>Brand colors</h3>
       <div className="color-grid">{(['primaryColor','accentColor'] as const).map(k=><label key={k}>{k==='primaryColor'?'Primary color':'Accent color'}<div className="color-control"><input aria-label={k==='primaryColor'?'Primary color':'Accent color'} type="color" value={p[k]} onChange={e=>patch({[k]:e.target.value})}/><code>{p[k]}</code></div></label>)}</div>
      </div>
-     <div className="identity-field-group">
+     <div className="identity-field-group" hidden={section!=='type'}>
       <h3>Typography &amp; motion</h3>
       <div className="identity-two-fields"><label>Heading font<StudioSelect label="Heading font" value={p.headingFont} onValueChange={v=>patch({headingFont:v as BrandProduct['headingFont']})} options={[{value:"jersey-15",label:"Jersey 15"},{value:"system",label:"System"}]}/></label><label>Motion<StudioSelect label="Motion" value={p.motion} onValueChange={v=>patch({motion:v as BrandProduct['motion']})} options={[{value:"standard",label:"Standard"},{value:"reduced",label:"Reduced"}]}/></label></div>
       {!valid&&<p className="validation-errors" role="alert">Invalid branding. Correct fields before saving.</p>}
      </div>
     </section>
     <aside className="identity-preview-panel" aria-label="Identity specimen">
-     <div className="identity-preview-heading"><Palette size={17}/><div><h2>Identity preview</h2><p>Brand specimen · not the real app</p></div></div>
-     <div className="identity-preview-frame">
-      <div className="mini-app identity-mini-app" style={previewStyle}><div className="mini-top"><ProductIcon id={id} brand={brand}/><strong style={{fontFamily:p.headingFont==='system'?'system-ui':undefined}}>{p.displayName}</strong><span>Brand preview</span></div><div className="mini-body"><p>{p.description}</p><div className="mini-block">{CATALOG.find(product=>product.id===id)?.workflow[0]}</div><div className="identity-preview-swatches" aria-label="Preview colors"><span style={{backgroundColor:p.primaryColor}}/><span style={{backgroundColor:p.accentColor}}/><small>Primary and accent</small></div></div></div>
-     </div>
-     <div className="identity-preview-summary"><div><span>Heading</span><strong>{p.headingFont==='system'?'System':'Jersey 15'}</strong></div><div><span>Motion</span><strong>{p.motion==='reduced'?'Reduced':'Standard'}</strong></div><div><span>Publication</span><strong>{saved?'Private draft saved':'Review changes before publishing'}</strong></div></div>
-     <small>Use Canvas to review the actual connected application. Appearance changes here remain a draft until reviewed and published.</small>
+     <IdentityBoard id={id} brand={brand} description={p.description}/>
     </aside>
    </div>
    <section className="identity-version-history" aria-label="Brand version history"><div className="identity-history-head"><History size={18}/><div><h2>Version history</h2><p>Immutable published revisions. Restore a version into a new draft.</p></div></div>{history.length?history.map(v=><div className="version-row" key={v.revision}><strong>Revision {v.revision}</strong><span>{new Date(v.publishedAt).toLocaleString()}</span><Button variant="outline" size="studio" type="button" className="brand-secondary" disabled={busy} onClick={()=>{setProducts(validatePublicProducts(v.products));setSaved(false);setConfirm(false);setMessage('Restored as a new unsaved draft.')}}>Restore as draft</Button></div>):<p>No previous revisions available.</p>}</section>
