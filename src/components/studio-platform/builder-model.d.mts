@@ -1,0 +1,16 @@
+export type BlockType='heading'|'text'|'image'|'badge'|'button'|'input'|'select'|'checkbox'|'switch'|'tabs'|'navigation'|'metric'|'chart'|'table'|'list'|'card'|'alert'|'divider'|'spacer'|'avatar';
+export type Block={id:string;type:BlockType;variant:string;title:string;detail:string;span:number;height:number;align:'left'|'center'|'right';action:'none'|'toast'|'navigate';target:string};
+export type Screen={id:string;name:string;gap:number;blocks:Block[]};
+export type Composition={schemaVersion:1;kind:'anithix-screen-composition';product:string;pages:Screen[]};
+export type BlockDefinition={id:BlockType;label:string;group:string;variants:readonly string[];title:string;detail:string;span:number};
+export const BLOCKS:readonly BlockDefinition[];export const SPANS:readonly number[];export const HEIGHTS:readonly number[];
+export function findBlock(id:string):BlockDefinition|undefined;
+export function validateComposition(value:unknown):Composition;
+export function blankComposition(product:string):Composition;
+export function makeBlock(type:BlockType,id:string):Block;
+export function addBlock(doc:Composition,pageId:string,block:Block,beforeId?:string):Composition;
+export function moveBlock(doc:Composition,pageId:string,id:string,beforeId?:string):Composition;
+export function patchBlock(doc:Composition,pageId:string,id:string,patch:Partial<Block>):Composition;
+export function removeBlock(doc:Composition,pageId:string,id:string):Composition;
+export function removePage(doc:Composition,id:string):Composition;
+export const STARTERS:readonly {id:string;label:string;description:string;blocks:readonly BlockType[]}[];
