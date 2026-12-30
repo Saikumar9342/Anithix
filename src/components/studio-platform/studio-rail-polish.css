@@ -1,0 +1,36 @@
+/* Navigation rail polish: retain real product artwork and clear, independent controls. */
+.studio-halo[data-studio-appearance] .workspace-wordmark .workspace-mark:has(.studio-fold-mark){border:0!important;background:transparent!important;box-shadow:none!important}
+.studio-halo[data-studio-appearance] .workspace-wordmark .studio-fold-mark .fold-plate{stroke:none!important;stroke-width:0!important}
+.studio-halo .workspace-product .workspace-product-trigger{width:100%!important;min-width:0;min-height:40px!important;height:auto!important;gap:7px!important;justify-content:space-between!important;padding:5px 7px!important;border-radius:8px!important}
+.studio-halo .workspace-product .workspace-product-trigger [data-slot=select-value]{display:flex!important;align-items:center;gap:7px!important;min-width:0;overflow:visible;line-height:1}
+.studio-halo .workspace-product .workspace-product-current{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:650;color:var(--halo-strong)}
+.studio-halo .workspace-product .studio-project-mark,.studio-halo .workspace-product-menu .studio-project-mark{width:28px!important;height:28px!important;flex:none;padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important;border-radius:7px}
+.studio-halo .workspace-product .studio-project-mark img,.studio-halo .workspace-product-menu .studio-project-mark img{border-radius:7px;object-fit:contain!important}
+.studio-halo .workspace-product .workspace-product-trigger>svg{width:15px!important;height:15px!important;opacity:1!important;flex:none;color:var(--halo-muted)!important}
+.studio-halo .workspace-product .workspace-product-trigger[data-state=open]>svg{color:var(--halo-primary)!important;transform:rotate(180deg)}
+.studio-halo .workspace-product .workspace-product-trigger:hover:not(:disabled){background:var(--halo-control)!important}
+.studio-halo .workspace-product .workspace-product-trigger:focus-visible{outline:2px solid var(--halo-primary)!important;outline-offset:2px}
+.studio-halo .workspace-product-menu{min-width:190px!important;max-width:min(240px,calc(100vw - 24px))!important;padding:4px!important}
+.studio-halo .workspace-product-menu [data-slot=select-item]{min-height:41px!important;gap:8px;padding:5px 30px 5px 8px!important;border-radius:7px!important;font-size:12px}
+.studio-halo .workspace-product-menu [data-slot=select-item]>span:last-child{gap:9px!important;min-width:0}
+@media(min-width:1200px){
+ .studio-halo[data-studio-appearance][data-navigation-collapsed=true] .workspace-titlebar{padding:10px 7px 8px!important;gap:6px!important;overflow:visible!important}
+ .studio-halo[data-studio-appearance][data-navigation-collapsed=true] .workspace-wordmark{padding:4px 0 9px!important;gap:7px;flex:none}
+ .studio-halo[data-navigation-collapsed=true] .workspace-wordmark .workspace-mark{width:40px!important;height:40px!important}
+ .studio-halo[data-navigation-collapsed=true] .workspace-product{padding:1px!important;min-height:0!important;border:0!important;background:transparent!important;box-shadow:none!important;flex:none;align-self:center;width:46px!important}
+ .studio-halo[data-navigation-collapsed=true] .workspace-product .workspace-product-trigger{display:flex!important;flex-direction:column;justify-content:center!important;align-items:center!important;width:44px!important;min-height:52px!important;gap:2px!important;padding:4px!important;border-radius:11px!important;background:var(--halo-control)!important;border:1px solid transparent!important;box-shadow:none!important}
+ .studio-halo[data-navigation-collapsed=true] .workspace-product .workspace-product-trigger[data-state=open],.studio-halo[data-navigation-collapsed=true] .workspace-product .workspace-product-trigger:hover{border-color:var(--halo-border)!important;background:var(--halo-card)!important}
+ .studio-halo[data-navigation-collapsed=true] .workspace-product .workspace-product-trigger [data-slot=select-value]{justify-content:center!important;min-width:28px!important;max-width:28px!important;overflow:visible!important}
+ .studio-halo[data-navigation-collapsed=true] .workspace-product .workspace-product-current{display:none}
+ .studio-halo[data-navigation-collapsed=true] .workspace-product .workspace-product-trigger>svg{width:13px!important;height:13px!important}
+ .studio-halo[data-navigation-collapsed=true] .workspace-tabs{min-height:0;flex:1 1 auto;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding-top:6px;gap:4px}
+ .studio-halo[data-navigation-collapsed=true] .workspace-tabs button{flex:none;min-height:40px!important;padding:6px!important}
+ .studio-halo[data-navigation-collapsed=true] .workspace-command-trigger,.studio-halo[data-navigation-collapsed=true] .workspace-theme-switch{flex:none}
+ .studio-halo[data-navigation-collapsed=true] .workspace-theme-switch{width:40px!important;min-height:38px!important;align-self:center;margin-top:0}
+ .studio-halo[data-navigation-collapsed=true] .workspace-security{order:4;align-self:center;justify-content:center;min-height:22px!important;width:38px;padding:0!important;margin:0;flex:none;gap:0}
+ .studio-halo[data-studio-appearance][data-navigation-collapsed=true] .workspace-help{order:5;position:relative!important;right:auto!important;bottom:auto!important;left:auto!important;width:38px;height:36px;align-self:center;flex:none;z-index:80}
+ .studio-halo[data-navigation-collapsed=true] .workspace-help summary{width:38px!important;height:36px!important;border-radius:8px;background:var(--halo-card)!important;border:1px solid var(--halo-border)!important}
+ .studio-halo[data-studio-appearance] .workspace-titlebar .workspace-help p{left:calc(100% + 12px)!important;right:auto!important;top:auto!important;bottom:0!important;min-width:0!important;width:260px!important;margin:0;z-index:100}
+}
+.studio-halo[data-studio-appearance] .workspace-product .studio-project-mark,.studio-halo[data-studio-appearance] .workspace-product-menu .studio-project-mark{filter:none!important}
+.studio-halo .workspace-help p strong{display:block;margin-bottom:5px;font-weight:700;color:var(--halo-strong)}
