@@ -762,8 +762,8 @@ export const CONTROL_REGISTRY=Object.freeze([
   },
   {
     "id": "calendar-input-1",
-    "title": "Calendar input 1",
-    "family": "input",
+    "title": "Calendar start date",
+    "family": "date-picker",
     "source": "src/pages/Calendar.jsx",
     "pages": [
       "calendar"
@@ -771,8 +771,8 @@ export const CONTROL_REGISTRY=Object.freeze([
   },
   {
     "id": "calendar-input-2",
-    "title": "Calendar input 2",
-    "family": "input",
+    "title": "Calendar end date",
+    "family": "date-picker",
     "source": "src/pages/Calendar.jsx",
     "pages": [
       "calendar"
@@ -948,6 +948,20 @@ export const CONTROL_REGISTRY=Object.freeze([
       "agents",
       "settings"
     ]
+  },
+  {
+    "id": "cloud-workspace-button-6",
+    "title": "Calendar day overflow",
+    "family": "button",
+    "source": "src/pages/CloudWorkspace.jsx",
+    "pages": ["calendar"]
+  },
+  {
+    "id": "cloud-workspace-button-7",
+    "title": "Close calendar day agenda",
+    "family": "button",
+    "source": "src/pages/CloudWorkspace.jsx",
+    "pages": ["calendar"]
   },
   {
     "id": "content-planner-button-1",
@@ -2036,8 +2050,8 @@ export const CONTROL_REGISTRY=Object.freeze([
   },
   {
     "id": "posts-input-2",
-    "title": "Scheduled time",
-    "family": "input",
+    "title": "Edit scheduled date and time",
+    "family": "date-picker",
     "source": "src/pages/Posts.jsx",
     "pages": [
       "posts"
@@ -2108,8 +2122,8 @@ export const CONTROL_REGISTRY=Object.freeze([
   },
   {
     "id": "posts-input-3",
-    "title": "Posts input 3",
-    "family": "input",
+    "title": "Schedule for later",
+    "family": "date-picker",
     "source": "src/pages/Posts.jsx",
     "pages": [
       "posts"
@@ -2378,8 +2392,8 @@ export const CONTROL_REGISTRY=Object.freeze([
   },
   {
     "id": "posts-input-6",
-    "title": "Posts input 6",
-    "family": "input",
+    "title": "Bulk publish date and time",
+    "family": "date-picker",
     "source": "src/pages/Posts.jsx",
     "pages": [
       "posts"
@@ -3503,7 +3517,7 @@ export const CONTROL_REGISTRY=Object.freeze([
   },
   {
     "id": "cloud-workspace-link-2",
-    "title": "CloudWorkspace Link 2",
+    "title": "Calendar post link",
     "family": "link",
     "source": "src/pages/CloudWorkspace.jsx",
     "pages": [
