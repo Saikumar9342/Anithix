@@ -1,0 +1,38 @@
+/* Keep Design chrome inside the viewport; each long region owns its scrolling.
+   No positioning or CSS is applied to the connected app inside the iframe. */
+@media(min-width:1200px) and (min-height:550px){
+ .studio-halo .unified-canvas[data-editor-mode=design]{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+ .studio-halo .unified-canvas[data-editor-mode=design]>.uc-toolbar{flex:0 0 auto}
+ .studio-halo .unified-canvas[data-editor-mode=design]>.uc-design-body{display:flex;flex:1 1 0;min-width:0;min-height:0;overflow:hidden}
+ .studio-halo .unified-canvas[data-editor-mode=design] .ui-reference-ready{flex:1 1 0;width:auto;min-width:0;min-height:0;height:auto;max-height:100%;margin:10px;display:flex;flex-direction:column}
+ .studio-halo .unified-canvas[data-editor-mode=design] .ui-reference-ready>.reference-workbench{flex:1 1 0!important;height:auto!important;min-height:0!important;grid-template-rows:minmax(0,1fr);overflow:hidden}
+ .studio-halo .unified-canvas[data-editor-mode=design] .reference-top,.studio-halo .unified-canvas[data-editor-mode=design] .reference-footer{flex:0 0 auto}
+}
+@media(min-width:1101px){
+ .studio-halo .unified-canvas[data-editor-mode=design] .reference-workbench>.ui-product-tree{display:flex;flex-direction:column;min-height:0;overflow-y:auto;overscroll-behavior:contain;gap:0}
+ .studio-halo .unified-canvas[data-editor-mode=design] .ui-product-tree>:not(.ui-product-picker){flex:0 0 auto}
+ .studio-halo .unified-canvas[data-editor-mode=design] .ui-product-tree .ui-product-picker{display:flex;flex-direction:column;flex:1 1 auto;min-height:76px;min-width:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scroll-padding-block:4px;padding:3px 2px 3px 0;margin:8px 0;gap:4px}
+ .studio-halo .unified-canvas[data-editor-mode=design] .ui-product-tree .ui-product-picker button{flex:0 0 auto;min-width:0;max-width:100%;min-height:48px;padding-block:7px;gap:8px}
+ .studio-halo .unified-canvas[data-editor-mode=design] .ui-product-picker button>span:nth-child(2){flex:1 1 auto;min-width:0;overflow:hidden}
+ .studio-halo .unified-canvas[data-editor-mode=design] .ui-product-picker button>span:nth-child(2) :is(b,small){display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ .studio-halo .unified-canvas[data-editor-mode=design] .ui-product-tree .studio-connection-summary{flex-shrink:0;margin:6px 8px 9px;padding:10px 0 6px;border-top:1px solid var(--halo-divider)}
+ .studio-halo .unified-canvas[data-editor-mode=design] .ui-product-tree .studio-link-progress{margin:6px 0}
+ .studio-halo .unified-canvas[data-editor-mode=design] .ui-product-tree .studio-connection-summary p{margin:5px 0 8px;line-height:1.4}
+ .studio-halo .unified-canvas[data-editor-mode=design] .ui-product-tree .reference-sidebar-foot{flex-shrink:0;margin:0 8px;padding:10px 0 0;min-height:0;gap:7px;border-top:1px solid var(--halo-divider)}
+ .studio-halo .unified-canvas[data-editor-mode=design] .ui-product-picker:focus-visible{outline:2px solid var(--halo-strong);outline-offset:-2px}
+ .studio-halo .unified-canvas[data-editor-mode=design] .reference-top .reference-actions{width:100%;min-width:0;margin-left:0;flex-wrap:wrap;justify-content:flex-end;gap:5px}
+ .studio-halo .unified-canvas[data-editor-mode=design] .reference-actions .reference-sync{margin-right:auto}
+ .studio-halo .unified-canvas[data-editor-mode=design] .ui-canvas{min-height:0;container-type:inline-size}
+ .studio-halo .unified-canvas[data-editor-mode=design] .reference-canvas-toolbar{flex-wrap:wrap;gap:7px;justify-content:space-between;flex:0 0 auto}
+ .studio-halo .unified-canvas[data-editor-mode=design] .reference-versionbar,.studio-halo .unified-canvas[data-editor-mode=design] .ui-canvas-foot{flex:0 0 auto}
+ .studio-halo .unified-canvas[data-editor-mode=design] .ui-canvas-stage{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:14px clamp(10px,1.5vw,20px)}
+ .studio-halo .unified-canvas[data-editor-mode=design] .ui-canvas-stage .real-preview{flex:0 0 auto;align-self:flex-start;max-width:100%}
+ @container (max-width:650px){
+  .studio-halo .unified-canvas[data-editor-mode=design] .reference-canvas-toolbar .ui-device-switch{order:3;width:100%;flex:1 0 100%}
+  .studio-halo .unified-canvas[data-editor-mode=design] .reference-canvas-toolbar .ui-device-switch button{flex:1 1 0}
+  .studio-halo .unified-canvas[data-editor-mode=design] .reference-canvas-toolbar .studio-canvas-actions{margin-left:auto}
+ }
+}
+
+/* Theme-aware, restrained scrollbars on these independent panels. */
+.studio-halo .unified-canvas[data-editor-mode=design] :is(.ui-product-picker,.ui-product-tree,.ui-inspector,.ui-canvas-stage){scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--halo-muted) 55%,transparent) transparent}

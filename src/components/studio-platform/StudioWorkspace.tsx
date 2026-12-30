@@ -30,6 +30,7 @@ import '@fontsource/space-grotesk/600.css';
 import '@fontsource/space-grotesk/700.css';
 import './studio-typography.css';
 import './studio-panel-collapse.css';
+import './studio-canvas-alignment.css';
 import {PanelToggle,usePanelCollapsed} from './PanelToggle';
 
 const baseTabs=[{id:'canvas',label:'Canvas',icon:Monitor},{id:'identity',label:'Identity',icon:Palette},{id:'components',label:'Components',icon:Box},{id:'design',label:'Design system',icon:Layers},{id:'projects',label:'Projects',icon:FolderKanban},{id:'code',label:'Code',icon:Code2}] as const;
