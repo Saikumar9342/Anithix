@@ -1,0 +1,11 @@
+/* Display the source artwork at its own aspect ratio, with one neutral frame. */
+.studio-halo .studio-project-mark{display:inline-grid!important;place-items:center;flex:none;overflow:hidden;box-shadow:none!important;background:var(--halo-card)!important;border:1px solid var(--halo-divider)!important;color:var(--halo-fg)!important}
+.studio-halo .studio-project-mark img{width:100%!important;height:100%!important;object-fit:contain!important;display:block}
+.studio-halo .studio-project-mark[data-icon-source=app],.studio-halo .studio-project-mark[data-icon-source=published]{padding:2px;border-radius:9px}
+.studio-halo .studio-project-mark[data-icon-source=renderer]{padding:2px}
+.studio-halo .studio-pulse-mark{width:100%;height:100%;display:grid;place-items:center;border-radius:6px;font:800 clamp(10px,1vw,14px)/1 system-ui,sans-serif;background:linear-gradient(135deg,#6366f1,#a855f7);color:#f8fafc}
+.studio-halo .workspace-product [data-slot=select-trigger]{min-height:38px!important;height:38px!important;padding:4px 6px!important;min-width:0}
+.studio-halo .workspace-product [data-slot=select-value]{min-width:0}
+.studio-halo .workspace-product .studio-project-mark,.studio-halo .studio-select-popover .studio-project-mark{width:29px!important;height:29px!important;border-radius:7px;flex:none}
+.studio-halo .studio-select-popover [data-slot=select-item]:has(.studio-project-mark){min-height:41px}
+.studio-halo .pw-product-heading .studio-project-mark img{border-radius:10px}
