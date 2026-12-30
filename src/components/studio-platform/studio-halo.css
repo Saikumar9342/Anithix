@@ -232,3 +232,10 @@
 .studio-halo .workspace-identity .admin-console.mono-identity:not(.cloud-identity-console) .brand-primary{background:var(--halo-primary)!important;color:var(--halo-ink)!important;border:1px solid var(--halo-primary)!important;box-shadow:none!important}
 .studio-halo .workspace-identity .admin-console.mono-identity:not(.cloud-identity-console) .admin-preview .mini-app{box-shadow:none!important}
 @media(max-width:780px){.studio-halo .workspace-identity .admin-console.mono-identity:not(.cloud-identity-console) .admin-actions{justify-content:stretch}.studio-halo .workspace-identity .admin-console.mono-identity:not(.cloud-identity-console) .admin-actions button{flex:1 1 auto;white-space:normal}.studio-halo .workspace-identity .admin-console.mono-identity:not(.cloud-identity-console) :is(.admin-fields,.admin-preview){padding:12px!important}}
+
+/* Signature controls use Studio chrome, not the product specimen palette. */
+.studio-halo .workspace-identity .signature-control .signature-variants button,.studio-halo .workspace-identity .signature-control>button{color:var(--halo-fg)!important;background:var(--halo-card)!important;border:1px solid var(--halo-border)!important;border-radius:8px;min-height:44px;padding:8px 12px!important;box-shadow:none!important;white-space:normal;text-align:left}
+.studio-halo .workspace-identity .signature-control .signature-variants button[aria-pressed=true],.studio-halo .workspace-identity .signature-control>button[aria-pressed=true]{background:var(--halo-control)!important;border-color:var(--halo-strong)!important;color:var(--halo-strong)!important;outline:none}
+.studio-halo .workspace-identity .signature-control :is(.signature-variants button,button[aria-pressed]):hover:not(:disabled){background:var(--halo-control)!important;color:var(--halo-strong)!important}
+.studio-halo .workspace-identity .signature-control :is(.signature-variants button,button[aria-pressed]):focus-visible{outline:2px solid var(--halo-strong)!important;outline-offset:2px}
+.studio-halo .workspace-identity .signature-control .signature-message{color:var(--halo-fg)!important}
