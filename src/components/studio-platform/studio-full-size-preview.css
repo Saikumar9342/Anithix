@@ -1,0 +1,67 @@
+/* The desktop preview is a real responsive browser viewport, not a scaled thumbnail.
+   Device emulation remains available, and the iframe/bridge is never remounted by sizing. */
+.studio-halo .real-preview-zoom{display:flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--halo-border);border-radius:8px;background:var(--halo-control);flex:none}
+.studio-halo .real-preview-zoom button{font-size:11px!important;min-height:27px;padding:4px 8px!important;background:transparent!important;color:var(--halo-muted)!important;border:1px solid transparent!important;border-radius:5px!important;white-space:nowrap}
+.studio-halo .real-preview-zoom button[aria-pressed=true]{background:var(--atelier-active)!important;color:var(--atelier-active-fg)!important;border-color:var(--halo-border)!important}
+.studio-halo .real-preview-zoom button:focus-visible{outline:2px solid var(--halo-primary)!important;outline-offset:2px}
+.studio-halo .real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall]){width:100%;max-width:none!important;min-width:0;gap:0!important;overflow:hidden}
+.studio-halo .real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall]) .reference-frame-address{display:none!important}
+.studio-halo .real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall]) .real-preview-toolbar{flex:0 0 auto;width:100%;padding:6px 9px!important;gap:7px;border-radius:9px 9px 0 0!important}
+.studio-halo .real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall]) .real-preview-toolbar .real-open-app{min-height:30px!important;padding:5px 9px!important}
+.studio-halo .real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall]) .real-device[data-live-size=true]{max-width:none!important;width:100%!important;height:clamp(450px,70dvh,950px)!important;min-height:0;flex:1 1 auto;border-radius:0!important;box-shadow:none!important;position:relative}
+.studio-halo .real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall]) .real-device[data-live-size=true] iframe{width:100%!important;height:100%!important;transform:none!important;display:block}
+.studio-halo .real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall]) .real-preview-info{flex:0 0 auto;padding:5px 9px!important;margin:0!important;font-size:10px;line-height:1.35}
+@media(min-width:1200px) and (min-height:550px){
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design]:has(.real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall]))>.uc-toolbar{margin:5px 7px 0;padding:4px 10px}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design]:has(.real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall])) .uc-heading>span,.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design]:has(.real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall])) .uc-heading>p,.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design]:has(.real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall])) .uc-modes button small{display:none}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design]:has(.real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall])) .uc-modes button{min-height:34px;padding:5px 11px}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design]:has(.real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall])) .ui-reference-ready{margin:5px 7px 5px!important;gap:5px}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design]:has(.real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall])) .reference-workbench{gap:6px}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .ui-canvas-stage:has(.real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall])){padding:3px!important;overflow:auto!important;align-items:stretch!important;min-height:0!important}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .ui-canvas-stage .real-preview[data-preview-sizing=live]{height:100%!important;min-height:0;align-self:stretch!important;flex:1 1 auto!important;border-radius:9px!important;box-shadow:none!important}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .ui-canvas-stage .real-preview[data-preview-sizing=live] .real-device[data-live-size=true]{height:0!important;flex:1 1 0!important;min-height:0!important}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design]:has(.real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall])) .reference-canvas-toolbar{padding:4px 7px!important}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design]:has(.real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall])) .reference-versionbar{padding:2px 7px!important}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design]:has(.real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall])) .ui-canvas-foot{padding:2px 7px!important}
+}
+@media(min-width:901px){
+ .studio-halo .rl-preview:has(.real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall])){padding:7px}
+ .studio-halo .rl-preview .real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall]) .real-device[data-live-size=true]{height:clamp(450px,calc(100dvh - 170px),1000px)!important}
+}
+@media(max-width:660px){.studio-halo .real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall]) .real-preview-toolbar{flex-wrap:wrap}.studio-halo .real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall]) .real-preview-status{flex-basis:100%}}
+/* One consolidated editor toolbar, with view version beside device selection.
+   Narrow widths wrap naturally rather than covering the viewport. */
+.studio-halo .reference-canvas-toolbar>.reference-versionbar{display:flex;align-items:center;gap:6px;min-width:0;border:0!important;background:transparent!important;padding:0!important;flex:0 1 auto}
+.studio-halo .reference-canvas-toolbar>.reference-versionbar>span{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap}
+.studio-halo .reference-canvas-toolbar>.reference-versionbar>.ui-toggle{flex:none;white-space:nowrap}
+@media(min-width:1200px) and (min-height:550px){
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design]:has(.real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall])) .reference-canvas-toolbar{gap:4px}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design]:has(.real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall])) .reference-canvas-toolbar .ui-device-switch button,
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design]:has(.real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall])) .reference-canvas-toolbar .reference-versionbar button{min-height:28px;padding:3px 7px!important}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design]:has(.real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall])) .real-preview-toolbar{padding:3px 7px!important;min-height:36px}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design]:has(.real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall])) .real-preview-zoom{padding:2px}
+}
+@container (max-width:900px){
+ .studio-halo .unified-canvas .reference-canvas-toolbar .ui-device-switch button span{display:none}
+ .studio-halo .unified-canvas .reference-canvas-toolbar>.reference-versionbar{order:0}
+}
+@media(max-width:900px){.studio-halo .reference-canvas-toolbar>.reference-versionbar{flex:0 0 auto}}
+.studio-halo .real-preview[data-preview-sizing=tall]{height:auto!important;min-height:0;flex:0 0 auto!important;align-self:flex-start!important}
+.studio-halo .real-preview[data-preview-sizing=tall] .real-device[data-live-size=true]{height:900px!important;flex:0 0 900px!important}
+.studio-halo .ui-canvas-stage:has(.real-preview[data-preview-sizing=tall]){overflow-y:auto!important;scrollbar-width:thin;align-items:flex-start!important}
+.studio-halo .ui-canvas-stage .real-preview[data-preview-sizing=tall] .real-preview-toolbar{position:sticky;top:0;z-index:2;flex-shrink:0}
+.studio-halo .real-preview[data-preview-sizing=tall]{overflow:visible!important}
+/* Merge the two top rails on wide monitors, leaving the maximum usable height
+   for the actual app. Review/history retain their normal layout. */
+@media(min-width:1450px) and (min-height:550px){
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design]:has(.real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall])):not(:has(.ui-review,.reference-history)){display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:5px;padding:5px 7px}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design]:has(.real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall])):not(:has(.ui-review,.reference-history))>.uc-design-body,
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design]:has(.real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall])):not(:has(.ui-review,.reference-history)) .ui-reference-ready{display:contents!important}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design]:has(.real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall])):not(:has(.ui-review,.reference-history))>.uc-toolbar{grid-column:1;grid-row:1;margin:0!important;padding:5px 7px;gap:8px}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design]:has(.real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall])):not(:has(.ui-review,.reference-history)) .uc-heading h1{font-size:20px}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design]:has(.real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall])):not(:has(.ui-review,.reference-history)) .uc-stage{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design]:has(.real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall])):not(:has(.ui-review,.reference-history)) .uc-modes button{padding:4px 6px;gap:5px}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design]:has(.real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall])):not(:has(.ui-review,.reference-history)) .reference-top{grid-column:2;grid-row:1;margin:0!important;min-width:0;align-self:stretch}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design]:has(.real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall])):not(:has(.ui-review,.reference-history)) .reference-workbench{grid-column:1/-1;grid-row:2;min-width:0;margin:0!important}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design]:has(.real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall])):not(:has(.ui-review,.reference-history)) .reference-footer{grid-column:1/-1;grid-row:3;margin:0!important}
+}

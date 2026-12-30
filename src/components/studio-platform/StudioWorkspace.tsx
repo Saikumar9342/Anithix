@@ -32,6 +32,7 @@ import './studio-typography.css';
 import './studio-panel-collapse.css';
 import './studio-canvas-alignment.css';
 import './studio-atelier.css';
+import './studio-full-size-preview.css';
 import {PanelToggle,usePanelCollapsed} from './PanelToggle';
 import {StudioCommandPalette,type StudioCommand} from './StudioCommandPalette';
 
