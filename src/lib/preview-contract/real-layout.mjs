@@ -4,6 +4,8 @@ export const LAYOUT_APPLIED='ANITHIX_REAL_LAYOUT_APPLIED';
 export const ORBIS_LAYOUT_ORIGIN='https://orbis.anithix.com';
 export const STUDIO_LAYOUT_ORIGIN='https://studio.anithix.com';
 export const DEFAULT_DASHBOARD_LAYOUT=Object.freeze({screen:'dashboard',order:Object.freeze(['launch','metrics','content']),sidebar:Object.freeze(['pipeline','accounts','publication','formats'])});
+export const EDITORIAL_DASHBOARD_LAYOUT=Object.freeze({screen:'dashboard',order:Object.freeze(['launch','content','metrics']),sidebar:Object.freeze(['accounts','pipeline','publication','formats'])});
+export function layoutForStyle(style){return style==='media-first'?EDITORIAL_DASHBOARD_LAYOUT:DEFAULT_DASHBOARD_LAYOUT;}
 const nonceOk=n=>typeof n==='string'&&/^[0-9a-f]{32}$/.test(n);
 const exact=(v,keys)=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&[Object.prototype,null].includes(Object.getPrototypeOf(v))&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
 const validId=n=>Number.isSafeInteger(n)&&n>0;

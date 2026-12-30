@@ -2,8 +2,10 @@
 import {Button} from '@/components/ui/button';
 import {Check,LayoutGrid,PanelLeft,Menu,Film,List,Scan,Layers,Accessibility} from 'lucide-react';
 import type {UiProduct} from '@/lib/ui-contract/ui-consumer.mjs';
+import {EDITORIAL_ORBIS_STYLE} from '@/lib/preview-contract/real-appearance.mjs';
 const presets=[
  {id:'default',name:'App defaults',desc:'Restore the product’s own design',icon:LayoutGrid,config:{}},
+ {id:'creator-editorial',name:'Creator Editorial',desc:'Media-led workspace · quiet surfaces',icon:Film,config:EDITORIAL_ORBIS_STYLE},
  {id:'creator',name:'Creator studio',desc:'Media first · soft panels',icon:Film,config:{navigation:'sidebar',layout:'media-first',density:'comfortable',radius:'rounded',cardStyle:'filled',buttonStyle:'tonal',inputStyle:'soft',tabStyle:'segmented',chipStyle:'soft',modalStyle:'sheet',motion:'standard',tableStyle:'plain',loadingStyle:'skeleton'}},
  {id:'focus',name:'Focus mode',desc:'Icon rail · quiet controls',icon:Scan,config:{navigation:'rail',layout:'balanced',density:'comfortable',radius:'soft',cardStyle:'flat',buttonStyle:'ghost',inputStyle:'minimal',tabStyle:'underline',chipStyle:'dot',modalStyle:'dialog',motion:'reduced',tableStyle:'plain',loadingStyle:'spinner'}},
  {id:'editorial',name:'Editorial',desc:'Top navigation · roomy gallery',icon:Menu,config:{navigation:'top',layout:'media-first',density:'spacious',radius:'square',cardStyle:'framed',buttonStyle:'outline',inputStyle:'underline',tabStyle:'line-top',chipStyle:'mono',modalStyle:'dialog',motion:'standard',tableStyle:'striped',loadingStyle:'skeleton'}},
@@ -15,5 +17,5 @@ const presets=[
 export const STUDIO_PRESETS=presets;
 const equal=(a:UiProduct,b:UiProduct)=>Object.keys(a).length===Object.keys(b).length&&Object.entries(a).every(([k,v])=>b[k as keyof UiProduct]===v);
 export function StudioPresets({value,disabled,onSelect}:{value:UiProduct;disabled:boolean;onSelect:(config:UiProduct)=>void}){
- return <section className="studio-presets" aria-label="Design presets"><div className="studio-section-title"><strong>One-click design systems</strong><span>8 presets</span></div><p>Compose real Orbis settings into a draft. Review the result in the app before publishing.</p><div className="studio-preset-grid">{presets.map(({id,name,desc,icon:Icon,config})=><Button variant="ghost" size="studio" type="button" key={id} data-preset={id} disabled={disabled} aria-pressed={equal(value,config)} onClick={()=>onSelect(config)}><div className={'studio-preset-graphic preset-'+id}><Icon size={20}/><span/><span/><span/></div><strong>{name}</strong><small>{desc}</small>{equal(value,config)&&<Check aria-hidden="true" size={15} className="studio-preset-check"/>}</Button>)}</div></section>
+ return <section className="studio-presets" aria-label="Design presets"><div className="studio-section-title"><strong>One-click design systems</strong><span>{presets.length} presets</span></div><p>Compose real Orbis settings into a draft. Review the result in the app before publishing.</p><div className="studio-preset-grid">{presets.map(({id,name,desc,icon:Icon,config})=><Button variant="ghost" size="studio" type="button" key={id} data-preset={id} disabled={disabled} aria-pressed={equal(value,config)} onClick={()=>onSelect(config)}><div className={'studio-preset-graphic preset-'+id}><Icon size={20}/><span/><span/><span/></div><strong>{name}</strong><small>{desc}</small>{equal(value,config)&&<Check aria-hidden="true" size={15} className="studio-preset-check"/>}</Button>)}</div></section>
 }

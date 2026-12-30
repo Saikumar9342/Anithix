@@ -81,7 +81,7 @@ export function CloudBrandConsole({selectedProduct,onProductChange}:{selectedPro
       <label>Approved icon<StudioSelect label="Approved icon" value={p.iconKey} onValueChange={v=>patch({iconKey:v as BrandProduct['iconKey']})} options={ICON_KEYS.map(value=>({value,label:value}))}/></label>
       <div className="icon-control"><ProductIcon id={id} brand={brand}/><label className="upload-label">Upload app icon<input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={uploadIcon}/></label>{p.iconPng&&<Button variant="ghost" size="studio" type="button" onClick={clearIcon} disabled={busy}>Remove upload</Button>}</div>
       <small>PNG, JPEG or WebP converted locally to 128 × 128 PNG; up to 24 KiB encoded. Saved with approved brand metadata.</small>
-      <SignatureIcon key={id} id={id} disabled={busy} reduced={p.motion==='reduced'} onUse={iconPng=>patch({iconPng})}/>
+      <SignatureIcon key={id} id={id} disabled={busy} reduced={p.motion==='reduced'} onUse={(iconPng,modernTypography)=>patch({iconPng,...(modernTypography?{headingFont:'system' as const}:{})})}/>
      </div>
      <div className="identity-field-group">
       <h3>Brand colors</h3>

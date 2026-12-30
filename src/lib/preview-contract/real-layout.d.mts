@@ -2,6 +2,8 @@ export type DashboardSection='launch'|'metrics'|'content';
 export type DashboardAside='pipeline'|'accounts'|'publication'|'formats';
 export type DashboardLayout={readonly screen:'dashboard';readonly order:readonly DashboardSection[];readonly sidebar:readonly DashboardAside[]};
 export const DEFAULT_DASHBOARD_LAYOUT:DashboardLayout;
+export const EDITORIAL_DASHBOARD_LAYOUT:DashboardLayout;
+export function layoutForStyle(style:unknown):DashboardLayout;
 export const LAYOUT_CONFIG:'ANITHIX_REAL_LAYOUT_CONFIG';export const LAYOUT_APPLIED:'ANITHIX_REAL_LAYOUT_APPLIED';
 export const ORBIS_LAYOUT_ORIGIN:'https://orbis.anithix.com';export const STUDIO_LAYOUT_ORIGIN:'https://studio.anithix.com';
 export function validateDashboardLayout(v:unknown):DashboardLayout;

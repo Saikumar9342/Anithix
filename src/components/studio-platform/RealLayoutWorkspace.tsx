@@ -5,8 +5,8 @@ import {Button} from '@/components/ui/button';
 import {StudioSelect} from '@/components/ui/studio-select';
 import {useBrand} from '@/components/brand/BrandProvider';
 import {RealAppPreview,isRealEmbedEnabled} from '@/components/brand/RealAppPreview';
-import {DEFAULT_DASHBOARD_LAYOUT,reorderLayout,type DashboardLayout} from '@/lib/preview-contract/real-layout.mjs';
-import {editStyle,parseRealLayoutFile,publishedOrbisStyles,realLayoutFile,refinedStyle} from '@/lib/preview-contract/real-appearance.mjs';
+import {DEFAULT_DASHBOARD_LAYOUT,EDITORIAL_DASHBOARD_LAYOUT,layoutForStyle,reorderLayout,type DashboardLayout} from '@/lib/preview-contract/real-layout.mjs';
+import {editStyle,editorialStyle,parseRealLayoutFile,publishedOrbisStyles,realLayoutFile,refinedStyle} from '@/lib/preview-contract/real-appearance.mjs';
 import {UI_ENUMS,type UiField,type UiProduct,type UiProductId} from '@/lib/ui-contract/ui-consumer.mjs';
 import {VisualBuilder} from './VisualBuilder';
 import './real-layout-workspace.css';
@@ -24,21 +24,24 @@ function OrbisLayoutEditor({layout,setLayout,styleDraft,setStyleDraft}:{layout:D
  const [panel,setPanel]=useState<'layers'|'appearance'>('layers'),[styleGroup,setStyleGroup]=useState('Workspace'),[published,setPublished]=useState<UiProduct|null>(null);
  const drag=useRef<{group:Group;id:string}|null>(null),fileRef=useRef<HTMLInputElement>(null),[notice,setNotice]=useState('');
  const styles=styleDraft??published??EMPTY_UI,verified=confirmed&&connected;
+ const initial=useRef({layout,styleDraft}),touched=useRef(false);
  useEffect(()=>{
   const controller=new AbortController();
   fetch('/api/ui/v1',{credentials:'omit',cache:'no-store',signal:controller.signal}).then(async response=>{
    if(!response.ok||!response.headers.get('content-type')?.includes('application/json'))return;
    const body=await response.text();if(body.length>16384)return;
-   if(!controller.signal.aborted)setPublished(publishedOrbisStyles(JSON.parse(body)));
+   if(!controller.signal.aborted){const next=publishedOrbisStyles(JSON.parse(body));setPublished(next);if(!touched.current&&initial.current.styleDraft===null&&JSON.stringify(initial.current.layout)===JSON.stringify(DEFAULT_DASHBOARD_LAYOUT)&&next.layout==='media-first'){setConfirmed(false);setLayout(EDITORIAL_DASHBOARD_LAYOUT);}}
   }).catch(()=>{});
   return()=>controller.abort();
- },[]);
- function commit(next:DashboardLayout){setConfirmed(false);setLayout(next)}
+ },[setLayout]);
+ function commit(next:DashboardLayout){touched.current=true;setConfirmed(false);setLayout(next)}
  function changeStyles(next:UiProduct|null,message=''){
+  touched.current=true;
   if(JSON.stringify(next)!==JSON.stringify(styleDraft)){setConnected(false);setStyleDraft(next)}
   if(message)setNotice(message);
  }
- function tryRefined(){changeStyles(refinedStyle(styles),'Refined style draft selected. Only this real preview changes.');setPanel('appearance')}
+ function tryEditorial(){if(JSON.stringify(layout)!==JSON.stringify(EDITORIAL_DASHBOARD_LAYOUT))commit(EDITORIAL_DASHBOARD_LAYOUT);changeStyles(editorialStyle(styles),'Creator Editorial draft selected. Real content and account data remain unchanged.');setPanel('appearance')}
+ function tryRefined(){if(JSON.stringify(layout)!==JSON.stringify(DEFAULT_DASHBOARD_LAYOUT))commit(DEFAULT_DASHBOARD_LAYOUT);changeStyles(refinedStyle(styles),'Refined style draft selected. Only this real preview changes.');setPanel('appearance')}
  function move(group:Group,id:string,before?:string){const next=reorderLayout(layout,group,id,before);if(JSON.stringify(next)!==JSON.stringify(layout))commit(next)}
  function step(group:Group,id:string,delta:number){const order=layout[group] as readonly string[],i=order.indexOf(id),next=i+delta;if(next<0||next>=order.length)return;move(group,id,delta<0?order[next]:order[next+1])}
  function start(e:DragEvent,group:Group,id:string){drag.current={group,id};e.dataTransfer.setData('text/plain','anithix-real-layout');e.dataTransfer.effectAllowed='move'}
@@ -53,11 +56,12 @@ function OrbisLayoutEditor({layout,setLayout,styleDraft,setStyleDraft}:{layout:D
  function download(){const data=realLayoutFile(layout,styleDraft);const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='orbis-dashboard-layout.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
  return <section className="rl-workspace" aria-label="Real Orbis layout editor">
   <div className="rl-editor-head"><div><span className="rl-kicker">REAL APPLICATION / DASHBOARD</span><h2>Customize the actual Orbis UI.</h2><p>Arrange real components and adjust their appearance without changing account data, logic or publishing permissions.</p></div>
-   <div className="rl-top-actions"><Button variant="outline" size="studio" className="rl-button" type="button" onClick={()=>{if(JSON.stringify(layout)!==JSON.stringify(DEFAULT_DASHBOARD_LAYOUT))commit(DEFAULT_DASHBOARD_LAYOUT)}}><RotateCcw size={15}/> Reset layout</Button><Button variant="outline" size="studio" className="rl-button" type="button" onClick={()=>fileRef.current?.click()}><Upload size={15}/> Import</Button><input type="file" hidden accept=".json,application/json" ref={fileRef} onChange={importLayout}/><Button size="studio" className="rl-button rl-primary" type="button" onClick={download}><Download size={15}/> Export layout JSON</Button></div>
+   <div className="rl-top-actions"><Button variant="outline" size="studio" className="rl-button" type="button" onClick={()=>{const next=layoutForStyle(styles.layout);if(JSON.stringify(layout)!==JSON.stringify(next))commit(next)}}><RotateCcw size={15}/> Reset layout</Button><Button variant="outline" size="studio" className="rl-button" type="button" onClick={()=>fileRef.current?.click()}><Upload size={15}/> Import</Button><input type="file" hidden accept=".json,application/json" ref={fileRef} onChange={importLayout}/><Button size="studio" className="rl-button rl-primary" type="button" onClick={download}><Download size={15}/> Export layout JSON</Button></div>
   </div>
   <div className="rl-grid">
    <aside className="rl-layers" aria-label="Real product editor controls"><div className="rl-panel-heading"><Layers size={17}/><b>Customize</b><span>{styleDraft?'Draft style':'Published style'}</span></div>
     <div className="rl-panel-switch" role="group" aria-label="Customize existing product"><Button type="button" variant="ghost" size="studio" aria-pressed={panel==='layers'} onClick={()=>setPanel('layers')}><Layers size={15}/> Layers</Button><Button type="button" variant="ghost" size="studio" aria-pressed={panel==='appearance'} onClick={()=>setPanel('appearance')}><SlidersHorizontal size={15}/> Appearance</Button></div>
+    <div className="rl-preset"><div><b>Creator Editorial</b><small>Media-led content, lightweight activity, cleaner typography and real creator actions.</small></div><Button type="button" variant="default" size="studio" className="rl-button rl-primary" onClick={tryEditorial}><Sparkles size={15}/> Try Creator Editorial</Button></div>
     <div className="rl-preset"><div><b>Refined workspace</b><small>More breathing room, aligned navigation and softer controls.</small></div><Button type="button" variant="outline" size="studio" className="rl-button" onClick={tryRefined}><Sparkles size={15}/> Try refined style</Button></div>
     {panel==='layers'?<><div className="rl-layer-count"><b>Actual components</b><span>7 slots</span></div><p>Drag a layer or use the arrow controls. The real dashboard updates inside the preview.</p>{(['order','sidebar'] as const).map(group=><section key={group} className="rl-group"><h3>{group==='order'?'Dashboard sections':'Activity panels'}</h3>{layout[group].map((id,i)=><div className="rl-layer" key={id} data-drop={hover===group+':'+id} draggable onDragStart={e=>start(e,group,id)} onDragEnd={stop} onDragOver={e=>over(e,group,id)} onDrop={e=>drop(e,group,id)}><GripVertical size={17}/><div><b>{LABELS[id].title}</b><small>{LABELS[id].detail}</small></div><div className="rl-layer-buttons"><Button type="button" variant="ghost" size="studio" aria-label={'Move '+LABELS[id].title+' up'} disabled={i===0} onClick={()=>step(group,id,-1)}><ArrowUp size={15}/></Button><Button type="button" variant="ghost" size="studio" aria-label={'Move '+LABELS[id].title+' down'} disabled={i===layout[group].length-1} onClick={()=>step(group,id,1)}><ArrowDown size={15}/></Button></div></div>)}<div className="rl-drop-end" data-drop={hover===group+':end'} onDragOver={e=>over(e,group,'end')} onDrop={e=>drop(e,group)}>Drop here to move to end</div></section>)}</>:
     <section className="rl-appearance" aria-label="Real appearance controls"><div className="rl-layer-count"><b>Appearance controls</b><span>13 supported</span></div><p>{published?'Published styles loaded. Overrides are temporary.':'Current styles will be loaded if available; preview overrides use actual app defaults.'}</p><label>Category<StudioSelect label="Appearance category" value={styleGroup} onValueChange={setStyleGroup} options={Object.keys(STYLE_GROUPS).map(value=>({value,label:value}))}/></label>{(STYLE_GROUPS[styleGroup]??STYLE_GROUPS.Workspace).map(field=><label key={field}>{STYLE_LABELS[field]}<StudioSelect label={STYLE_LABELS[field]} value={styles[field]??''} onValueChange={value=>changeStyles(editStyle(styles,field,value))} options={[{value:'',label:'App default'},...UI_ENUMS[field].map(value=>({value,label:titleCase(value)}))]}/></label>)}<Button variant="outline" size="studio" className="rl-button" type="button" disabled={styleDraft===null} onClick={()=>changeStyles(null,'Returned to the published product styles.')}><RotateCcw size={15}/> Restore published styles</Button></section>}

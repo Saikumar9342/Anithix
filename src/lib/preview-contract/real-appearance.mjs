@@ -2,6 +2,9 @@ import {validateUiProduct,validateUiSnapshot} from '../ui-contract/ui-consumer.m
 import {validateDashboardLayout} from './real-layout.mjs';
 /** A draft preset selects existing, real Orbis UI adapter values, not custom CSS or data. */
 export const REFINED_ORBIS_STYLE=Object.freeze(validateUiProduct({navigation:'compact',density:'spacious',radius:'medium',layout:'balanced',motion:'standard',cardStyle:'outlined',buttonStyle:'solid',inputStyle:'soft',tabStyle:'segmented',chipStyle:'soft',modalStyle:'sheet',tableStyle:'plain',loadingStyle:'skeleton'}));
+// Editorial preset: all values are existing accepted runtime capabilities.
+export const EDITORIAL_ORBIS_STYLE=Object.freeze(validateUiProduct({navigation:'sidebar',density:'spacious',radius:'soft',layout:'media-first',motion:'standard',cardStyle:'flat',buttonStyle:'solid',inputStyle:'soft',tabStyle:'underline',chipStyle:'dot',modalStyle:'sheet',tableStyle:'plain',loadingStyle:'skeleton'}));
+export function editorialStyle(base){return validateUiProduct({...validateUiProduct(base??{}),...EDITORIAL_ORBIS_STYLE})}
 export function refinedStyle(base){return validateUiProduct({...validateUiProduct(base??{}),...REFINED_ORBIS_STYLE})}
 export function editStyle(base,field,value){const v={...validateUiProduct(base??{})};if(value==='')delete v[field];else v[field]=value;return validateUiProduct(v)}
 const exact=(v,names)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===names.length&&names.every(k=>Object.hasOwn(v,k));

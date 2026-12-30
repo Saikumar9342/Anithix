@@ -1,6 +1,8 @@
 import type {UiProduct,UiField} from '../ui-contract/ui-consumer.mjs';
 import type {DashboardLayout} from './real-layout.mjs';
 export const REFINED_ORBIS_STYLE:Readonly<UiProduct>;
+export const EDITORIAL_ORBIS_STYLE:Readonly<UiProduct>;
+export function editorialStyle(base:unknown):UiProduct;
 export function refinedStyle(base:unknown):UiProduct;
 export function editStyle(base:unknown,field:UiField,value:string):UiProduct;
 export function parseRealLayoutFile(v:unknown):{layout:DashboardLayout;styles:UiProduct|null};
