@@ -99,7 +99,7 @@ service cloud.firestore {
         && p.get('navigation','sidebar') in ['sidebar','top','main','mega','rail','dock','split','compact']
         && p.get('density','comfortable') in ['compact','comfortable','spacious','tight','cozy','relaxed','airy','roomy']
         && p.get('radius','soft') in ['square','soft','rounded','sharp','subtle','medium','large','pill']
-        && p.get('layout','balanced') in ['balanced','media-first','list-first','wide-gallery','focus','two-column','split','stacked']
+        && p.get('layout','balanced') in ['balanced','media-first','list-first','wide-gallery','focus','two-column','split','stacked','editorial-desk']
         && p.get('motion','standard') in ['standard','reduced']
         && p.get('cardStyle','outlined') in ['outlined','filled','elevated','flat','accent','inset','glass','framed']
         && p.get('buttonStyle','solid') in ['solid','outline','soft','ghost','tonal','pill','raised','split-border']

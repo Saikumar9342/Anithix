@@ -1,7 +1,7 @@
 export const PRODUCT_IDS: readonly ['atom','orbis','graviton','lumen','forge','univault','pulse'];
 export const UI_ENUMS: {
  readonly navigation: readonly ['sidebar','top','main','mega','rail','dock','split','compact']; readonly density: readonly ['compact','comfortable','spacious','tight','cozy','relaxed','airy','roomy'];
- readonly radius: readonly ['square','soft','rounded','sharp','subtle','medium','large','pill']; readonly layout: readonly ['balanced','media-first','list-first','wide-gallery','focus','two-column','split','stacked'];
+ readonly radius: readonly ['square','soft','rounded','sharp','subtle','medium','large','pill']; readonly layout: readonly ['balanced','media-first','list-first','wide-gallery','focus','two-column','split','stacked','editorial-desk'];
  readonly motion: readonly ['standard','reduced']; readonly cardStyle: readonly ['outlined','filled','elevated','flat','accent','inset','glass','framed'];
  readonly buttonStyle: readonly ['solid','outline','soft','ghost','tonal','pill','raised','split-border']; readonly inputStyle: readonly ['outlined','filled','underline','soft','inset','strong','pill','minimal'];
  readonly tabStyle: readonly ['underline','pill','segmented','bordered','solid','line-top','vertical','raised']; readonly chipStyle: readonly ['solid','outline','soft','dot','mono','pill','square','strong'];

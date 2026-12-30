@@ -2,9 +2,10 @@
 import {Button} from '@/components/ui/button';
 import {Check,LayoutGrid,PanelLeft,Menu,Film,List,Scan,Layers,Accessibility} from 'lucide-react';
 import type {UiProduct} from '@/lib/ui-contract/ui-consumer.mjs';
-import {EDITORIAL_ORBIS_STYLE} from '@/lib/preview-contract/real-appearance.mjs';
+import {EDITORIAL_ORBIS_STYLE,EDITORIAL_SCREENING_STYLE} from '@/lib/preview-contract/real-appearance.mjs';
 const presets=[
  {id:'default',name:'App defaults',desc:'Restore the product’s own design',icon:LayoutGrid,config:{}},
+ {id:'editorial-screening',name:'Editorial Desk & Screening Room',desc:'Content-first editorial workspace',icon:Film,config:EDITORIAL_SCREENING_STYLE},
  {id:'creator-editorial',name:'Creator Editorial',desc:'Media-led workspace · quiet surfaces',icon:Film,config:EDITORIAL_ORBIS_STYLE},
  {id:'creator',name:'Creator studio',desc:'Media first · soft panels',icon:Film,config:{navigation:'sidebar',layout:'media-first',density:'comfortable',radius:'rounded',cardStyle:'filled',buttonStyle:'tonal',inputStyle:'soft',tabStyle:'segmented',chipStyle:'soft',modalStyle:'sheet',motion:'standard',tableStyle:'plain',loadingStyle:'skeleton'}},
  {id:'focus',name:'Focus mode',desc:'Icon rail · quiet controls',icon:Scan,config:{navigation:'rail',layout:'balanced',density:'comfortable',radius:'soft',cardStyle:'flat',buttonStyle:'ghost',inputStyle:'minimal',tabStyle:'underline',chipStyle:'dot',modalStyle:'dialog',motion:'reduced',tableStyle:'plain',loadingStyle:'spinner'}},
