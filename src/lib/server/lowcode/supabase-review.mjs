@@ -17,9 +17,9 @@ export async function makeReviewParams(config,claims,request,key,now=Math.floor(
 export function createSupabaseReview({env=process.env,verify=verifyStageSession}={}){
  return async request=>{
   const u=new URL(request.url),config=stageConfig(env,"studio",u.origin);if(!config)return deny(503);
-  if(u.pathname!=="/api/lowcode/v1/review"||u.search||request.method!=="POST")return deny(404);
+  const access=u.pathname==="/api/lowcode/v1/access"&&!u.search&&request.method==="GET";if(!access&&(u.pathname!=="/api/lowcode/v1/review"||u.search||request.method!=="POST"))return deny(404);
   let identity;try{identity=await verify(config,request)}catch{return deny(401)}
-  try{const body=await readJson(request),state=body?.operation==="state"&&exact(body,["operation"]);
+  try{if(access){const res=await identity.client.rpc("qa_lowcode_state",{p_tenant:config.tenant});return res.error?deny(403):json({authorized:true})}const body=await readJson(request),state=body?.operation==="state"&&exact(body,["operation"]);
    const args=state?{p_tenant:config.tenant}:await makeReviewParams(config,identity.claims,body,env.ANITHIX_STAGE_WRITER_HMAC_HEX);
    const res=await identity.client.rpc(state?"qa_lowcode_state":"qa_lowcode_review",args);
    if(res.error)return deny(res.error.code==="42501"?403:409);

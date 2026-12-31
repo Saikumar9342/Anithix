@@ -50,15 +50,21 @@ begin
  if p_role not in ('owner','product') or auth.uid() is null or c->>'aal' is distinct from 'aal2'
     or coalesce(c->>'session_id','') !~ '^[0-9a-fA-F-]{36}$' then raise exception 'staging authorization denied' using errcode='42501'; end if;
  sid:=(c->>'session_id')::uuid;
- if not exists(select 1 from auth.sessions s where s.id=sid and s.user_id=auth.uid())
-    or not exists(select 1 from auth.users u where u.id=auth.uid() and (u.banned_until is null or u.banned_until<=now()))
-    or not exists(select 1 from auth.mfa_factors f where f.user_id=auth.uid() and f.factor_type='totp' and f.status='verified')
-    then raise exception 'staging authorization denied' using errcode='42501'; end if;
+ -- Upstream Supabase Auth stores the CURRENT AAL and associated factor on auth.sessions.
+ -- Lock the live auth rows for this short transaction so downgrade/revocation is ordered with access.
+ perform 1 from auth.sessions s
+ join auth.users u on u.id=s.user_id
+ join auth.mfa_factors f on f.id=s.factor_id and f.user_id=s.user_id
+ where s.id=sid and s.user_id=auth.uid() and s.aal='aal2'
+   and (s.not_after is null or s.not_after>clock_timestamp())
+   and u.deleted_at is null and (u.banned_until is null or u.banned_until<=clock_timestamp())
+   and f.factor_type='totp' and f.status='verified' for share of s,u,f;
+ if not found then raise exception 'staging authorization denied' using errcode='42501'; end if;
  if jsonb_typeof(c->'amr') is distinct from 'array' or not exists(
     select 1 from jsonb_array_elements(c->'amr') a where a->>'method'='totp'
     and case when jsonb_typeof(a->'timestamp')='number' then (a->>'timestamp')::numeric between nowsec-600 and nowsec else false end
  ) then raise exception 'fresh TOTP required' using errcode='42501'; end if;
- select * into b from qa_lowcode_private.bindings where tenant=p_tenant and active;
+ select * into b from qa_lowcode_private.bindings where tenant=p_tenant and active for share;
  if not found or (p_role='owner' and b.owner_uid<>auth.uid()) or (p_role='product' and b.product_uid<>auth.uid()) then
    raise exception 'stage role denied' using errcode='42501'; end if;
  return b;

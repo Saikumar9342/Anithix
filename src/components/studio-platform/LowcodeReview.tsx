@@ -7,7 +7,7 @@ import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
 import {StudioSelect} from '@/components/ui/studio-select';
 const endpoint='http://127.0.0.1:46327';
-export function LowcodeReview({doc,cloud=false,getOwnerToken}:{doc:Composition;cloud?:boolean;getOwnerToken?:()=>Promise<string>}){
+export function LowcodeReview({doc,cloud=false,getOwnerToken,onStageDenied}:{doc:Composition;cloud?:boolean;getOwnerToken?:()=>Promise<string>;onStageDenied?:()=>void}){
  const [open,setOpen]=useState(false),[map,setMap]=useState<Record<string,Mapping>>({}),[token,setToken]=useState(''),[revision,setRevision]=useState(0),[draftVersion,setDraftVersion]=useState(0),[rollback,setRollback]=useState('1'),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
  const [reviewed,setReviewed]=useState<{definition:string;hash:string;capabilityHash:string;revision:number;draftVersion:number}|null>(null);
  const patch=(id:string,value:Mapping)=>{setMap(m=>({...m,[id]:{...m[id],...value}}));setReviewed(null)};
@@ -22,7 +22,7 @@ export function LowcodeReview({doc,cloud=false,getOwnerToken}:{doc:Composition;c
    if(getOwnerToken){authToken=await getOwnerToken();}else if(cloud){const {loadBrandSdk,verifyBrandOwner}=await import('@/lib/firebase-brand-client');const {auth}=await loadBrandSdk();const user=auth.currentUser;if(!user)throw Error('Owner sign-in required');await verifyBrandOwner(user);authToken=await user.getIdToken();if(auth.currentUser?.uid!==user.uid)throw Error('Owner session changed');}
    const request=operation==='state'?{operation}:operation==='save'?{operation,revision,draftVersion,definition}:operation==='publish'?{operation,revision,draftVersion,hash:reviewed?.hash,capabilityHash:reviewed?.capabilityHash,confirm:true}:{operation,revision,draftVersion,target:Number(rollback),confirm:true};
    const res=await fetch(cloud?'/api/lowcode/v1/review':endpoint+'/'+operation,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+authToken},body:JSON.stringify(request),cache:'no-store',credentials:cloud?'same-origin':'omit',redirect:'error'});
-   const data=await res.json();if(!res.ok)throw Error(data.error||'Review service rejected request');
+   if(getOwnerToken&&(res.status===401||res.status===403)){onStageDenied?.();throw Error("Stage access denied")}const data=await res.json();if(!res.ok)throw Error(data.error||'Review service rejected request');
    setRevision(data.revision);setDraftVersion(data.draftVersion);
    if(operation==='save'){const hash=await definitionHash(JSON.parse(definition!));if(data.hash!==hash||data.capabilityHash!==await capabilityHash()||data.revision!==revision||data.draftVersion!==draftVersion+1){setReviewed(null);throw Error('Saved draft integrity mismatch. Reload.')}setReviewed({definition:definition!,hash:data.hash,capabilityHash:data.capabilityHash,revision:data.revision,draftVersion:data.draftVersion});}else setReviewed(null);
    setMessage(operation==='publish'?(cloud?'Published private revision ':'Published local test revision ')+data.revision:operation==='rollback'?'Restored as revision '+data.revision:operation==='save'?'Draft saved. Review then publish.':'Local review state loaded');
