@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useRef,useState,type CSSProperties} from 'react';
 import type {User} from 'firebase/auth';
-import {ArrowLeft,ArrowUpRight,Bell,FolderOpen,House,Image as ImageIcon,Layers,List,RefreshCw,Search,ShieldCheck,UserRound,Download} from 'lucide-react';
+import {ArrowLeft,ArrowUpRight,Bell,Grid2X2,House,Layers,FilePenLine,RefreshCw,Search,ShieldCheck,UserRound,Download,Plus,Link2,Unlink,MoreHorizontal} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Label} from '@/components/ui/label';
 import {Slider} from '@/components/ui/slider';
@@ -12,13 +12,13 @@ import {PREVIEW} from '@/lib/brand-manifest';
 import {listenBrandAuth} from '@/lib/firebase-brand-client';
 import {NATIVE_DESIGN_CLOUD_ENABLED} from '@/lib/native-design-cloud-contract';
 import {readNativeOwner,saveNativeDraft,publishNativeDesign} from '@/lib/firebase-native-design-client';
-import {NATIVE_DEFAULT_PRODUCTS,NATIVE_GEOMETRY_RANGES,NATIVE_NAV_STYLES,NATIVE_CARD_SHAPES,NATIVE_THUMB_SHAPES,nativeNavMetrics,createNativeDesignDraft,validateNativeProducts,type NativeDesignProduct,type NativeDesignProducts,type NativeDesignSnapshot,type NativeGeometryKey} from '@/lib/design-contract/native-consumer.mjs';
+import {NATIVE_DEFAULT_PRODUCTS,NATIVE_GEOMETRY_RANGES,NATIVE_NAV_STYLES,NATIVE_CARD_SHAPES,NATIVE_THUMB_SHAPES,nativeNavMetrics,nativeGalleryMetrics,createNativeDesignDraft,validateNativeProducts,type NativeDesignProduct,type NativeDesignProducts,type NativeDesignSnapshot,type NativeGeometryKey} from '@/lib/design-contract/native-consumer.mjs';
 import {designCssTokens, type DesignProduct} from '@/lib/design-contract/design-consumer.mjs';
 import './native-geometry-panel.css';
 
 const labels:Record<NativeGeometryKey,string>={
  cardRadiusPx:'Card corners',nestedRadiusPx:'Nested surface corners',buttonRadiusPx:'Button corners',fieldRadiusPx:'Field corners',iconRadiusPx:'Icon shape radius',
- navHeightPx:'Dock height',navButtonDiameterPx:'Nav button diameter',navActiveWidthPx:'Selected pill width',navOutlinePx:'Nav outline thickness',navBridgePx:'Connector waist radius',navGapPx:'Nav gap',
+ navHeightPx:'Dock height',navButtonDiameterPx:'Nav button diameter',navActiveWidthPx:'Selected pill width',navOutlinePx:'Rail padding / outline',navBridgePx:'Connector waist radius',navGapPx:'Nav gap',
  contentInsetPx:'Screen inset',sectionGapPx:'Section spacing',rowGapPx:'Row spacing',
 };
 const groups:ReadonlyArray<{title:string;keys:readonly NativeGeometryKey[]}>= [
@@ -31,37 +31,78 @@ function exportDraft(baseRevision:number,products:NativeDesignProducts){
  const blob=new Blob([JSON.stringify(createNativeDesignDraft(baseRevision,products),null,2)+'\n'],{type:'application/json'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='atom-native-geometry-draft.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-const navs=[{label:'Home',icon:House},{label:'Projects',icon:FolderOpen},{label:'Content',icon:List},{label:'Profile',icon:UserRound}];
+const navs=[{label:'Home',icon:House},{label:'Projects',icon:Grid2X2},{label:'Content',icon:FilePenLine},{label:'Profile',icon:UserRound}];
+const coverSamples=[
+ {title:'Orbis',category:'Creator workspace',art:'orbis',linked:true},
+ {title:'Graviton',category:'AI workspace',art:'graviton',linked:true},
+ {title:'Lumen',category:'Portfolio experience',art:'lumen',linked:false},
+ {title:'Anithix',category:'Design system',art:'anithix',linked:true},
+] as const;
+type CoverSample=typeof coverSamples[number];
+
+/** Original illustration for the synthetic specimen, never a fetched user project or app screenshot. */
+function ProjectArtwork({item}:{item:CoverSample}){
+ return <div className={'native-cover-art native-cover-art-'+item.art} aria-hidden="true">
+  <div className="native-art-word">{item.title}</div><div className="native-art-window">
+   <div className="native-art-window-head"><i/><i/><i/><span>{item.title.toUpperCase()}</span></div>
+   {item.art==='orbis'?<><div className="native-art-large"><b>Make it worth sharing.</b><div/><span>EDITORIAL / 01</span></div><div className="native-art-mini"><i/><i/><i/></div></>:
+    item.art==='graviton'?<><div className="native-art-orbit"/><div className="native-art-chat"><i/><i/><i/></div></>:
+    item.art==='lumen'?<><div className="native-art-portrait"/><b>Form &amp; focus.</b><div className="native-art-mini"><i/><i/></div></>:
+    <><div className="native-art-monogram">A.</div><div className="native-art-mini"><i/><i/><i/></div></>}
+  </div>
+ </div>;
+}
+function GalleryCard({item,featured=false}:{item:CoverSample;featured?:boolean}){
+ return <article className="native-gallery-card" data-featured={featured}>
+  <div className="native-project-cover"><ProjectArtwork item={item}/><span className="native-cover-menu" aria-hidden="true">{featured?<ArrowUpRight size={15}/>:<MoreHorizontal size={15}/>}</span></div>
+  <div className="native-gallery-caption"><div><b>{item.title}</b><small>{item.category}</small></div><span className="native-gallery-link" aria-label={item.linked?'Illustrative live link':'Illustrative no link'}>{item.linked?<Link2 size={15}/>:<Unlink size={15}/>}</span></div>
+ </article>;
+}
 function NativeSpecimen({product,appearance,textScale}:{product:NativeDesignProduct;appearance:DesignProduct;textScale:number}){
- const ref=useRef<HTMLDivElement>(null),[width,setWidth]=useState(390),[tab,setTab]=useState('Projects');
+ const ref=useRef<HTMLDivElement>(null),[width,setWidth]=useState(390),[tab,setTab]=useState('Home'),[filter,setFilter]=useState('All projects'),[searching,setSearching]=useState(false),[query,setQuery]=useState('');
  useEffect(()=>{const el=ref.current;if(!el)return;const observe=new ResizeObserver(entries=>{const actual=entries[0]?.contentRect.width;if(actual)setWidth(actual)});observe.observe(el);return()=>observe.disconnect()},[]);
- const g=product.geometry,m=nativeNavMetrics(product,width,{textScale});
+ const g=product.geometry,m=nativeNavMetrics(product,width,{textScale}),gallery=nativeGalleryMetrics(product,width,{textScale});
  const widths=navs.map(n=>n.label===tab?m.activeWidth:m.diameter),dockWidth=widths.reduce((a,b)=>a+b,0)+3*m.gap;
  const y=m.diameter/2,half=Math.min(m.bridge,y*.72),edge=y*.80;
  const lobes=widths.map((w,i)=>({x:widths.slice(0,i).reduce((sum,v)=>sum+v,0)+i*m.gap,width:w}));
  const bridges=widths.slice(0,-1).map((_,i)=>{
   const boundary=widths.slice(0,i+1).reduce((total,w)=>total+w,0)+i*m.gap;const a=boundary-y*.42,b=boundary+m.gap+y*.42,mid=(a+b)/2;
-  const d=['M',a,y-edge,'C',a+y*.32,y-half,mid-y*.12,y-half,mid,y-half,'C',mid+y*.12,y-half,b-y*.32,y-half,b,y-edge,'L',b,y+edge,'C',b-y*.32,y+half,mid+y*.12,y+half,mid,y+half,'C',mid-y*.12,y+half,a+y*.32,y+half,a,y+edge,'Z'].join(' ');
-  return d;
+  return ['M',a,y-edge,'C',a+y*.32,y-half,mid-y*.12,y-half,mid,y-half,'C',mid+y*.12,y-half,b-y*.32,y-half,b,y-edge,'L',b,y+edge,'C',b-y*.32,y+half,mid+y*.12,y+half,mid,y+half,'C',mid-y*.12,y+half,a+y*.32,y+half,a,y+edge,'Z'].join(' ');
  });
  const style={...designCssTokens(appearance),
   ...Object.fromEntries(Object.entries(g).map(([k,v])=>['--native-'+k.replace(/Px$/,'').replace(/[A-Z]/g,c=>'-'+c.toLowerCase()),v+'px'])),
-  '--native-nav-fit-height':m.height+'px','--native-nav-fit-diameter':m.diameter+'px','--native-nav-fit-active-width':m.activeWidth+'px','--native-nav-fit-outline':m.outline+'px','--native-nav-fit-gap':m.gap+'px','--native-nav-fit-bridge':m.bridge+'px','--native-motion':(appearance.tokens.motion==='reduced'?0:product.motionDurationMs)+'ms','--native-preview-scale':textScale,
+  '--native-nav-fit-height':m.height+'px','--native-nav-fit-diameter':m.diameter+'px','--native-nav-fit-active-width':m.activeWidth+'px','--native-nav-fit-outline':m.outline+'px','--native-nav-fit-gap':m.gap+'px','--native-nav-fit-bridge':m.bridge+'px','--native-nav-fit-padding':m.padding+'px','--native-nav-outer-width':m.outerWidth+'px','--native-nav-rail-height':m.railHeight+'px','--native-motion':(appearance.tokens.motion==='reduced'?0:product.motionDurationMs)+'ms','--native-preview-scale':textScale,
+  '--native-gallery-columns':gallery.columns,'--native-gallery-aspect':gallery.aspect,'--native-featured-aspect':gallery.featuredAspect,'--native-gallery-caption-height':(gallery.tileExtent-gallery.tileWidth/gallery.aspect)+'px',
  } as CSSProperties;
- return <div className="native-specimen" ref={ref} style={style} data-shape={product.cardShape} data-thumb={product.thumbShape} data-nav={product.navStyle} data-effective-nav={m.effectiveStyle} data-design-font={appearance.tokens.fontFamily} aria-label="Atom native geometry specimen">
+ const filtered=coverSamples.filter(item=>(filter==='All projects'||(filter==='Live links'?item.linked:!item.linked))&&(`${item.title} ${item.category}`).toLowerCase().includes(query.toLowerCase()));
+ const setNav=(label:string)=>{setTab(label);setSearching(false);setQuery('');setFilter('All projects')};
+ return <div className="native-specimen" ref={ref} style={style} data-shape={product.cardShape} data-thumb={product.thumbShape} data-nav={product.navStyle} data-effective-nav={m.effectiveStyle} data-gallery-columns={gallery.columns} data-design-font={appearance.tokens.fontFamily} aria-label="Atom native geometry specimen">
   <div className="native-status"><b>9:41</b><span>••• ▰</span></div>
-  <div className="native-screen-head"><ArrowLeft size={18}/><h3>{tab}</h3><span className="native-icon"><Bell size={16}/></span><span className="native-icon native-primary-icon"><Search size={16}/></span></div>
+  <div className="native-screen-head">{tab==='Projects'?<span className="native-icon"><ArrowLeft size={19}/></span>:<span className="native-icon"><Grid2X2 size={19}/></span>}<h3>{tab==='Home'?'Portfolio overview':tab}</h3>{tab==='Projects'?<><button type="button" className="native-icon native-primary-icon" aria-label="Search specimen projects" aria-pressed={searching} onClick={()=>{setSearching(v=>!v);setQuery('')}}><Search size={18}/></button><span className="native-icon"><Plus size={18}/></span></>:<span className="native-icon"><Bell size={18}/></span>}</div>
   <div className="native-content">
-   <section className="native-group"><header><strong>{tab==='Projects'?'Needs review':tab==='Home'?'Your portfolio':tab==='Content'?'Draft sections':'Your account'}</strong><span>02</span></header>
-    <div className="native-row"><span className="native-thumb"><Layers size={22}/></span><span><b>{tab==='Projects'?'Orbis':tab==='Content'?'About me':tab==='Profile'?'Profile details':'Portfolio overview'}</b><small>Example content • Draft</small></span><ArrowUpRight size={14}/></div>
-    <div className="native-row"><span className="native-thumb"><ImageIcon size={22}/></span><span><b>{tab==='Projects'?'Graviton':tab==='Content'?'Skills':tab==='Profile'?'Preferences':'Latest project'}</b><small>Example content • In review</small></span><ArrowUpRight size={14}/></div>
-   </section>
-   <section className="native-group"><header><strong>{tab==='Projects'?'All projects':tab==='Profile'?'Settings':'Workspace'}</strong><span>Sample</span></header><div className="native-row"><span className="native-thumb"><FolderOpen size={20}/></span><span><b>Portfolio</b><small>Illustrative preview</small></span><ArrowUpRight size={14}/></div>
-   <label className="native-field-label" htmlFor="native-example-field">Example field</label><input className="native-field" id="native-example-field" placeholder="Type a title"/><button className="native-action" type="button">Primary action</button></section>
+   {tab==='Home'?<>
+    <div className="native-intro"><small>Your creative workspace</small><h2>Your work.</h2><p>Portfolio projects, made visible.</p></div>
+    <div className="native-section-heading"><strong>Featured project</strong><span>Illustrative cover</span></div><GalleryCard item={coverSamples[0]} featured/>
+    <div className="native-section-heading"><strong>Recent projects</strong><button type="button" onClick={()=>setNav('Projects')}>View all <ArrowUpRight size={12}/></button></div>
+    <div className="native-gallery">{coverSamples.slice(1).map(item=><GalleryCard key={item.title} item={item}/>)}</div>
+   </>:tab==='Projects'?<>
+    {searching&&<input className="native-field" aria-label="Search project specimen" placeholder="Search projects" value={query} onChange={e=>setQuery(e.target.value)}/>}
+    <div className="native-filters" aria-label="Specimen project filters">{['All projects','Live links','No link'].map(label=><button key={label} type="button" aria-pressed={filter===label} onClick={()=>setFilter(label)}>{label}</button>)}</div>
+    <div className="native-section-heading"><strong>Your projects</strong><span>Illustrative gallery</span></div>
+    {filtered.length?<div className="native-gallery">{filtered.map(item=><GalleryCard key={item.title} item={item}/>)}</div>:<div className="native-group"><p>No sample matches</p></div>}
+   </>:<>
+    <section className="native-group"><header><strong>{tab==='Content'?'Portfolio sections':'Your profile'}</strong><span>Specimen</span></header>
+     <div className="native-row"><span className="native-thumb"><Layers size={22}/></span><span><b>{tab==='Content'?'About me':'Profile details'}</b><small>Example content</small></span><ArrowUpRight size={14}/></div>
+     <div className="native-row"><span className="native-thumb"><FilePenLine size={22}/></span><span><b>{tab==='Content'?'Experience & skills':'Portfolio appearance'}</b><small>Example settings</small></span><ArrowUpRight size={14}/></div>
+    </section>
+    <section className="native-group"><header><strong>{tab==='Profile'?'Settings':'Edit section'}</strong><span>Sample</span></header>
+     <label className="native-field-label" htmlFor="native-example-field">Example title</label><input className="native-field" id="native-example-field" placeholder="Type a title"/><button className="native-action" type="button">Save example</button></section>
+   </>}
   </div>
-  <nav aria-label="Specimen navigation" className="native-nav">{m.effectiveStyle==='connected'&&<svg className="native-bridges" width={dockWidth} height={m.diameter} viewBox={'0 0 '+dockWidth+' '+m.diameter} aria-hidden="true"><g fill="currentColor">{m.bridge>0&&bridges.map((d,i)=><path key={'neck-'+i} data-neck d={d}/>)}{lobes.map((l,i)=><rect key={'lobe-'+i} data-lobe x={l.x} y={0} width={l.width} height={m.diameter} rx={y}/>)}</g></svg>}{navs.map(({label,icon:Icon})=><button type="button" key={label} aria-label={'Specimen '+label} aria-pressed={tab===label} onClick={()=>setTab(label)}><Icon size={19} aria-hidden="true"/>{(m.fallback||tab===label&&m.showLabel)&&<span>{label}</span>}</button>)}</nav>
+  <nav aria-label="Specimen navigation" className="native-nav"><div className="native-dock">{m.effectiveStyle==='connected'&&<svg className="native-bridges" width={dockWidth} height={m.diameter} viewBox={'0 0 '+dockWidth+' '+m.diameter} aria-hidden="true"><g fill="currentColor">{m.bridge>0&&bridges.map((d,i)=><path key={'neck-'+i} data-neck d={d}/>)}{lobes.map((l,i)=><rect key={'lobe-'+i} data-lobe x={l.x} y={0} width={l.width} height={m.diameter} rx={y}/>)}</g></svg>}{navs.map(({label,icon:Icon})=><button type="button" key={label} aria-label={'Specimen '+label} aria-pressed={tab===label} onClick={()=>setNav(label)}><Icon size={20} aria-hidden="true"/>{(m.fallback||tab===label&&m.showLabel)&&<span>{label}</span>}</button>)}</div></nav>
  </div>;
 }
+
 export function NativeGeometryPanel({appearance}:{appearance:DesignProduct}){
  const [textScale,setTextScale]=useState(100);const [draft,setDraft]=useState<NativeDesignProducts>(NATIVE_DEFAULT_PRODUCTS),[revision,setRevision]=useState(0),[history,setHistory]=useState<NativeDesignSnapshot[]>([]),[user,setUser]=useState<User|null>(null),[ready,setReady]=useState(false),[busy,setBusy]=useState(false),[saved,setSaved]=useState(false),[review,setReview]=useState(false),[note,setNote]=useState('Local specimen only. Native publication is disabled until secure activation and adapter verification.');
  useEffect(()=>{

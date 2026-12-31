@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
-import {NATIVE_DEFAULT_PRODUCTS,NATIVE_GEOMETRY_RANGES,validateNativeProduct,validateNativeSnapshot,validateNativeProducts,nativeNavMetrics,createNativeDesignDraft} from './native-consumer.mjs';
+import {NATIVE_DEFAULT_PRODUCTS,NATIVE_GEOMETRY_RANGES,validateNativeProduct,validateNativeSnapshot,validateNativeProducts,nativeNavMetrics,nativeGalleryMetrics,createNativeDesignDraft} from './native-consumer.mjs';
 const p=NATIVE_DEFAULT_PRODUCTS.atom,snapshot={schemaVersion:1,revision:1,publishedAt:'2026-12-31T10:00:00.000Z',products:NATIVE_DEFAULT_PRODUCTS},now=Date.parse('2026-12-31T11:00:00.000Z');
 const fixtures=JSON.parse(readFileSync(new URL('./fixtures/native-design-v1.json',import.meta.url),'utf8'));
 test('canonical native defaults and alternate shapes match documented fixture',()=>{
@@ -21,19 +21,28 @@ test('every geometry field has inclusive integer bounds, all outputs immutable',
  }
  assert.throws(()=>{p.geometry.cardRadiusPx=8},TypeError);
 });
-test('native navigation metrics match Flutter dock/bar layout and text-scale thresholds',()=>{
+test('ProFile pill dock and explicit connected/bar variants match exact Flutter geometry',()=>{
  const base=nativeNavMetrics(p,390);
- assert.deepEqual(base,{diameter:60,activeWidth:126,gap:6,outline:4,bridge:22,height:64,fallback:false,effectiveStyle:'connected',showLabel:true});
- const wide=nativeNavMetrics(fixtures.alternate.products.atom,390);
- assert.equal(wide.effectiveStyle,'pill');assert.equal(wide.outline,1);assert.equal(wide.activeWidth,130);assert.equal(wide.diameter,56);assert.equal(wide.gap,4);
+ assert.deepEqual(base,{diameter:48,activeWidth:108,gap:4,outline:4,bridge:0,height:58,padding:4,outerWidth:272,railHeight:56,fallback:false,effectiveStyle:'pill',showLabel:true});
+ const alt=nativeNavMetrics(fixtures.alternate.products.atom,390);
+ assert.equal(alt.effectiveStyle,'pill');assert.equal(alt.outline,2);assert.equal(alt.padding,2);assert.equal(alt.activeWidth,130);assert.equal(alt.diameter,56);assert.equal(alt.outerWidth,314);
+ const connected={...p,navStyle:'connected',geometry:{...p.geometry,navHeightPx:64,navButtonDiameterPx:60,navActiveWidthPx:126,navBridgePx:22,navGapPx:6}};
+ const c=nativeNavMetrics(connected,390);assert.equal(c.effectiveStyle,'connected');assert.equal(c.bridge,22);assert.equal(c.padding,0);assert.equal(c.outerWidth,324);
  assert.equal(nativeNavMetrics(p,200).effectiveStyle,'bar');
  assert.equal(nativeNavMetrics(p,390,{textScale:1.36}).effectiveStyle,'bar');
- assert.equal(nativeNavMetrics(p,390,{textScale:1.35}).effectiveStyle,'connected');
+ assert.equal(nativeNavMetrics(p,390,{textScale:1.35}).effectiveStyle,'pill');
  assert.equal(nativeNavMetrics({...p,navStyle:'bar'},390).height,64);
- for(const width of [240,320,390,768])for(const product of [p,{...p,geometry:{...p.geometry,contentInsetPx:32,navButtonDiameterPx:72,navHeightPx:44,navGapPx:12,navActiveWidthPx:160}}]){
-  const m=nativeNavMetrics(product,width);if(!m.fallback)assert(m.diameter>=44&&m.diameter<=m.height);
-  assert(m.diameter*3+m.activeWidth+m.gap*3<=width-2*product.geometry.contentInsetPx+1e-6);
+ for(const width of [240,320,390,768])for(const product of [p,connected,{...p,geometry:{...p.geometry,contentInsetPx:32,navButtonDiameterPx:72,navHeightPx:44,navGapPx:12,navActiveWidthPx:160}}]){
+  const m=nativeNavMetrics(product,width);if(!m.fallback)assert(m.diameter>=44&&m.railHeight<=m.height);
+  assert(m.outerWidth<=width-2*product.geometry.contentInsetPx+1e-6);
  }
+});
+test('responsive image-first gallery matches Flutter cover ratios, columns and accessible fallbacks',()=>{
+ const g=nativeGalleryMetrics(p,390);
+ assert.equal(g.columns,2);assert.equal(g.tileWidth,175);assert.equal(g.aspect,1.18);assert.equal(g.featuredAspect,1.12);assert.equal(g.tileExtent,175/1.18+64);
+ const alt=nativeGalleryMetrics(fixtures.alternate.products.atom,390);
+ assert.equal(alt.columns,2);assert.equal(alt.tileWidth,169);assert.equal(alt.aspect,1);assert.equal(alt.featuredAspect,1);assert.equal(alt.tileExtent,169+72);
+ assert.equal(nativeGalleryMetrics(p,320).columns,1);assert.equal(nativeGalleryMetrics(p,390,{textScale:1.36}).columns,1);assert.equal(nativeGalleryMetrics(p,768).columns,4);
 });
 
 test('canonical export uses same exact validated products and rejects invalid revision',()=>{

@@ -1,12 +1,12 @@
 name: Native geometry - isolated Firebase rules QA
 on:
   push:
-    branches: [review/native-geometry-1231]
+    branches: [review/native-geometry-1231, review/native-profile-1231]
 permissions:
   contents: read
 jobs:
   rules:
-    if: github.repository == 'Saikumar9342/Anithix' && github.ref == 'refs/heads/review/native-geometry-1231'
+    if: github.repository == 'Saikumar9342/Anithix' && (github.ref == 'refs/heads/review/native-geometry-1231' || github.ref == 'refs/heads/review/native-profile-1231')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:

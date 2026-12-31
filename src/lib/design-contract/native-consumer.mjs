@@ -24,8 +24,8 @@ export function validateNativeProduct(value){
  return Object.freeze({geometry:Object.freeze(geometry),navStyle:value.navStyle,cardShape:value.cardShape,thumbShape:value.thumbShape,motionDurationMs:value.motionDurationMs});
 }
 export const NATIVE_DEFAULT_PRODUCTS=Object.freeze({atom:validateNativeProduct({
- geometry:{cardRadiusPx:24,nestedRadiusPx:12,buttonRadiusPx:28,fieldRadiusPx:16,iconRadiusPx:999,navHeightPx:64,navButtonDiameterPx:60,navActiveWidthPx:126,navOutlinePx:4,navBridgePx:22,navGapPx:6,contentInsetPx:16,sectionGapPx:16,rowGapPx:8},
- navStyle:'connected',cardShape:'rounded',thumbShape:'rounded',motionDurationMs:220,
+ geometry:{cardRadiusPx:24,nestedRadiusPx:12,buttonRadiusPx:28,fieldRadiusPx:16,iconRadiusPx:999,navHeightPx:58,navButtonDiameterPx:48,navActiveWidthPx:108,navOutlinePx:4,navBridgePx:0,navGapPx:4,contentInsetPx:16,sectionGapPx:16,rowGapPx:8},
+ navStyle:'pill',cardShape:'rounded',thumbShape:'rounded',motionDurationMs:220,
 })});
 export function validateNativeProducts(value){
  if(!exact(value,NATIVE_PRODUCT_IDS))throw Error('Unsupported native product catalogue');
@@ -41,17 +41,27 @@ export function validateNativeSnapshot(value,{now=Date.now()}={}){
  if(!Number.isFinite(ts)||ts>now+300000||new Date(ts).toISOString()!==normalized)throw Error('Invalid publication time');
  return Object.freeze({schemaVersion:1,revision:value.revision,publishedAt:value.publishedAt,products:validateNativeProducts(value.products)});
 }
-// Mirrors the installed Flutter navigation fit policy. A narrow or larger-text
-// layout switches to a standard equal-width bar rather than shrinking touch targets.
+// Exact native renderer policy. Pill navigation uses one inverted semantic
+// stadium with an inset active pill. Connected geometry is explicit opt-in.
 export function nativeNavMetrics(product,width,{textScale=1}={}){
  const {geometry:g,navStyle}=validateNativeProduct(product);
  if(typeof width!=='number'||!Number.isFinite(width)||width<=0||typeof textScale!=='number'||!Number.isFinite(textScale)||textScale<=0)throw Error('Invalid viewport dimensions');
- const contentWidth=Math.max(0,width-2*g.contentInsetPx);
- const available=Math.max(0,contentWidth-g.navGapPx*3);
- const diameter=Math.min(Math.max(44,g.navButtonDiameterPx),g.navHeightPx,available/4);
+ const contentWidth=Math.max(0,width-2*g.contentInsetPx),pill=navStyle==='pill',padding=pill?g.navOutlinePx:0;
+ const available=Math.max(0,contentWidth-g.navGapPx*3-padding*2);
+ const diameter=Math.min(Math.max(44,g.navButtonDiameterPx),g.navHeightPx-padding*2,available/4);
  if(diameter<44||navStyle==='bar'||textScale>1.35){
-  return Object.freeze({diameter:contentWidth/4,activeWidth:contentWidth/4,gap:0,outline:0,bridge:0,height:Math.max(64,g.navHeightPx),fallback:true,effectiveStyle:'bar',showLabel:true});
+  const height=Math.max(64,g.navHeightPx);
+  return Object.freeze({diameter:contentWidth/4,activeWidth:contentWidth/4,gap:0,outline:0,bridge:0,height,padding:0,outerWidth:contentWidth,railHeight:height,fallback:true,effectiveStyle:'bar',showLabel:true});
  }
  const activeWidth=Math.max(diameter,Math.min(g.navActiveWidthPx,available-diameter*3));
- return Object.freeze({diameter,activeWidth,gap:g.navGapPx,outline:navStyle==='connected'?g.navOutlinePx:1,bridge:navStyle==='connected'?g.navBridgePx:0,height:g.navHeightPx,fallback:false,effectiveStyle:navStyle,showLabel:activeWidth>diameter+42});
+ return Object.freeze({diameter,activeWidth,gap:g.navGapPx,outline:g.navOutlinePx,bridge:navStyle==='connected'?g.navBridgePx:0,height:g.navHeightPx,padding,outerWidth:diameter*3+activeWidth+g.navGapPx*3+padding*2,railHeight:diameter+padding*2,fallback:false,effectiveStyle:navStyle,showLabel:activeWidth>diameter+(pill?34:42)});
+}
+// Mirrors AtomGalleryLayout.columns/tileExtent and AtomProjectCover aspect ratios.
+export function nativeGalleryMetrics(product,width,{textScale=1}={}){
+ const {geometry:g,thumbShape}=validateNativeProduct(product);
+ if(typeof width!=='number'||!Number.isFinite(width)||width<=0||typeof textScale!=='number'||!Number.isFinite(textScale)||textScale<=0)throw Error('Invalid viewport dimensions');
+ const contentWidth=Math.max(0,width-2*g.contentInsetPx);
+ const columns=contentWidth<300||textScale>1.35?1:Math.min(4,Math.max(2,Math.floor(contentWidth/172)));
+ const tileWidth=Math.max(0,(contentWidth-(columns-1)*g.rowGapPx)/columns),aspect=thumbShape==='circle'?1:1.18,featuredAspect=thumbShape==='circle'?1:1.12;
+ return Object.freeze({columns,tileWidth,tileExtent:tileWidth/aspect+Math.max(63,48*textScale+g.rowGapPx*2),aspect,featuredAspect});
 }
