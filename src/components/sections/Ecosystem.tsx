@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { motion, useScroll, useTransform, useMotionValue, useSpring } from "framer-motion";
+import type { MotionValue } from "framer-motion";
 import { useReveal } from "@/hooks/useReveal";
 import { JellyText } from "@/components/animations/JellyText";
 
@@ -22,9 +23,9 @@ function ConceptCard({
   onHoverEnd
 }: {
   concept: typeof CONCEPTS[0];
-  cardY: any;
-  cardOpacity: any;
-  cardScale: any;
+  cardY: MotionValue<string>;
+  cardOpacity: MotionValue<number>;
+  cardScale: MotionValue<number>;
   onHoverStart: () => void;
   onHoverEnd: () => void;
 }) {
@@ -299,7 +300,16 @@ export function Ecosystem() {
         {/* Floating Moon-Like Concepts Canvas */}
         <div className="wrap absolute inset-0 z-10 pointer-events-none">
           <div className="relative w-full h-full">
-            {CONCEPTS.map((concept, i) => {
+            {CONCEPTS.map((concept,i)=><AnimatedConceptCard key={i} concept={concept} i={i} scrollYProgress={scrollYProgress} setHoveredCard={setHoveredCard} />)}
+          </div>
+        </div>
+
+      </section>
+    </div>
+  );
+}
+
+function AnimatedConceptCard({concept,i,scrollYProgress,setHoveredCard}:{concept:typeof CONCEPTS[number];i:number;scrollYProgress:MotionValue<number>;setHoveredCard:(v:typeof CONCEPTS[number]|null)=>void}) {
               // Custom activator math. Bound the trigger range strictly within [0, 1]
               const threshold = 0.15 + (i / CONCEPTS.length) * 0.68;
               const cardStart = threshold - 0.08;
@@ -332,11 +342,4 @@ export function Ecosystem() {
                   onHoverEnd={() => setHoveredCard(null)}
                 />
               );
-            })}
-          </div>
-        </div>
-
-      </section>
-    </div>
-  );
-}
+            }

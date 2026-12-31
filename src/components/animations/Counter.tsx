@@ -17,7 +17,6 @@ interface CounterProps {
 export function Counter({
   from,
   to,
-  duration = 2,
   delay = 0,
   className = "",
   prefix = "",

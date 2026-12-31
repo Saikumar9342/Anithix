@@ -14,6 +14,7 @@ const PUBLIC_CATALOG: readonly Product[] = [
  {id:'pulse',defaultName:'Pulse',category:'Desktop tools',tagline:'Know what is running.',description:'A gaming desktop prototype that uses foreground-window detection and heuristics to identify a running game.',status:'Local prototype',domain:'pulse.anithix.com',audience:'PC gamers',workflow:['Read foreground-window information','Match known game indicators','Show the detected activity'],outcome:'A lightweight experiment in game activity awareness.',note:'Heuristic detection, not a trained AI model or game-integrated telemetry service.',visibility:'public'},
 ];
 // Direct compile-time environment guard permits production bundling to omit private preview data entirely.
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- Keep mock-only catalog unreachable in normal production bundles through the compile-time environment guard.
 const PREVIEW_CATALOG:readonly Product[]=process.env.NEXT_PUBLIC_ANITHIX_BRAND_PREVIEW==='1'?require('./brand-preview-catalog').PREVIEW_CATALOG:[];
 export const CATALOG:readonly Product[]=[...PUBLIC_CATALOG,...PREVIEW_CATALOG];
 const colors:Record<ProductId,[string,string]> = {atom:['#93f1d5','#50c6d8'],orbis:['#8c9aff','#a2f2cf'],graviton:['#b9a5ff','#f6a9ef'],lumen:['#e7caff','#7ec8ff'],scribe:['#e4ad7e','#f3d6a5'],forge:['#f0aa6f','#ffdeaa'],lifeos:['#addeb0','#83e8d9'],univault:['#87c7f0','#b5d7ff'],glance:['#a6d9e7','#a7f1c7'],pulse:['#fca0bf','#f9c48a'],quanta:['#e7d090','#baeeaf']};

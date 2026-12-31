@@ -2,7 +2,6 @@
 
 import { useRef, useState } from "react";
 import { motion, useScroll, useSpring, useTransform, useMotionValue } from "framer-motion";
-import { SITE_CONFIG } from "@/lib/constants";
 import { useReveal } from "@/hooks/useReveal";
 import { JellyText } from "@/components/animations/JellyText";
 import { BlackHole } from "@/components/animations/BlackHole";
@@ -184,7 +183,7 @@ export function Contact() {
                 lineHeight: 1.6,
               }}
             >
-              Whether you're curious about our products, want to partner, or just want to say hi — we'd love to hear from you.
+              Whether you&apos;re curious about our products, want to partner, or just want to say hi — we&apos;d love to hear from you.
             </p>
           </div>
 

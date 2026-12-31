@@ -1,7 +1,7 @@
 /** Local-only browser regression. Start isolated build, set CHROMIUM_PATH for installed browser. */
-const assert = require('node:assert/strict');
-const {chromium}=require('playwright');
 (async()=>{
+ const {default:assert}=await import('node:assert/strict');
+ const {chromium}=await import('playwright');
  const base=process.env.ANITHIX_QA_URL||'http://127.0.0.1:4190';
  const b=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),headless:true,args:['--no-sandbox']});
  const page=await b.newPage({viewport:{width:1536,height:1000},reducedMotion:'reduce'});

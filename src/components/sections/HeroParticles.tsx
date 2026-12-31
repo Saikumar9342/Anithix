@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 
 interface Particle {
@@ -13,6 +13,7 @@ export function HeroParticles() {
 
   // Only generate & render after client hydration — eliminates any server/client mismatch
   useEffect(() => {
+// eslint-disable-next-line react-hooks/set-state-in-effect -- Generate the random particles only after client hydration.
     setParticles(
       Array.from({ length: 18 }, (_, i) => ({
         id: i,

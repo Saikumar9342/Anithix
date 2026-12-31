@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { motion, useScroll, useTransform, useMotionValue, useSpring } from "framer-motion";
+import type { MotionValue } from "framer-motion";
 import { useReveal } from "@/hooks/useReveal";
 import { JellyText } from "@/components/animations/JellyText";
 
@@ -35,9 +36,9 @@ function StoryCard({
   cardScale,
 }: {
   card: typeof CARDS[0];
-  cardY: any;
-  cardOpacity: any;
-  cardScale: any;
+  cardY: MotionValue<string>;
+  cardOpacity: MotionValue<number>;
+  cardScale: MotionValue<number>;
 }) {
   const rotateX = useSpring(useMotionValue(0), { stiffness: 120, damping: 20 });
   const rotateY = useSpring(useMotionValue(0), { stiffness: 120, damping: 20 });
@@ -239,7 +240,16 @@ export function About() {
               scrollbarWidth: "none", // Firefox
             }}
           >
-            {CARDS.map((card, i) => {
+            {CARDS.map((card,i)=><AnimatedStoryCard key={i} card={card} i={i} scrollYProgress={scrollYProgress} />)}
+          </div>
+
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function AnimatedStoryCard({card,i,scrollYProgress}:{card:typeof CARDS[number];i:number;scrollYProgress:MotionValue<number>;}) {
               // Stagger the vertical triggers strictly within [0.08, 0.92]
               const threshold = 0.08 + (i / CARDS.length) * 0.84;
               const start = threshold - 0.06;
@@ -271,11 +281,4 @@ export function About() {
                   cardScale={cardScale}
                 />
               );
-            })}
-          </div>
-
-        </div>
-      </section>
-    </div>
-  );
-}
+            }

@@ -1,5 +1,5 @@
 'use client';
-import {useEffect,useId,useMemo,useRef,useState,type KeyboardEvent,type ReactNode} from 'react';
+import {useCallback,useEffect,useId,useMemo,useRef,useState,type KeyboardEvent,type ReactNode} from 'react';
 import {ArrowDown,ArrowUp,CornerDownLeft,Search,Command,ChevronRight,SearchX} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
@@ -13,9 +13,10 @@ export function StudioCommandPalette({commands,context,enabled}:{commands:readon
  const searchRef=useRef<HTMLInputElement>(null),triggerRef=useRef<HTMLButtonElement>(null),chosen=useRef(false);
  const listId=useId(),results=useMemo(()=>matchStudioCommands(commands,query),[commands,query]);
  const active=results.length?Math.min(index,results.length-1):-1;
- function changeOpen(next:boolean){if(next&&!enabled)return;setOpen(next);if(next){chosen.current=false;setQuery('');setIndex(0)}}
+ const changeOpen=useCallback((next:boolean)=>{if(next&&!enabled)return;setOpen(next);if(next){chosen.current=false;setQuery('');setIndex(0)}},[enabled]);
+// eslint-disable-next-line react-hooks/set-state-in-effect -- Close the external keyboard command surface on permission loss.
  useEffect(()=>{if(!enabled)setOpen(false)},[enabled]);
- useEffect(()=>{if(!enabled)return;const handle=(e:globalThis.KeyboardEvent)=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='k'&&!e.isComposing){if(!open&&document.querySelector('[role="dialog"][data-state="open"]'))return;e.preventDefault();changeOpen(!open)}};document.addEventListener('keydown',handle);return()=>document.removeEventListener('keydown',handle)},[enabled,open]);
+ useEffect(()=>{if(!enabled)return;const handle=(e:globalThis.KeyboardEvent)=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='k'&&!e.isComposing){if(!open&&document.querySelector('[role="dialog"][data-state="open"]'))return;e.preventDefault();changeOpen(!open)}};document.addEventListener('keydown',handle);return()=>document.removeEventListener('keydown',handle)},[enabled,open,changeOpen]);
  useEffect(()=>{if(open&&active>=0)document.getElementById(listId+'-'+active)?.scrollIntoView({block:'nearest'});},[open,active,listId]);
  function execute(command:StudioCommand){if(!enabled)return;chosen.current=true;setOpen(false);command.run()}
  function handleKey(e:KeyboardEvent<HTMLInputElement>){

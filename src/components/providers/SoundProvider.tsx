@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState, useRef } from "react";
-import { Howl, Howler } from "howler";
+import { Howl, Howler, type HowlOptions } from "howler";
 
 interface SoundContextType {
   muted: boolean;
@@ -27,14 +27,14 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     // Initialize sounds safely catching any 404s
-    const safeHowl = (src: string, options: any = {}) => {
+    const safeHowl = (src: string, options: Partial<HowlOptions> = {}) => {
       try {
         return new Howl({
           src: [src],
           onloaderror: () => console.warn(`Sound missing or failed to load: ${src}`),
           ...options
         });
-      } catch (e) {
+      } catch {
         return null;
       }
     };

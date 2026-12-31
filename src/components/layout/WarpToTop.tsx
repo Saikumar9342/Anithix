@@ -17,7 +17,7 @@ export function WarpToTop() {
   const [visible, setVisible] = useState(false);
   const [warping, setWarping] = useState(false);
   const [ly, setLy] = useState(0);
-  const fromRef = useRef(0);
+  const [fromDistance,setFromDistance]=useState(0);
   const rafRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -31,7 +31,7 @@ export function WarpToTop() {
     if (warping) return;
 
     const from = distanceForScroll();
-    fromRef.current = from;
+    setFromDistance(from);
     const to = from + Math.round(Math.random() * 4_000_000 + 2_000_000);
     setWarping(true);
 
@@ -112,7 +112,7 @@ export function WarpToTop() {
                   marginTop: "0.8rem",
                 }}
               >
-                from {fromRef.current.toLocaleString()} ly
+                from {fromDistance.toLocaleString()} ly
               </div>
             </div>
           </motion.div>

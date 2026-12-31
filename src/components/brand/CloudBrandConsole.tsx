@@ -12,15 +12,17 @@ import {ShieldCheck,AlertTriangle,LogOut,Save,Send,History,Check} from 'lucide-r
 import {isCloudConfigured,PUBLIC_IDS,defaultPublicProducts,validatePublicProducts,type PublicId,type PublicProducts} from '@/lib/brand-cloud-contract';
 import {ICON_KEYS,validateProduct,type BrandProduct,type BrandSnapshot} from '@/lib/brand-contract/brand-consumer.mjs';
 import * as cloud from '@/lib/firebase-brand-client';
-import {defaultManifest,CATALOG} from '@/lib/brand-manifest';
+import {defaultManifest} from '@/lib/brand-manifest';
 import {ProductIcon} from './ProductVisual';
 export function CloudBrandConsole({selectedProduct,onProductChange,onOpenCanvas,workspaceSignOut=false,onBusyChange}:{selectedProduct?:PublicId;onProductChange?:(id:PublicId)=>void;onOpenCanvas?:()=>void;workspaceSignOut?:boolean;onBusyChange?:(busy:boolean)=>void}={}){
  const [user,setUser]=useState<User|null>(null),[verified,setVerified]=useState(false),[busy,setBusy]=useState(true),[ready,setReady]=useState(false),[message,setMessage]=useState('Checking configuration…'),[localId,setLocalId]=useState<PublicId>('atom'),[base,setBase]=useState(0),[products,setProducts]=useState<PublicProducts>(defaultPublicProducts),[saved,setSaved]=useState(false),[history,setHistory]=useState<BrandSnapshot[]>([]),[confirm,setConfirm]=useState(false),[mobilePane,setMobilePane]=useState<'settings'|'preview'>('settings');
  useEffect(()=>{onBusyChange?.(busy)},[busy,onBusyChange]);
  const [section,setSection]=useState<IdentitySection>('details');
  const id=selectedProduct??localId;const setId=(key:PublicId)=>{setLocalId(key);onProductChange?.(key)};
- useEffect(()=>{if(selectedProduct)return;const selected=new URLSearchParams(window.location.search).get("product");if(selected&&PUBLIC_IDS.includes(selected as PublicId))setId(selected as PublicId)},[]);
+// eslint-disable-next-line react-hooks/set-state-in-effect -- Browser URL selection is only available after hydration.
+ useEffect(()=>{if(selectedProduct)return;const selected=new URLSearchParams(window.location.search).get("product");if(selected&&PUBLIC_IDS.includes(selected as PublicId))setLocalId(selected as PublicId)},[selectedProduct]);
  useEffect(()=>{let stopped=false,seq=0,unsub:(()=>void)|undefined;
+// eslint-disable-next-line react-hooks/set-state-in-effect -- Fail closed immediately when the external Firebase configuration is unavailable.
  if(!isCloudConfigured()){setBusy(false);setMessage('Cloud configuration is missing. No connection is attempted.');return}
  cloud.listenBrandAuth(async u=>{const attempt=++seq;if(stopped)return;setUser(u);setVerified(false);setReady(false);setSaved(false);setHistory([]);setConfirm(false);setProducts(defaultPublicProducts());setBusy(!!u);if(!u){setMessage('Sign in with the provisioned owner account.');return}
  try{
@@ -43,7 +45,7 @@ export function CloudBrandConsole({selectedProduct,onProductChange,onOpenCanvas,
  validateProduct({...products[selectedId],iconPng});
  setProducts(cur=>({...cur,[selectedId]:{...cur[selectedId],iconPng}}));setSaved(false);setConfirm(false);setMessage('Icon converted to a compact PNG. Save the draft, then review publication.');
  }catch(err){setMessage(err instanceof Error?err.message:'Could not process icon.')}finally{setBusy(false)}}
- function clearIcon(){const {iconPng:_,...rest}=products[id];setProducts(cur=>({...cur,[id]:rest}));setSaved(false);setConfirm(false)}
+ function clearIcon(){const rest={...products[id]};delete rest.iconPng;setProducts(cur=>({...cur,[id]:rest}));setSaved(false);setConfirm(false)}
  const p=products[id],initial=defaultManifest().products[id],brand={...initial,name:p.displayName,description:p.description,iconKey:p.iconKey,icon:p.iconPng,headingFont:p.headingFont,theme:{...initial.theme,primary:p.primaryColor,accent:p.accentColor,motion:p.motion==='reduced'?'off' as const:'subtle' as const}};
  const ownerReady=verified&&ready&&!!user;
  const noticeWarning=message.includes('stale draft')||message.includes('could not')||message.includes('missing')||message.includes('disabled');

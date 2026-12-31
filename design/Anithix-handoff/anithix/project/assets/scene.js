@@ -208,7 +208,6 @@
   let raf;
   function tick() {
     const t = clock.getElapsedTime();
-    const dt = Math.min(clock.getDelta ? 0.016 : 0.016, 0.033);
 
     if (!prefersReduced) {
       cur.x += (target.x - cur.x) * 0.045;

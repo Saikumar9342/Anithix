@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createProjectDraft} from "./registry.js";
-import {createProjectBundle,validateProjectBundle,importProjectBundle,exportProjectBundle,MAX_BUNDLE_BYTES} from "./project-bundle.js";
+import registry_module from "./registry.ts";
+const {createProjectDraft}=registry_module;
+import project_bundle_module from "./project-bundle.ts";
+const {createProjectBundle,validateProjectBundle,importProjectBundle,exportProjectBundle,MAX_BUNDLE_BYTES}=project_bundle_module;
 const bundle=()=>createProjectBundle(createProjectDraft({id:"sample-app",name:"Sample App",platform:"web",previewOrigin:"https://sample.example.com",suggested:{density:"compact"}}));
 test("portable project bundle roundtrips metadata and suggested UI only",()=>{
  const b=bundle(); b.configuration.environments[0].secretReferences.push({name:"DATABASE_URL",reference:"server-env"});

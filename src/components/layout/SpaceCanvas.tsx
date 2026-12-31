@@ -81,14 +81,20 @@ function Terrain({ opacity }: { opacity: number }) {
   );
 }
 
+function seededRandom(seed:number) {
+  let value=seed>>>0;
+  return ()=>{value=(Math.imul(value,1664525)+1013904223)>>>0;return value/4294967296};
+}
+
 function StarDust({ opacity }: { opacity: number }) {
   const points = useMemo(() => {
+    const random=seededRandom(41);
     const count = 70;
     const arr = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
-      arr[i * 3]     = (Math.random() - 0.5) * 22;
-      arr[i * 3 + 1] = Math.random() * 5 - 2;
-      arr[i * 3 + 2] = (Math.random() - 0.5) * 22;
+      arr[i * 3]     = (random() - 0.5) * 22;
+      arr[i * 3 + 1] = random() * 5 - 2;
+      arr[i * 3 + 2] = (random() - 0.5) * 22;
     }
     return arr;
   }, []);
@@ -119,18 +125,19 @@ function DeepStarfield({ scrollProgress }: { scrollProgress: number }) {
 
   // Build 3 layers: far (tiny dim), mid, near (few bright)
   const layers = useMemo(() => {
+    const random=seededRandom(83);
     const make = (count: number, spread: number, depth: number, sizeBase: number, tint: THREE.Color) => {
       const pos = new Float32Array(count * 3);
       const col = new Float32Array(count * 3);
       for (let i = 0; i < count; i++) {
-        pos[i * 3]     = (Math.random() - 0.5) * spread;
-        pos[i * 3 + 1] = (Math.random() - 0.5) * spread;
-        pos[i * 3 + 2] = -depth - Math.random() * spread * 0.5;
+        pos[i * 3]     = (random() - 0.5) * spread;
+        pos[i * 3 + 1] = (random() - 0.5) * spread;
+        pos[i * 3 + 2] = -depth - random() * spread * 0.5;
         // slight per-star color variance toward white/blue/violet
-        const v = 0.7 + Math.random() * 0.3;
-        col[i * 3]     = THREE.MathUtils.lerp(tint.r, 1, Math.random() * 0.5) * v;
-        col[i * 3 + 1] = THREE.MathUtils.lerp(tint.g, 1, Math.random() * 0.5) * v;
-        col[i * 3 + 2] = THREE.MathUtils.lerp(tint.b, 1, Math.random() * 0.5) * v;
+        const v = 0.7 + random() * 0.3;
+        col[i * 3]     = THREE.MathUtils.lerp(tint.r, 1, random() * 0.5) * v;
+        col[i * 3 + 1] = THREE.MathUtils.lerp(tint.g, 1, random() * 0.5) * v;
+        col[i * 3 + 2] = THREE.MathUtils.lerp(tint.b, 1, random() * 0.5) * v;
       }
       return { pos, col, sizeBase };
     };
@@ -309,11 +316,12 @@ function BackgroundSpaceScene({ scrollProgress, isReduced }: { scrollProgress: n
   }, []);
 
   const impactParticlesVel = useMemo(() => {
+    const random=seededRandom(163);
     const arr = new Float32Array(80 * 3);
     for (let i = 0; i < 80; i++) {
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(Math.random() * 2 - 1);
-      const speed = 0.6 + Math.random() * 2.4;
+      const theta = random() * Math.PI * 2;
+      const phi = Math.acos(random() * 2 - 1);
+      const speed = 0.6 + random() * 2.4;
       arr[i * 3]     = Math.sin(phi) * Math.cos(theta) * speed;
       arr[i * 3 + 1] = Math.sin(phi) * Math.sin(theta) * speed;
       arr[i * 3 + 2] = Math.cos(phi) * speed;
@@ -826,7 +834,7 @@ function ForegroundSpaceScene({ scrollProgress, isReduced }: { scrollProgress: n
       
       let loopSx = 0;
       let loopSy = 0.25;
-      let loopSz = 2.0;
+      const loopSz = 2.0;
       let loopRotX = 0;
       let loopRotY = -Math.PI / 2;
       let loopRotZ = 0;

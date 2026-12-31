@@ -12,6 +12,7 @@ import './code-workspace.css';
 
 type Pane='files'|'editor'|'diff'|'release';
 type Draft={files:SourceFile[];active:string;query:string;reviewed:boolean;branch:string;commit:string;pane:Pane;notice:string};
+const EMPTY_FILES:SourceFile[]=[];
 const empty=(id:UiProductId):Draft=>({files:[],active:'',query:'',reviewed:false,branch:'studio/'+id+'/update',commit:'',pane:'files',notice:''});
 const isProduct=(id:unknown):id is UiProductId=>typeof id==='string'&&PRODUCT_IDS.includes(id as UiProductId);
 function downloadLocal(filename:string,body:string,type='text/plain;charset=utf-8'){
@@ -23,16 +24,18 @@ export function CodeWorkspace({selectedProduct}:{selectedProduct:UiProductId}){
  const [drafts,setDrafts]=useState<Partial<Record<UiProductId,Draft>>>({}),[pending,setPending]=useState<UiProductId|null>(null),[rename,setRename]=useState('');
  const directory=useRef<HTMLInputElement>(null),filePicker=useRef<HTMLInputElement>(null),encryptedPicker=useRef<HTMLInputElement>(null);
  const [passphrase,setPassphrase]=useState(''),[encrypted,setEncrypted]=useState(''),[cryptoBusy,setCryptoBusy]=useState(false);
- const draft=drafts[id]??empty(id),files=draft.files,active=files.find(f=>f.path===draft.active),filtered=files.filter(f=>f.path.toLowerCase().includes(draft.query.toLowerCase()));
+ const draft=drafts[id]??empty(id),files=drafts[id]?.files??EMPTY_FILES,active=files.find(f=>f.path===draft.active),filtered=files.filter(f=>f.path.toLowerCase().includes(draft.query.toLowerCase()));
  const modify=(patch:Partial<Draft>,key=id)=>setDrafts(prev=>({...prev,[key]:{...(prev[key]??empty(key)),...patch}}));
+// eslint-disable-next-line react-hooks/set-state-in-effect -- Keep the editable rename field synchronized with the externally selected file.
  useEffect(()=>{setRename(active?.path||'')},[id,active?.path]);
+// eslint-disable-next-line react-hooks/set-state-in-effect -- Remove transient secret input and encrypted output when changing projects.
  useEffect(()=>{setPassphrase('');setEncrypted('')},[id]);
  const diff=useMemo(()=>{try{return buildSourcePatch(files)}catch{return null}},[files]);
  const dirty=!!diff?.files.length,canExport=!!diff?.patch&&draft.reviewed,branchOk=branchAllowed(draft.branch),commitOk=commitAllowed(draft.commit);
  function setPane(pane:string){if(['files','editor','diff','release'].includes(pane))modify({pane:pane as Pane})}
  async function choose(e:ChangeEvent<HTMLInputElement>,folder:boolean){
   const chosen=Array.from(e.target.files||[]);e.target.value='';if(!chosen.length||pending!==null)return;
-  const key=id,existing=files;setPending(key);let added:SourceFile[]=[],skipped=0,total=existing.reduce((n,f)=>n+textBytes(f.original),0);const paths=new Set(existing.map(f=>f.path));
+  const key=id,existing=files;setPending(key);const added:SourceFile[]=[];let skipped=0,total=existing.reduce((n,f)=>n+textBytes(f.original),0);const paths=new Set(existing.map(f=>f.path));
   try{
    for(const f of chosen){
     if(existing.length+added.length>=MAX_FILES){skipped++;continue}

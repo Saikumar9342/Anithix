@@ -51,7 +51,7 @@ const LAB_ITEMS = [
   },
 ];
 
-function StickyCard({ item, index }: { item: any; index: number }) {
+function StickyCard({ item, index }: { item: typeof LAB_ITEMS[number]; index: number }) {
   const cardRef = useRef<HTMLDivElement>(null);
   
   // Track this card's exit transition as it is scrolled up the viewport

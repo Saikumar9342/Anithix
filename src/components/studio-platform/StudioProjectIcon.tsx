@@ -1,4 +1,5 @@
 'use client';
+import {NativeImage} from "@/components/ui/native-image";
 import {useState,type CSSProperties} from 'react';
 import {FolderCode} from 'lucide-react';
 import type {Brand} from '@/lib/brand-manifest';
@@ -22,6 +23,6 @@ export function StudioProjectIcon({id,brand}:{id:UiProductId;brand:Brand}){
  const src=upload||runtime;
  const kind=upload?'published':runtime?'app':entry.kind==='renderer'?'renderer':'unavailable';
  return <span className="product-mark studio-project-mark" data-icon-source={kind} data-product-id={id} title={upload?'Published Studio identity icon':entry.label} aria-hidden="true" style={{'--mark':brand.theme.primary} as CSSProperties}>
-  {src?<img src={src} alt="" onError={()=>setFailed(old=>new Set([...old,src]))}/>:id==='pulse'?<span className="studio-pulse-mark">GS</span>:<FolderCode size={21}/>}
+  {src?<NativeImage src={src} alt="" onError={()=>setFailed(old=>new Set([...old,src]))}/>:id==='pulse'?<span className="studio-pulse-mark">GS</span>:<FolderCode size={21}/>}
  </span>
 }

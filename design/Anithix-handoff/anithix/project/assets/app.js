@@ -123,7 +123,6 @@
       const btn = form.querySelector(".form-submit");
       btn.textContent = "Sending…";
       setTimeout(() => {
-        const wrap = form.parentElement;
         const done = document.createElement("div");
         done.className = "form-done reveal in";
         done.innerHTML =

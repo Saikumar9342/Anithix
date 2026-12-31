@@ -2,12 +2,12 @@
 import {Button} from '@/components/ui/button';
 import {createPortal} from 'react-dom';
 import {useEffect,useMemo,useRef,useState,type ReactNode,type CSSProperties} from 'react';
-import {ArrowUpRight,Link2Off,LockKeyhole,RefreshCw,CheckCircle2,Monitor,AlertCircle} from 'lucide-react';
+import {ArrowUpRight,Link2Off,LockKeyhole,RefreshCw} from 'lucide-react';
 import {useBrand} from './BrandProvider';
 import {ProductIcon} from './ProductVisual';
 import {SignatureLoader} from '@/components/studio-platform/SignatureIcon';
 import type {PreviewMode} from '@/lib/preview-contract/orbis-bridge.mjs';
-import {buildAppPreviewConfig,appPreviewUrl,readAppPreviewEvent,getPreviewConnection,GRAVITON_STAGING_ORIGIN,LUMEN_ORIGIN,PULSE_ORIGIN} from '@/lib/preview-contract/app-bridge.mjs';
+import {buildAppPreviewConfig,appPreviewUrl,readAppPreviewEvent,getPreviewConnection,GRAVITON_STAGING_ORIGIN,LUMEN_ORIGIN} from '@/lib/preview-contract/app-bridge.mjs';
 import type {UiProduct,UiProductId} from '@/lib/ui-contract/ui-consumer.mjs';
 import {layoutConfig,readLayoutApplied,type DashboardLayout} from '@/lib/preview-contract/real-layout.mjs';
 import "./real-app-preview.css";
@@ -40,10 +40,11 @@ function EmbeddedApp({id,mode,settings,device,onApplied,layout,onLayoutApplied,o
  const {manifest}=useBrand(),name=manifest.products[id].name,connection=getPreviewConnection(id)!,origin=connection.origin,design=connection.kind==='desktop-design',website=connection.kind==='website';
  const frame=useRef<HTMLIFrameElement>(null),deviceBox=useRef<HTMLDivElement>(null),[size,setSize]=useState({width:0,height:0}),[desktopSizing,setDesktopSizing]=useState<"live"|"tall"|"fit">("live"),[session,setSession]=useState(0),[nonce,setNonce]=useState<string|null>(null),[status,setStatus]=useState<Status>('connecting');
  const transport=useRef(false),pending=useRef<number|null>(null),sequence=useRef(0),nonceRef=useRef<string|null>(null),timer=useRef<ReturnType<typeof setTimeout>|null>(null),lastSent=useRef(''),latest=useRef({mode,settings}),notify=useRef(onApplied);
- const key=useMemo(()=>JSON.stringify({mode,config:mode==='draft'?settings:null}),[mode,settings]);latest.current={mode,settings};notify.current=onApplied;
+ const key=useMemo(()=>JSON.stringify({mode,config:mode==='draft'?settings:null}),[mode,settings]);
  const layoutRequest=useRef(0),layoutPending=useRef<number|null>(null),layoutSent=useRef(''),layoutTimer=useRef<ReturnType<typeof setTimeout>|null>(null),layoutLatest=useRef({layout,onLayoutApplied});
- const layerPage=useRef<PageLayerState|null>(null),layerPending=useRef<LayerSelection|null>(null),layerSequence=useRef(0),layerLatest=useRef({onPageLayers,onLayerSelected});layerLatest.current={onPageLayers,onLayerSelected};
- const layoutKey=useMemo(()=>JSON.stringify(layout??null),[layout]);layoutLatest.current={layout,onLayoutApplied};
+ const layerPage=useRef<PageLayerState|null>(null),layerPending=useRef<LayerSelection|null>(null),layerSequence=useRef(0),layerLatest=useRef({onPageLayers,onLayerSelected});
+ const layoutKey=useMemo(()=>JSON.stringify(layout??null),[layout]);
+ useEffect(()=>{latest.current={mode,settings};notify.current=onApplied;layerLatest.current={onPageLayers,onLayerSelected};layoutLatest.current={layout,onLayoutApplied}},[mode,settings,onApplied,onPageLayers,onLayerSelected,layout,onLayoutApplied]);
  const clearLayout=()=>{if(layoutTimer.current)clearTimeout(layoutTimer.current);layoutTimer.current=null};
  const clearTimer=()=>{if(timer.current)clearTimeout(timer.current);timer.current=null};
  const wait=()=>{clearTimer();timer.current=setTimeout(()=>{setStatus('timeout');notify.current(false)},WAIT_MS)};
@@ -52,6 +53,7 @@ function EmbeddedApp({id,mode,settings,device,onApplied,layout,onLayoutApplied,o
   pending.current=requestId;lastSent.current=k;notify.current(false);setStatus('waiting');wait();w.postMessage(message,origin);
  };
  useEffect(()=>{
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- Fail closed when secure handshake randomness is unavailable.
   let n:string;try{n=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')}catch{setStatus('timeout');notify.current(false);return}
   transport.current=false;pending.current=null;sequence.current=0;nonceRef.current=n;lastSent.current='';notify.current(false);layoutRequest.current=0;layoutPending.current=null;layoutSent.current='';layoutLatest.current.onLayoutApplied?.(false);clearLayout();setStatus('connecting');layerPage.current=null;layerPending.current=null;layerSequence.current=0;layerLatest.current.onPageLayers?.(null);layerLatest.current.onLayerSelected?.(false);wait();
   function receive(event:MessageEvent){

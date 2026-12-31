@@ -1,7 +1,8 @@
 "use client";
+import {NativeImage} from "@/components/ui/native-image";
 
 import { useRef, useState, useCallback, useEffect } from "react";
-import { motion, useScroll, useTransform, useSpring, useMotionValue, useVelocity } from "framer-motion";
+import { motion, useScroll, useTransform, useSpring, useMotionValue, useVelocity, type MotionValue } from "framer-motion";
 import { JellyText } from "@/components/animations/JellyText";
 import { WarpEffect } from "@/components/animations/WarpEffect";
 import { MaskHeading } from "@/components/animations/MaskHeading";
@@ -112,7 +113,7 @@ function VisualShowcase({
             }}
           />
         )}
-        <img
+        <NativeImage
           src={imageSrc}
           alt={alt}
           className="w-full h-full object-contain select-none pointer-events-none"
@@ -125,7 +126,7 @@ function VisualShowcase({
 
 // One progress segment — driven by a plain DOM ref via a scroll listener.
 // No framer MotionValues bound to the element (avoids WAAPI offset crash entirely).
-function ProgressSegment({ index, scrollYProgress }: { index: number; scrollYProgress: any }) {
+function ProgressSegment({ index, scrollYProgress }: { index: number; scrollYProgress: MotionValue<number> }) {
   const fillRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
 
@@ -176,7 +177,7 @@ function ProgressSegment({ index, scrollYProgress }: { index: number; scrollYPro
 }
 
 // Scroll progress rail — 3 segment bars that track the horizontal product scroll
-function ProductProgress({ scrollYProgress }: { scrollYProgress: any }) {
+function ProductProgress({ scrollYProgress }: { scrollYProgress: MotionValue<number> }) {
   return (
     <div
       style={{
@@ -230,7 +231,7 @@ function HorizontalSlide({
   accentColor: string;
   index: number;
   collage: React.ReactNode;
-  scrollYProgress: any;
+  scrollYProgress: MotionValue<number>;
   children: React.ReactNode;
 }) {
   const { playSfx } = useSound();
@@ -322,7 +323,7 @@ function HorizontalSlide({
                 textShadow: `0 0 10px ${accentColor}35`,
               }}
             >
-              {String(index).padStart(2, "0")} // {title.toUpperCase()}
+              {String(index).padStart(2, "0")}{" // "}{title.toUpperCase()}
             </span>
 
             <MaskHeading

@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
+import type { MotionValue } from "framer-motion";
 import { TIMELINE } from "@/lib/constants";
 import { useReveal } from "@/hooks/useReveal";
 import { JellyText } from "@/components/animations/JellyText";
@@ -117,7 +118,15 @@ export function Timeline() {
               }}
             />
 
-            {TIMELINE.map((item, i) => {
+            {TIMELINE.map((item,i)=><AnimatedTimelineCard key={i} item={item} i={i} scrollYProgress={scrollYProgress} />)}
+          </motion.div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function AnimatedTimelineCard({item,i,scrollYProgress}:{item:typeof TIMELINE[number];i:number;scrollYProgress:MotionValue<number>;}) {
               // Stagger the horizontal triggers strictly within [0.08, 0.92]
               const threshold = 0.08 + (i / TIMELINE.length) * 0.84;
               const cardStart = threshold - 0.06;
@@ -230,10 +239,4 @@ export function Timeline() {
                   </div>
                 </motion.div>
               );
-            })}
-          </motion.div>
-        </div>
-      </section>
-    </div>
-  );
-}
+            }

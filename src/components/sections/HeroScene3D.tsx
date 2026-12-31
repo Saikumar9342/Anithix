@@ -74,7 +74,7 @@ function Scene() {
   // Satellite refs
   const satRefs = useRef<Array<{ mesh: THREE.Mesh | null; pivot: THREE.Group | null }>>([]);
 
-  useFrame((state, delta) => {
+  useFrame((state) => {
     const t = state.clock.getElapsedTime();
 
     // Smooth cursor tracking

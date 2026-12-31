@@ -76,6 +76,7 @@ export function StarField({
         glint: bright,
       };
     });
+// eslint-disable-next-line react-hooks/set-state-in-effect -- Create the randomized decorative star layout only after browser hydration.
     setStars(s);
 
     if (shooting) {

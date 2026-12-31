@@ -41,6 +41,7 @@ export default function ProjectWorkshop({selectedProduct,onOpenProduct}:Props){
  const {manifest}=useBrand();
  const [drafts,setDrafts]=useState<ProjectBundle[]>([]),[active,setActive]=useState<string|null>(null),[section,setSection]=useState<Section>('appearance');
  const [builtin,setBuiltin]=useState<UiProductId>(selectedProduct),[builtinSection,setBuiltinSection]=useState<'overview'|'services'>('overview'),[builtinConfigs,setBuiltinConfigs]=useState<Partial<Record<UiProductId,ProjectConfiguration>>>({});
+// eslint-disable-next-line react-hooks/set-state-in-effect -- Reset the local project inspector when the external workspace product changes.
  useEffect(()=>{setBuiltin(selectedProduct);setBuiltinSection('overview')},[selectedProduct]);
  const builtinConfig=useMemo(()=>builtinConfigs[builtin]??createProjectConfiguration(builtin),[builtin,builtinConfigs]);
  const [query,setQuery]=useState(''),[directoryView,setDirectoryView]=useState<'grid'|'list'>('grid'),[mobileDirectoryOpen,setMobileDirectoryOpen]=useState(false);

@@ -20,6 +20,7 @@ export function ReducedMotionProvider({ children }: { children: React.ReactNode 
   const [isReduced, setIsReduced] = useState(false);
 
   useEffect(() => {
+// eslint-disable-next-line react-hooks/set-state-in-effect -- Synchronize the browser media preference after hydration to retain SSR compatibility.
     setIsReduced(shouldReduceMotion);
   }, [shouldReduceMotion]);
 

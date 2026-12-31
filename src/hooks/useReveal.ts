@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-export function useReveal<T extends HTMLElement = any>() {
+export function useReveal<T extends HTMLElement = HTMLDivElement>() {
   const ref = useRef<T>(null);
 
   useEffect(() => {

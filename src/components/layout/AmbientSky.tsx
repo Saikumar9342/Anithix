@@ -74,6 +74,7 @@ function Clouds({ tint, baseOpacity }: { tint: string; baseOpacity: number }) {
       startX: Math.random() * 100,
       opacity: baseOpacity * (Math.random() * 0.4 + 0.65),
     }));
+// eslint-disable-next-line react-hooks/set-state-in-effect -- Create the randomized decorative cloud layout only after browser hydration.
     setClouds(c);
   }, [baseOpacity]);
 

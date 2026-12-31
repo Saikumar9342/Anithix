@@ -57,8 +57,8 @@
 .nav-example-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}.nav-example-metrics article{display:grid;gap:3px;padding:10px 11px;background:#202020;border:1px solid #434343;border-radius:8px;min-width:0}.nav-example-metrics small,.nav-example-metrics span{font-size:10px;color:#b7b7b7}.nav-example-metrics strong{font-size:24px;font-weight:650;line-height:1.1;color:#fff}
 .nav-example-row{display:flex;align-items:center;gap:8px;min-width:0;padding:9px 0;border-top:1px solid #333;color:#ccc}.nav-example-row>svg{flex:none}.nav-example-row>span{min-width:0;flex:1;display:grid;gap:2px}.nav-example-row b{font-size:12px;color:#e8e8e8;font-weight:600}.nav-example-row small{font-size:10px;color:#aaa;overflow-wrap:anywhere}
 .nav-example-text{display:flex;align-items:center;gap:3px;background:none;color:#ddd;border:0!important;font-size:11px;white-space:nowrap}.nav-example-text:hover{color:#fff}.nav-example-list{display:grid;gap:0}.nav-example-switch{flex:none}
-.clab-workbench-v3 .lab-bottom-bar{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 22px;border-top:1px solid #303030;background:#111;min-width:0;flex:none}
-.lab-canvas-status{display:flex;align-items:center;gap:6px;color:#aaa;font-size:11px;white-space:nowrap}.lab-export-strip{display:flex;align-items:center;gap:7px;min-width:0}
+.clab-workbench-v3 .lab-bottom-bar{position:relative;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px 22px;border-top:1px solid #303030;background:#111;min-width:0;flex:none}
+.lab-canvas-status{display:flex;align-items:center;gap:6px;color:#aaa;font-size:11px;white-space:nowrap}.lab-export-strip{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:7px;min-width:0;max-width:100%;flex:1 1 auto}
 .clab-workbench-v3 .clab-export-details{position:relative}.clab-workbench-v3 .clab-export-details summary{display:flex;gap:5px;align-items:center;color:#ddd;font-size:12px;padding:7px 8px;min-height:39px;white-space:nowrap;border:1px solid #3c3c3c;border-radius:7px;background:#171717}.clab-workbench-v3 .clab-export-details summary b{font-weight:600}
 .clab-workbench-v3 .clab-export-details pre{position:absolute;z-index:25;bottom:100%;right:0;margin:0 0 6px;width:min(360px,calc(100vw - 30px));max-height:min(240px,50dvh);overflow:auto;background:#171717;color:#eee;border:1px solid #555;border-radius:8px;padding:12px;box-shadow:0 15px 35px #0009;font-size:11px}
 .lab-export-status{color:#aaa;font-size:10px;position:absolute;right:22px;bottom:100%;background:#171717;padding:6px 9px;border-radius:5px;max-width:min(70%,320px);z-index:2}.lab-export-status:empty{display:none}
@@ -70,6 +70,12 @@
  .clab-workbench-v3 .clab-stage[data-component=navigation] .clab-navigation{min-height:300px}
 }
 @media(min-width:941px) and (max-width:1190px){.clab-workbench-v3 .clab-recipes{grid-template-columns:repeat(4,minmax(0,1fr))}.clab-workbench-v3 .clab-recipe{min-height:58px;padding:5px 3px}.clab-workbench-v3 .lab-recipe-thumb{height:22px}.clab-workbench-v3 .lab-bundle-title small{display:none}.clab-workbench-v3 .lab-topbar{padding:9px 14px}.clab-workbench-v3 .lab-selection-head,.clab-workbench-v3 .lab-recipe-gallery,.clab-workbench-v3 .lab-bottom-bar{padding-inline:13px!important}}
+@media(max-width:1199px){
+ .clab-workbench-v3 .lab-canvas-status{flex:0 0 100%}
+ .clab-workbench-v3 .lab-export-strip{justify-content:flex-start}
+ .clab-workbench-v3 .clab-export-details{position:static}
+ .clab-workbench-v3 .clab-export-details pre{inset-inline-start:12px;inset-inline-end:12px;width:auto;max-width:360px}
+}
 @media(max-width:940px){
  .clab-workbench-v3 .lab-topbar{flex-wrap:wrap;gap:9px;padding:12px 16px}.clab-workbench-v3 .lab-bundle-bar{width:100%;justify-content:flex-start}
  .clab-workbench-v3 .clab-workbench{grid-template-columns:minmax(150px,183px) minmax(0,1fr)}

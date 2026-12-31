@@ -1,10 +1,11 @@
 'use client';
+import {NativeImage} from "@/components/ui/native-image";
 import {Input} from '@/components/ui/input';
 import {Button} from '@/components/ui/button';
 import './studio-entrance-editorial.css';
 import './studio-auth-reload.css';
 import {StudioSelect} from '@/components/ui/studio-select';
-import {useEffect,useRef,useState,type CSSProperties,type MouseEvent} from 'react';
+import {useCallback,useEffect,useLayoutEffect,useRef,useState,type CSSProperties,type MouseEvent} from 'react';
 import Link from 'next/link';
 import {createPortal} from 'react-dom';
 import type {User} from 'firebase/auth';
@@ -12,7 +13,7 @@ import {Monitor,Smartphone,Tablet,Search,Layers,SlidersHorizontal,History,Shield
 import {PREVIEW} from '@/lib/brand-manifest';
 import {isCloudConfigured} from '@/lib/brand-cloud-contract';
 import {useBrand} from './BrandProvider';
-import {PRODUCT_IDS,UI_ENUMS,hasExpandedUiOptions,hasNextUiOptions,isExpandedUiOption,isNextUiOption,validateUiProduct,type UiField,type UiProductId,type UiSnapshot} from '@/lib/ui-contract/ui-consumer.mjs';
+import {PRODUCT_IDS,hasExpandedUiOptions,hasNextUiOptions,isExpandedUiOption,isNextUiOption,validateUiProduct,type UiField,type UiProductId,type UiSnapshot} from '@/lib/ui-contract/ui-consumer.mjs';
 import {emptyUiProducts,validateCompleteUiProducts,UI_CLOUD_ENABLED,ORBIS_READY,EXPANDED_UI_READY,NEXT_UI_READY,UI_POSITION_READY,UI_ARRANGE_READY,type CompleteUiProducts} from '@/lib/ui-cloud-contract';
 import * as auth from '@/lib/firebase-brand-client';
 import * as cloud from '@/lib/firebase-ui-client';
@@ -46,8 +47,11 @@ function viewportDevice(): 'desktop'|'tablet'|'mobile' {if(typeof window==='unde
 export function UiConsole({selectedProduct,onProductChange,onOpenIdentity,onOwnerStatus,workspaceActive=true,editorMode='design',onEditorModeChange,canvasCommand,signOutHost,signOutDisabled=false}:{selectedProduct?:UiProductId;onProductChange?:(id:UiProductId)=>void;onOpenIdentity?:()=>void;onOwnerStatus?:(ready:boolean)=>void;workspaceActive?:boolean;editorMode?:CanvasMode;onEditorModeChange?:(mode:CanvasMode)=>void;canvasCommand?:CanvasCommandRequest;signOutHost?:HTMLElement|null;signOutDisabled?:boolean}={}){
  const {manifest}=useBrand(),[id,setId]=useState<UiProductId>(selectedProduct||'orbis'),[draft,setDraft]=useState<CompleteUiProducts>(emptyUiProducts),[temporary,setTemporary]=useState<CompleteUiProducts>(emptyUiProducts),[bridgeApplied,setBridgeApplied]=useState(false),[arrangeApplied,setArrangeApplied]=useState(false),[previewEpoch,setPreviewEpoch]=useState(0),[published,setPublished]=useState<UiSnapshot|null>(null),[history,setHistory]=useState<UiSnapshot[]>([]),[user,setUser]=useState<User|null>(null),[verified,setVerified]=useState(false),[authPending,setAuthPending]=useState(!PREVIEW),[authFailure,setAuthFailure]=useState(false),[authStage,setAuthStage]=useState('Restoring your session…'),[busy,setBusy]=useState(!PREVIEW),[saved,setSaved]=useState(false),[confirm,setConfirm]=useState(false),[message,setMessage]=useState(PREVIEW?'Local simulation only. No cloud data is changed.':'Checking owner access…'),[device,setDevice]=useState<'desktop'|'tablet'|'mobile'>('desktop'),[view,setView]=useState<'draft'|'published'>('draft'),[query,setQuery]=useState(''),[group,setGroup]=useState<(typeof GROUPS)[number]['label']|'Presets'|'Connection'>('Structure'),[mobilePane,setMobilePane]=useState<'preview'|'properties'>('preview'),[productQuery,setProductQuery]=useState(''),[historyOpen,setHistoryOpen]=useState(false),[focusCanvas,setFocusCanvas]=useState(false),[previous,setPrevious]=useState<UiProduct|null>(null);
  const [previewTools,setPreviewTools]=useState<HTMLDivElement|null>(null);
- const [hideProducts,setHideProducts]=usePanelCollapsed("design-products-spacious",true),[hideInspector,setHideInspector]=usePanelCollapsed("design-inspector-spacious"); const draftRef=useRef(draft);draftRef.current=draft;const lastCanvasCommand=useRef(0);
+ const [hideProducts,setHideProducts]=usePanelCollapsed("design-products-spacious",true),[hideInspector,setHideInspector]=usePanelCollapsed("design-inspector-spacious"); const draftRef=useRef(draft);const lastCanvasCommand=useRef(0);
+ useLayoutEffect(()=>{draftRef.current=draft},[draft]);
+ const setWorkspaceLayout=useCallback((next:'workspace'|'wide'|'focus')=>{setMobilePane('preview');setFocusCanvas(next==='focus');if(next!=='focus'){setHideProducts(next==='wide');setHideInspector(false)}},[setHideProducts,setHideInspector]);
  useEffect(()=>{
+// eslint-disable-next-line react-hooks/set-state-in-effect -- Local preview has no external auth service; mark its connection state immediately.
   if(PREVIEW){setAuthPending(false);setBusy(false);return}
   if(!UI_CLOUD_ENABLED||!isCloudConfigured()){setAuthPending(false);setAuthFailure(true);setBusy(false);setMessage('Studio authentication is not configured.');return}
   let disposed=false,seq=0,unsubscribe:(()=>void)|undefined,timer:ReturnType<typeof setTimeout>|undefined;
@@ -85,13 +89,17 @@ export function UiConsole({selectedProduct,onProductChange,onOpenIdentity,onOwne
  function update(field:UiField,value:string){if(!capabilities?.[field]||(value!==''&&!capabilities[field].includes(value))||(shown[field]||'')===value)return;const next={...active};if(value==='')delete next[field];else Object.assign(next,{[field]:value});replaceConfig(next)}
  function undo(){if(previous===null)return;replaceConfig(previous,false);setPrevious(null)}
  function reset(){if(!Object.keys(shown).length)return;replaceConfig({})}
- function selectProduct(key:UiProductId,notify=true){if(key===id&&view==='draft')return;setBridgeApplied(false);setArrangeApplied(false);setId(key);setView('draft');setConfirm(false);setQuery('');setPrevious(null);setGroup(isRealEmbedEnabled(key)?'Structure':'Connection');setDevice(isMobileDesign(key)?'mobile':viewportDevice());if(notify)onProductChange?.(key);}
+ const selectProduct=useCallback((key:UiProductId,notify=true)=>{if(key===id&&view==='draft')return;setBridgeApplied(false);setArrangeApplied(false);setId(key);setView('draft');setConfirm(false);setQuery('');setPrevious(null);setGroup(isRealEmbedEnabled(key)?'Structure':'Connection');setDevice(isMobileDesign(key)?'mobile':viewportDevice());if(notify)onProductChange?.(key);},[id,view,onProductChange]);
  // Start with a legible preview on the current device; explicit device selections still take precedence.
- useEffect(()=>{setDevice(isMobileDesign(selectedProduct??id)?'mobile':viewportDevice())},[]);
+// eslint-disable-next-line react-hooks/set-state-in-effect -- The browser viewport cannot be measured in SSR.
+ useEffect(()=>{setDevice(isMobileDesign(selectedProduct??id)?'mobile':viewportDevice())},[selectedProduct,id]);
  // External product selection resets only transient canvas state, not stored drafts.
- useEffect(()=>{if(selectedProduct&&selectedProduct!==id)selectProduct(selectedProduct,false)},[selectedProduct]);
+// eslint-disable-next-line react-hooks/set-state-in-effect -- External product commands must reset transient inspector state without mutating stored drafts.
+ useEffect(()=>{if(selectedProduct&&selectedProduct!==id)selectProduct(selectedProduct,false)},[selectedProduct,id,selectProduct]);
  useEffect(()=>{onOwnerStatus?.(ready)},[ready,onOwnerStatus]);
- useEffect(()=>{if(!ready||!workspaceActive||editorMode!=='design'||!canvasCommand||lastCanvasCommand.current===canvasCommand.sequence)return;lastCanvasCommand.current=canvasCommand.sequence;const target=canvasCommand.target;if(target==='focus'||target==='wide'||target==='workspace'){setWorkspaceLayout(target);return}setFocusCanvas(false);if(target==='products'){setHideProducts(false);setMobilePane('preview');return}setHideInspector(false);setMobilePane('properties');setGroup(target);setQuery('')},[ready,workspaceActive,editorMode,canvasCommand]);
+// eslint-disable-next-line react-hooks/set-state-in-effect -- Consume a one-shot external Canvas command exactly once.
+ useEffect(()=>{if(!ready||!workspaceActive||editorMode!=='design'||!canvasCommand||lastCanvasCommand.current===canvasCommand.sequence)return;lastCanvasCommand.current=canvasCommand.sequence;const target=canvasCommand.target;if(target==='focus'||target==='wide'||target==='workspace'){setWorkspaceLayout(target);return}setFocusCanvas(false);if(target==='products'){setHideProducts(false);setMobilePane('preview');return}setHideInspector(false);setMobilePane('properties');setGroup(target);setQuery('')},[ready,workspaceActive,editorMode,canvasCommand,setHideProducts,setHideInspector,setWorkspaceLayout]);
+// eslint-disable-next-line react-hooks/set-state-in-effect -- Invalidate stale preview acknowledgments and pending confirmation on mode changes.
  useEffect(()=>{if(!workspaceActive||editorMode!=='design')setBridgeApplied(false);if(!workspaceActive||editorMode!=='arrange')setArrangeApplied(false);setConfirm(false);if(editorMode==='arrange')setView('draft')},[workspaceActive,editorMode]);
  function selectView(next:'draft'|'published'){if(next===view||next==='published'&&id!=='orbis')return;setBridgeApplied(false);setView(next);setConfirm(false)}
  async function run(fn:()=>Promise<void>){if(busy)return;setBusy(true);try{await fn()}catch{setSaved(false);setConfirm(false);setMessage('Request could not be verified. Reload before retrying.')}finally{setBusy(false)}}
@@ -114,7 +122,7 @@ export function UiConsole({selectedProduct,onProductChange,onOpenIdentity,onOwne
  if(authFailure&&!ready)return <section className="studio-reload-loader studio-reload-error" aria-label="Studio access not verified"><div className="studio-reload-center"><StudioFoldMark size={64}/><h1>Studio is locked</h1><p role="alert">{message}</p><div className="studio-reload-actions"><Button type="button" onClick={()=>window.location.reload()}>Try again</Button>{user&&<Button type="button" variant="outline" disabled={busy} onClick={()=>run(auth.signOutBrand)}>Sign out</Button>}</div></div></section>;
  if(!ready)return <section className="studio-entrance entrance-editorial" aria-label="Private Studio sign in">
   <div className="editorial-art" aria-hidden="true">
-   <img src="/studio/entrance-sculpture.webp" alt="" width={1120} height={1400} fetchPriority="high" className="editorial-image"/>
+   <NativeImage src="/studio/entrance-sculpture.webp" alt="" width={1120} height={1400} fetchPriority="high" className="editorial-image"/>
    <div className="editorial-art-top"><span>ANITHIX STUDIO</span><span>01 / FORM</span></div>
    <div className="editorial-caption"><span>THE DESIGN WORKSPACE</span><strong>Bring every product<br/> into focus.</strong><p>One place to shape what you build.</p></div>
   </div>
@@ -134,7 +142,7 @@ export function UiConsole({selectedProduct,onProductChange,onOpenIdentity,onOwne
  </section>;
  const unified=!!onEditorModeChange;
  const layoutPreset=focusCanvas||(hideProducts&&hideInspector)?'focus':hideProducts&&!hideInspector?'wide':!hideProducts&&!hideInspector?'workspace':'custom';
- function setWorkspaceLayout(next:'workspace'|'wide'|'focus'){setMobilePane('preview');setFocusCanvas(next==='focus');if(next!=='focus'){setHideProducts(next==='wide');setHideInspector(false)}}
+
  const review=confirm?<div className="ui-review" role="alert"><strong>{PREVIEW?'Create simulation':'Publish UI'} revision {base+1}?</strong><p>Only the saved Orbis UI settings are published. Other products, identity, accounts and data stay unchanged.</p><Button variant="outline" size="studio" className="brand-secondary" onClick={()=>setConfirm(false)}>Cancel</Button><Button variant="default" size="studio" className="brand-primary" disabled={!canWrite||!saved} onClick={publish}>Confirm</Button></div>:null;
  const modes=[{id:'design' as const,label:'Design',description:'Appearance & preview',Icon:Palette},{id:'arrange' as const,label:'Arrange',description:'Real layout & placement',Icon:LayoutGrid},{id:'compose' as const,label:'Compose',description:'New screen concept',Icon:Box}];
  return <div className={unified?'unified-canvas':'standalone-canvas'} data-editor-mode={editorMode}>

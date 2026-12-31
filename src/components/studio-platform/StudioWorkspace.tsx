@@ -4,7 +4,7 @@ import {StudioSelect} from '@/components/ui/studio-select';
 import './studio-shadcn.css';
 import {StudioFoldMark} from './StudioFoldMark';
 import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
-import {Layers,Monitor,Palette,Box,FolderKanban,Code2,Link2,Server,ShieldCheck,ChevronDown,HelpCircle,Sun,Moon,LayoutGrid,PanelLeft,PanelRight,Columns3,Maximize2,Paintbrush,MousePointer2,Activity} from 'lucide-react';
+import {Layers,Monitor,Palette,Box,FolderKanban,Code2,Link2,Server,ShieldCheck,HelpCircle,Sun,Moon,LayoutGrid,PanelLeft,PanelRight,Columns3,Maximize2,Paintbrush,MousePointer2,Activity} from 'lucide-react';
 import {PREVIEW,type ProductId} from '@/lib/brand-manifest';
 import {PRODUCT_IDS,type UiProductId} from '@/lib/ui-contract/ui-consumer.mjs';
 import {useBrand} from '@/components/brand/BrandProvider';
@@ -52,10 +52,13 @@ export function StudioWorkspace({projects,integrations,environments,initialTab='
  const [signOutHost,setSignOutHost]=useState<HTMLDivElement|null>(null),[identityBusy,setIdentityBusy]=useState(false);
  const tabs=useMemo(()=>[...baseTabs,...(integrations!==undefined?[{id:'integrations' as const,label:'Integrations',icon:Link2}]:[]),...(environments!==undefined?[{id:'environments' as const,label:'Environments',icon:Server}]:[])],[integrations,environments]);
  const active:Tab=ownerReady&&tabs.some(t=>t.id===tab)?tab:'canvas';const refs=useRef<Partial<Record<Tab,HTMLButtonElement|null>>>({});const previousActive=useRef<Tab>(active);
- useEffect(()=>{const search=new URLSearchParams(window.location.search);const requested=search.get('tab'),selected=search.get('product');if(requested==='builder'){setTab('canvas');setMode('arrange')}else if(tabs.some(t=>t.id===requested)){setTab(requested as Tab);const m=search.get('mode');if(m==='design'||m==='arrange'||m==='compose')setMode(m)}if(isProduct(selected))setProduct(selected);setHydrated(true);try{const saved=window.localStorage.getItem('anithix-studio:atelier-appearance');if(saved==='light'||saved==='dark')setAppearance(saved);const motion=window.localStorage.getItem('anithix-studio:motion');if(motion==='standard'||motion==='reduced')setStudioMotion(motion)}catch{}},[]);
+// eslint-disable-next-line react-hooks/set-state-in-effect -- URL and local appearance settings are external browser data read after hydration.
+ useEffect(()=>{const search=new URLSearchParams(window.location.search);const requested=search.get('tab'),selected=search.get('product');if(requested==='builder'){setTab('canvas');setMode('arrange')}else if(tabs.some(t=>t.id===requested)){setTab(requested as Tab);const m=search.get('mode');if(m==='design'||m==='arrange'||m==='compose')setMode(m)}if(isProduct(selected))setProduct(selected);setHydrated(true);try{const saved=window.localStorage.getItem('anithix-studio:atelier-appearance');if(saved==='light'||saved==='dark')setAppearance(saved);const motion=window.localStorage.getItem('anithix-studio:motion');if(motion==='standard'||motion==='reduced')setStudioMotion(motion)}catch{}},[tabs]);
+// eslint-disable-next-line react-hooks/set-state-in-effect -- Preserve mounted workspace draft state across activated panels.
  useEffect(()=>{setVisited(previous=>previous.has(active)?previous:new Set([...previous,active]));if(previousActive.current!==active){previousActive.current=active;window.scrollTo({top:0,left:0,behavior:'auto'});}},[active]);
  useEffect(()=>{if(!hydrated)return;const url=new URL(window.location.href);url.searchParams.set('tab',tab);url.searchParams.set('product',product);if(tab==='canvas')url.searchParams.set('mode',mode);else url.searchParams.delete('mode');window.history.replaceState(window.history.state,'',url.pathname+url.search+url.hash)},[tab,product,mode,hydrated]);
  // A sign-out closes authenticated views immediately; each console independently clears its own private state.
+// eslint-disable-next-line react-hooks/set-state-in-effect -- Clear retained private panel state synchronously on owner access revocation.
  useEffect(()=>{if(!ownerReady&&!PREVIEW){setIdentityBusy(false);setVisited(previous=>previous.size===1&&previous.has('canvas')?previous:new Set(['canvas']))}},[ownerReady]);
  const toggleAppearance=()=>{const next=appearance==='dark'?'light':'dark';setAppearance(next);try{window.localStorage.setItem('anithix-studio:atelier-appearance',next)}catch{}};
  const changeMotion=()=>{const next=studioMotion==='standard'?'reduced':'standard';setStudioMotion(next);try{window.localStorage.setItem('anithix-studio:motion',next)}catch{}};

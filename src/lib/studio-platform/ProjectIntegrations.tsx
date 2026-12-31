@@ -41,6 +41,7 @@ export default function ProjectIntegrations({projectId,configuration,onChange}:P
   const [notice,setNotice]=useState("");
   const fileInput=useRef<HTMLInputElement>(null);
   useEffect(()=>{
+// eslint-disable-next-line react-hooks/set-state-in-effect -- Import validated external configuration on controlled project/config changes.
     setConfig(validateProjectConfiguration(configuration,projectId)??createProjectConfiguration(projectId));
   },[projectId,configuration]);
   const active=config.environments.find(g=>g.id===environment);
@@ -157,7 +158,7 @@ export default function ProjectIntegrations({projectId,configuration,onChange}:P
         </section>
       </div>
     </div>
-    <p className="pi-footer-note">Firebase: use your product's own Firebase project and authenticated backend. Supabase: configure its project and server credentials in the backend secret store. Generic API: use a dedicated, authenticated server adapter with an explicit endpoint allowlist. Studio never performs arbitrary URL health probes.</p>
+    <p className="pi-footer-note">Firebase: use your product&apos;s own Firebase project and authenticated backend. Supabase: configure its project and server credentials in the backend secret store. Generic API: use a dedicated, authenticated server adapter with an explicit endpoint allowlist. Studio never performs arbitrary URL health probes.</p>
   </section>;
 }
 

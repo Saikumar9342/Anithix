@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createProjectConfiguration,validateProjectConfiguration,importProjectConfiguration,exportProjectConfiguration,getSetupStatus,parseAuthenticatedHealthEvidence,MAX_CONFIG_BYTES} from "./integrations.js";
+import integrations_module from "./integrations.ts";
+const {createProjectConfiguration,validateProjectConfiguration,importProjectConfiguration,exportProjectConfiguration,getSetupStatus,parseAuthenticatedHealthEvidence,MAX_CONFIG_BYTES}=integrations_module;
 const projectId="test-app";
 const fresh=()=>createProjectConfiguration(projectId);
 const filled=()=>{

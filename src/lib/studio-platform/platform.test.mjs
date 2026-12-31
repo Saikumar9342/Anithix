@@ -1,9 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createProjectDraft,canonicalOrigin,validateProjectDraft,validateDescriptor,validateSelection,previewUrl } from "./registry.js";
-import {registerStudioAdapter,MESSAGES} from "./web-sdk.js";
-import {connectStudioPreview} from "./parent.js";
-import {exportNativeTokens} from "./export.js";
+import registry_module from "./registry.ts";
+const { createProjectDraft,canonicalOrigin,validateProjectDraft,validateDescriptor,validateSelection,previewUrl }=registry_module;
+import web_sdk_module from "./web-sdk.ts";
+const {registerStudioAdapter,MESSAGES}=web_sdk_module;
+import parent_module from "./parent.ts";
+const {connectStudioPreview}=parent_module;
+import export_module from "./export.ts";
+const {exportNativeTokens}=export_module;
 const origin="https://app.example.com", studio="https://studio.anithix.com", nonce="0123456789abcdef0123456789abcdef";
 const project=createProjectDraft({id:"new-app",name:"New app",platform:"web",previewOrigin:origin});
 test("registry: exact data shape and safe origin",()=>{

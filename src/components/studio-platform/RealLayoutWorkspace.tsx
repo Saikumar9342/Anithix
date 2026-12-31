@@ -1,5 +1,5 @@
 'use client';
-import {Fragment,useCallback,useEffect,useMemo,useRef,useState,type ChangeEvent,type DragEvent,type ReactNode} from 'react';
+import {Fragment,useEffect,useMemo,useRef,useState,type ChangeEvent,type DragEvent,type ReactNode} from 'react';
 import {ArrowDown,ArrowUp,ArrowUpRight,Download,Upload,GripVertical,Layers,Link2Off,Monitor,RotateCcw,Smartphone,Tablet,Scan,SlidersHorizontal,Save,Send,CheckCircle2} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
@@ -23,18 +23,18 @@ type StyleCapabilities=Partial<Record<UiField,readonly string[]>>;
 type PublishControls={onPreviewReady:(ready:boolean)=>void;orderNeedsReview:boolean;busy:boolean;canWrite:boolean;saved:boolean;onSave:()=>void;onReview:()=>void;review:ReactNode;message:string;previewOnlyEdits:boolean};
 
 const devices=[{id:'desktop' as const,Icon:Monitor},{id:'tablet' as const,Icon:Tablet},{id:'mobile' as const,Icon:Smartphone}];
-function OrbisLayoutEditor({layout,setLayout,resetLayout,styleDraft,styleCapabilities,active,onApplyAppearance,onOpenDesign,collapseOffset,setCollapseOffset,onPreviewReady,orderNeedsReview,busy,canWrite,saved,onSave,onReview,review,message,previewOnlyEdits}:{layout:DashboardLayout;setLayout:(v:DashboardLayout)=>void;resetLayout:()=>void;styleDraft:UiProduct;styleCapabilities?:StyleCapabilities;active:boolean;onApplyAppearance:(v:UiProduct)=>boolean;onOpenDesign:()=>void;collapseOffset:number;setCollapseOffset:(value:number)=>void}&PublishControls){
+function OrbisLayoutEditor({layout,setLayout,resetLayout,styleDraft,styleCapabilities,active,onApplyAppearance,collapseOffset,setCollapseOffset,onPreviewReady,orderNeedsReview,busy,canWrite,saved,onSave,onReview,review,message,previewOnlyEdits}:{layout:DashboardLayout;setLayout:(v:DashboardLayout)=>void;resetLayout:()=>void;styleDraft:UiProduct;styleCapabilities?:StyleCapabilities;active:boolean;onApplyAppearance:(v:UiProduct)=>boolean;onOpenDesign:()=>void;collapseOffset:number;setCollapseOffset:(value:number)=>void}&PublishControls){
  const [previewTools,setPreviewTools]=useState<HTMLDivElement|null>(null);
  const [hideLayers,setHideLayers]=usePanelCollapsed('arrange-layers'); const [device,setDevice]=useState<'desktop'|'tablet'|'mobile'>('desktop'),[connected,setConnected]=useState(false),[confirmed,setConfirmed]=useState(false),[epoch,setEpoch]=useState(0),[hover,setHover]=useState('');
- const drag=useRef<{group:Group;id:string}|null>(null),fileRef=useRef<HTMLInputElement>(null),[notice,setNotice]=useState(''),[pendingStyles,setPendingStyles]=useState<UiProduct|null>(null);
+ const [drag,setDrag]=useState<{group:Group;id:string}|null>(null),fileRef=useRef<HTMLInputElement>(null),[notice,setNotice]=useState(''),[pendingStyles,setPendingStyles]=useState<UiProduct|null>(null);
  const [controlSearch,setControlSearch]=useState('');
  const [page,setPage]=useState<PageLayerState|null>(null),[selected,setSelected]=useState<string|null>(null),[selectionConfirmed,setSelectionConfirmed]=useState(false),[trigger,setTrigger]=useState(0);
  const previousPage=useRef<PageLayerState|null>(null);
- const receivePage=useCallback((value:PageLayerState|null)=>{
+ const receivePage=(value:PageLayerState|null)=>{
   const same=!!value&&previousPage.current?.page===value.page;
   previousPage.current=value;setPage(value);if(!same)setControlSearch('');
   setSelected(old=>same&&old&&value?.layers.includes(old)?old:null);setSelectionConfirmed(false)
- },[]);
+ };
  const visible=page&&active?LAYER_PAGES[page.page]:null;
  const liveLayers=visible?.layers.filter(l=>page?.layers.includes(l.id))??[];
  const dashboard=page?.page==='dashboard'&&!!visible;
@@ -46,10 +46,10 @@ function OrbisLayoutEditor({layout,setLayout,resetLayout,styleDraft,styleCapabil
  function commit(next:DashboardLayout){if(busy)return;setConfirmed(false);setLayout(next)}
  function move(group:Group,id:string,before?:string){const next=reorderLayout(layout,group,id,before);if(JSON.stringify(next)!==JSON.stringify(layout))commit(next)}
  function step(group:Group,id:string,delta:number){const order=layout[group] as readonly string[],visibleOrder=order.filter(k=>page?.layers.includes(k)),i=visibleOrder.indexOf(id),next=i+delta;if(next<0||next>=visibleOrder.length)return;move(group,id,delta<0?visibleOrder[next]:order[order.indexOf(visibleOrder[next])+1])}
- function start(e:DragEvent,group:Group,id:string){drag.current={group,id};e.dataTransfer.setData('text/plain','anithix-real-layout');e.dataTransfer.effectAllowed='move'}
- function stop(){drag.current=null;setHover('')}
- function over(e:DragEvent,group:Group,id:string){if(drag.current?.group!==group)return;e.preventDefault();e.dataTransfer.dropEffect='move';setHover(group+':'+id)}
- function drop(e:DragEvent,group:Group,id?:string){if(drag.current?.group!==group)return;e.preventDefault();e.stopPropagation();const source=drag.current.id;stop();move(group,source,id)}
+ function start(e:DragEvent,group:Group,id:string){setDrag({group,id});e.dataTransfer.setData('text/plain','anithix-real-layout');e.dataTransfer.effectAllowed='move'}
+ function stop(){setDrag(null);setHover('')}
+ function over(e:DragEvent,group:Group,id:string){if(drag?.group!==group)return;e.preventDefault();e.dataTransfer.dropEffect='move';setHover(group+':'+id)}
+ function drop(e:DragEvent,group:Group,id?:string){if(drag?.group!==group)return;e.preventDefault();e.stopPropagation();const source=drag.id;stop();move(group,source,id)}
  async function importLayout(e:ChangeEvent<HTMLInputElement>){
   const f=e.target.files?.[0];e.target.value='';if(!f||busy)return;setPendingStyles(null);
   try{if(f.size>8192)throw Error('File too large.');const next=parseRealLayoutFile(JSON.parse(await f.text()));if(JSON.stringify(next.layout)!==JSON.stringify(layout))commit(next.layout);if(next.collapseOffset!==undefined)setCollapseOffset(next.collapseOffset);const styles=next.styles?{...next.styles}:null;if(styles){delete styles.dashboardSectionOrder;delete styles.dashboardActivityOrder;if(next.collapseOffset!==undefined)delete styles.sidebarToggleOffset}setPendingStyles(styles&&Object.keys(styles).length?styles:null);setNotice(next.styles&&Object.keys(next.styles).length?'Draft imported. Choose whether to merge appearance into the shared draft.':'Layout imported. Review the actual preview before saving.')}

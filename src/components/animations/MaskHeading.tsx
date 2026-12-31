@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { motion, useInView } from "framer-motion";
+import { useInView } from "framer-motion";
 import SplitType from "split-type";
 import { useReducedMotion } from "@/components/providers/ReducedMotionProvider";
 
@@ -94,7 +94,7 @@ export function MaskHeading({
   }
 
   return (
-    <Tag ref={containerRef as any} className={className} style={{ ...style, opacity: isSplit ? 1 : 0 }}>
+    <Tag ref={element=>{containerRef.current=element}} className={className} style={{ ...style, opacity: isSplit ? 1 : 0 }}>
       {text}
     </Tag>
   );

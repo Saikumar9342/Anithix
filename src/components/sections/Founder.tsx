@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { motion, useScroll, useTransform, useMotionValue, useSpring } from "framer-motion";
+import type { MotionValue, MotionStyle } from "framer-motion";
 import { useReveal } from "@/hooks/useReveal";
 import { JellyText } from "@/components/animations/JellyText";
 
@@ -29,7 +30,7 @@ function TiltCard({
   glowColor = "rgba(196, 188, 255, 0.8)",
 }: {
   children: React.ReactNode;
-  style?: any;
+  style?: MotionStyle;
   className?: string;
   glowColor?: string;
 }) {
@@ -254,7 +255,7 @@ export function Founder() {
                     marginBottom: "1.2rem",
                   }}
                 >
-                  Anithix wasn't born in a boardroom. It was born from a deep fascination with technology — a conviction that software can be simultaneously powerful, beautiful, and transformative.
+                  Anithix wasn&apos;t born in a boardroom. It was born from a deep fascination with technology — a conviction that software can be simultaneously powerful, beautiful, and transformative.
                 </p>
                 <p
                   style={{
@@ -264,7 +265,7 @@ export function Founder() {
                     fontWeight: 500,
                   }}
                 >
-                  "The future isn't something that happens to us. It's something we build."
+                  &quot;The future isn&apos;t something that happens to us. It&apos;s something we build.&quot;
                 </p>
               </div>
 
@@ -319,7 +320,41 @@ export function Founder() {
                 </div>
 
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
-                  {ACRONYM.map((item, i) => {
+                  {ACRONYM.map((item,i)=><AnimatedAcronymLetter key={i} item={item} i={i} scrollYProgress={scrollYProgress} />)}
+                </div>
+              </TiltCard>
+
+              {/* Quote card */}
+              <TiltCard
+                className="glass-panel p-8 rounded-[2.2rem] border border-[var(--accent)]"
+                style={{
+                  background: "rgba(124, 58, 237, 0.05)",
+                }}
+              >
+                <p
+                  style={{
+                    fontSize: "1.05rem",
+                    color: "var(--ink)",
+                    lineHeight: 1.6,
+                    marginBottom: "1rem",
+                    fontStyle: "italic",
+                  }}
+                >
+                  &quot;I build products that I would want to use every day — tools that feel intelligent, look beautiful, and make the complex feel simple.&quot;
+                </p>
+                <div style={{ fontSize: "0.8rem", color: "var(--accent)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em" }}>
+                  — Saikumar, Founder of Anithix
+                </div>
+              </TiltCard>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function AnimatedAcronymLetter({item,i,scrollYProgress}:{item:typeof ACRONYM[number];i:number;scrollYProgress:MotionValue<number>;}) {
                     // Stagger letter glows strictly within [0.08, 0.92]
                     const threshold = 0.08 + (i / ACRONYM.length) * 0.84;
                     const start = threshold - 0.06;
@@ -363,36 +398,4 @@ export function Founder() {
                         </span>
                       </div>
                     );
-                  })}
-                </div>
-              </TiltCard>
-
-              {/* Quote card */}
-              <TiltCard
-                className="glass-panel p-8 rounded-[2.2rem] border border-[var(--accent)]"
-                style={{
-                  background: "rgba(124, 58, 237, 0.05)",
-                }}
-              >
-                <p
-                  style={{
-                    fontSize: "1.05rem",
-                    color: "var(--ink)",
-                    lineHeight: 1.6,
-                    marginBottom: "1rem",
-                    fontStyle: "italic",
-                  }}
-                >
-                  "I build products that I would want to use every day — tools that feel intelligent, look beautiful, and make the complex feel simple."
-                </p>
-                <div style={{ fontSize: "0.8rem", color: "var(--accent)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em" }}>
-                  — Saikumar, Founder of Anithix
-                </div>
-              </TiltCard>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-    </div>
-  );
-}
+                  }

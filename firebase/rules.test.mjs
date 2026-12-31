@@ -38,7 +38,7 @@ test('owner-only draft; no self-provisioning, no public draft or member list',as
 test('strict public allowlist excludes private records, unauthorized keys and icons',async()=>{
  await assertFails(setDoc(doc(owner,'brandDrafts/owner'),draft(0,{...products,lifeos:sample})));
  await assertFails(stage(owner,'atom',0,{...sample,privateData:'blocked'}));
- const {description,...missing}=sample;
+ const missing={...sample};delete missing.description;
  await assertFails(stage(owner,'atom',0,{...missing,privateData:'blocked'}));
  await assertFails(stage(owner,'atom',0,{...sample,iconPng:''}));
  await assertFails(stage(owner,'atom',0,{...sample,iconKey:'https://invalid.test'}));

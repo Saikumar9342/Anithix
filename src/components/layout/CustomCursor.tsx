@@ -61,7 +61,8 @@ export function CustomCursor() {
       // Find closest element with data-cursor
       const cursorEl = target.closest('[data-cursor]');
       if (cursorEl) {
-        setCursorState(cursorEl.getAttribute('data-cursor') as any);
+        const cursor=cursorEl.getAttribute('data-cursor');
+        if(cursor==='default'||cursor==='hover'||cursor==='text'||cursor==='view'||cursor==='drag')setCursorState(cursor);
       } else if (window.getSelection()?.toString()) {
         // Just a heuristic for text
         setCursorState("text");
@@ -97,7 +98,6 @@ export function CustomCursor() {
   useEffect(() => {
     if (isVisible && !isReduced) {
       document.body.style.cursor = 'none';
-      const allElements = document.querySelectorAll('*');
       const styleEl = document.createElement('style');
       styleEl.id = 'custom-cursor-style';
       styleEl.innerHTML = '* { cursor: none !important; }';

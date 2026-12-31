@@ -1,5 +1,5 @@
 'use client';
-import {useEffect,useState} from 'react';
+import {useCallback,useEffect,useState} from 'react';
 import {PanelLeftClose,PanelLeftOpen,PanelRightClose,PanelRightOpen,PanelTopClose,PanelTopOpen} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 
@@ -7,8 +7,9 @@ import {Button} from '@/components/ui/button';
 export function usePanelCollapsed(key:string,initial=false){
  const [collapsed,setCollapsed]=useState(initial);
  const storageKey='anithix-studio:panel:'+key;
+// eslint-disable-next-line react-hooks/set-state-in-effect -- Hydrate the browser-only panel preference without introducing server/client mismatch.
  useEffect(()=>{try{const saved=localStorage.getItem(storageKey);setCollapsed(saved===null?initial:saved==='1')}catch{}},[storageKey,initial]);
- function set(next:boolean){setCollapsed(next);try{localStorage.setItem(storageKey,next?'1':'0')}catch{}}
+ const set=useCallback((next:boolean)=>{setCollapsed(next);try{localStorage.setItem(storageKey,next?'1':'0')}catch{}},[storageKey]);
  return [collapsed,set] as const;
 }
 export function PanelToggle({label,collapsed,controls,onToggle,side='left',compact=false,className=''}:{label:string;collapsed:boolean;controls:string;onToggle:()=>void;side?:'left'|'right'|'top';compact?:boolean;className?:string}){

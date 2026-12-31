@@ -14,7 +14,9 @@ test('finite safe branch and optional base commit',()=>{
 test('actual git apply --check and apply preserve exact bytes for edge cases',()=>{
  const cases=[['src/pages/[id]/view.tsx','a\nb\nc\nd\ne\nf\n','a\nB\nc\nd\nE\nf\n'],['src/empty.ts','','hello\n'],['src/remove.ts','hello\n',''],['src/no-newline.ts','line\nlast','line\nnext'],['src/add-newline.ts','line','line\n'],['src/remove-newline.ts','line\n','line'],['src/crlf.ts','a\r\nb\r\nc\r\n','a\r\nchanged\r\nc\r\n'],['src/eofcrlf.ts','one\r\n','two\r\n'],['src/same.ts','unchanged','unchanged']];
  const dir=mkdtempSync(join(tmpdir(),'studio-patch-'));try{
-  execFileSync('git',['init','-q'],{cwd:dir});const files=cases.map(([path,original,edited])=>({path,original,edited}));
+  execFileSync('git',['init','-q'],{cwd:dir});
+  // Keep this scratch repository's byte-exact fixture independent of the developer's global Git EOL settings.
+  execFileSync('git',['config','--local','core.autocrlf','false'],{cwd:dir});const files=cases.map(([path,original,edited])=>({path,original,edited}));
   for(const f of files){const p=join(dir,f.path);mkdirSync(dirname(p),{recursive:true});writeFileSync(p,f.original)}
   const diff=buildSourcePatch(files);assert.equal(diff.files.length,8);writeFileSync(join(dir,'review.patch'),diff.patch);
   execFileSync('git',['apply','--check','review.patch'],{cwd:dir});execFileSync('git',['apply','review.patch'],{cwd:dir});
