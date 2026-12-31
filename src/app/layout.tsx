@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 import "@fontsource/space-grotesk/400.css";
 import "./globals.css";
 import "./brand.css";
-const jersey = localFont({src:"./fonts/Jersey15-Regular.ttf",variable:"--font-jersey",weight:"400",display:"swap"});
+const jersey = localFont({src:"./fonts/Jersey15-Regular.woff2",variable:"--font-jersey",weight:"400",display:"swap"});
 
 export const metadata: Metadata = {
   title: {
