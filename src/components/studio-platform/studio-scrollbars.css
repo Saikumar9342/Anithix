@@ -1,0 +1,34 @@
+/* Atelier scrollbar recipe. Applies to the root, independent panels and
+   portalled controls only while the Studio shell is present. The real product
+   iframe owns its own scrollbars; do not override hidden scrollbar recipes. */
+html:has(.studio-halo[data-studio-appearance=dark]) {
+  --studio-scroll-thumb:#81735c;
+  --studio-scroll-hover:#b08e58;
+}
+html:has(.studio-halo[data-studio-appearance=light]) {
+  --studio-scroll-thumb:#837158;
+  --studio-scroll-hover:#6f5129;
+}
+html:has(.studio-halo[data-studio-appearance]),
+html:has(.studio-halo[data-studio-appearance]) .studio-halo[data-studio-appearance],
+html:has(.studio-halo[data-studio-appearance]) .studio-halo[data-studio-appearance] * {
+  scrollbar-color:var(--studio-scroll-thumb) transparent;
+}
+:where(html:has(.studio-halo[data-studio-appearance]),html:has(.studio-halo[data-studio-appearance]) *) {
+  scrollbar-width:thin;
+}
+@supports not (scrollbar-color: red transparent) {
+  html:has(.studio-halo[data-studio-appearance]) ::-webkit-scrollbar,
+  html:has(.studio-halo[data-studio-appearance])::-webkit-scrollbar {width:7px;height:7px}
+  html:has(.studio-halo[data-studio-appearance]) ::-webkit-scrollbar-track,
+  html:has(.studio-halo[data-studio-appearance])::-webkit-scrollbar-track {background:transparent}
+  html:has(.studio-halo[data-studio-appearance]) ::-webkit-scrollbar-thumb,
+  html:has(.studio-halo[data-studio-appearance])::-webkit-scrollbar-thumb {background:var(--studio-scroll-thumb);border-radius:999px}
+  html:has(.studio-halo[data-studio-appearance]) ::-webkit-scrollbar-thumb:hover,
+  html:has(.studio-halo[data-studio-appearance])::-webkit-scrollbar-thumb:hover {background:var(--studio-scroll-hover)}
+}
+@media(forced-colors:active) {
+  html:has(.studio-halo[data-studio-appearance]),
+  html:has(.studio-halo[data-studio-appearance]) .studio-halo[data-studio-appearance],
+  html:has(.studio-halo[data-studio-appearance]) .studio-halo[data-studio-appearance] * {scrollbar-color:auto}
+}

@@ -37,6 +37,7 @@ import './studio-compact-canvas.css';
 import './studio-rail-polish.css';
 import './studio-account-placement.css';
 import './studio-motion-system.css';
+import './studio-scrollbars.css';
 import {PanelToggle,usePanelCollapsed} from './PanelToggle';
 import {StudioCommandPalette,type StudioCommand} from './StudioCommandPalette';
 
