@@ -275,7 +275,8 @@ service cloud.firestore {
     }
     function nativeDimension(n,lo,hi) { return n is int && n>=lo && n<=hi; }
     function safeNativeGeometry(g) {
-      return g is map && g.size()==14
+      return g is map && g.keys().hasOnly([
+        'cardRadiusPx','nestedRadiusPx','buttonRadiusPx','fieldRadiusPx','iconRadiusPx','navHeightPx','navButtonDiameterPx','navActiveWidthPx','navOutlinePx','navBridgePx','navGapPx','contentInsetPx','sectionGapPx','rowGapPx','cardPaddingPx','cardNotchPx'])
         && nativeDimension(g.cardRadiusPx,0,48)
         && nativeDimension(g.nestedRadiusPx,0,48)
         && nativeDimension(g.buttonRadiusPx,0,48)
@@ -289,12 +290,14 @@ service cloud.firestore {
         && nativeDimension(g.navGapPx,0,12)
         && nativeDimension(g.contentInsetPx,2,32)
         && nativeDimension(g.sectionGapPx,2,32)
-        && nativeDimension(g.rowGapPx,2,32);
+        && nativeDimension(g.rowGapPx,2,32)
+        && (!('cardPaddingPx' in g) || nativeDimension(g.cardPaddingPx,4,24))
+        && (!('cardNotchPx' in g) || nativeDimension(g.cardNotchPx,24,48));
     }
     function safeNativeProduct(p) {
       return p is map && p.size()==5 && safeNativeGeometry(p.geometry)
         && p.navStyle in ['connected','pill','bar']
-        && p.cardShape in ['rounded','squircle','square']
+        && p.cardShape in ['rounded','squircle','square','notched']
         && p.thumbShape in ['rounded','circle','square']
         && nativeDimension(p.motionDurationMs,0,500);
     }

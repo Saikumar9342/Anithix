@@ -5,18 +5,20 @@ export const NATIVE_MAX_CHARS=16384;
 export const NATIVE_GEOMETRY_RANGES=Object.freeze({
  cardRadiusPx:[0,48],nestedRadiusPx:[0,48],buttonRadiusPx:[0,48],fieldRadiusPx:[0,48],iconRadiusPx:[0,999],
  navHeightPx:[44,80],navButtonDiameterPx:[40,72],navActiveWidthPx:[90,160],navOutlinePx:[1,6],navBridgePx:[0,24],navGapPx:[0,12],
- contentInsetPx:[2,32],sectionGapPx:[2,32],rowGapPx:[2,32],
+ contentInsetPx:[2,32],sectionGapPx:[2,32],rowGapPx:[2,32],cardPaddingPx:[4,24],cardNotchPx:[24,48],
 });
 export const NATIVE_NAV_STYLES=Object.freeze(['connected','pill','bar']);
-export const NATIVE_CARD_SHAPES=Object.freeze(['rounded','squircle','square']);
+export const NATIVE_CARD_SHAPES=Object.freeze(['rounded','squircle','square','notched']);
 export const NATIVE_THUMB_SHAPES=Object.freeze(['rounded','circle','square']);
 const exact=(v,keys)=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&[Object.prototype,null].includes(Object.getPrototypeOf(v))&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
+export const NATIVE_OPTIONAL_GEOMETRY_DEFAULTS=Object.freeze({cardPaddingPx:12,cardNotchPx:40});
+const requiredGeometry=Object.keys(NATIVE_GEOMETRY_RANGES).filter(k=>!Object.hasOwn(NATIVE_OPTIONAL_GEOMETRY_DEFAULTS,k));
 const bounded=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
 export function validateNativeProduct(value){
  if(!exact(value,['geometry','navStyle','cardShape','thumbShape','motionDurationMs']))throw Error('Invalid native profile');
  const g=value.geometry;
- if(!exact(g,Object.keys(NATIVE_GEOMETRY_RANGES)))throw Error('Invalid native geometry');
- const geometry=Object.fromEntries(Object.entries(NATIVE_GEOMETRY_RANGES).map(([key,[min,max]])=>{
+ if(!exact(g,[...requiredGeometry,...Object.keys(NATIVE_OPTIONAL_GEOMETRY_DEFAULTS).filter(k=>g&&Object.hasOwn(g,k))]))throw Error('Invalid native geometry');
+ const geometry=Object.fromEntries(Object.entries(NATIVE_GEOMETRY_RANGES).filter(([key])=>Object.hasOwn(g,key)).map(([key,[min,max]])=>{
   if(!bounded(g[key],min,max))throw Error('Invalid dimension: '+key);
   return [key,g[key]];
  }));
@@ -24,9 +26,13 @@ export function validateNativeProduct(value){
  return Object.freeze({geometry:Object.freeze(geometry),navStyle:value.navStyle,cardShape:value.cardShape,thumbShape:value.thumbShape,motionDurationMs:value.motionDurationMs});
 }
 export const NATIVE_DEFAULT_PRODUCTS=Object.freeze({atom:validateNativeProduct({
- geometry:{cardRadiusPx:24,nestedRadiusPx:12,buttonRadiusPx:28,fieldRadiusPx:16,iconRadiusPx:999,navHeightPx:58,navButtonDiameterPx:48,navActiveWidthPx:108,navOutlinePx:4,navBridgePx:0,navGapPx:4,contentInsetPx:16,sectionGapPx:16,rowGapPx:8},
- navStyle:'pill',cardShape:'rounded',thumbShape:'rounded',motionDurationMs:220,
+ geometry:{cardRadiusPx:24,nestedRadiusPx:12,buttonRadiusPx:28,fieldRadiusPx:16,iconRadiusPx:999,navHeightPx:58,navButtonDiameterPx:48,navActiveWidthPx:108,navOutlinePx:4,navBridgePx:0,navGapPx:4,contentInsetPx:16,sectionGapPx:16,rowGapPx:8,cardPaddingPx:12,cardNotchPx:40},
+ navStyle:'pill',cardShape:'notched',thumbShape:'rounded',motionDurationMs:220,
 })});
+// Resolve optional controls for rendering/editing, without mutating historical wire snapshots.
+export function nativeGeometryValues(product){
+ return Object.freeze({...NATIVE_OPTIONAL_GEOMETRY_DEFAULTS,...validateNativeProduct(product).geometry});
+}
 export function validateNativeProducts(value){
  if(!exact(value,NATIVE_PRODUCT_IDS))throw Error('Unsupported native product catalogue');
  return Object.freeze(Object.fromEntries(NATIVE_PRODUCT_IDS.map(id=>[id,validateNativeProduct(value[id])])));
@@ -58,10 +64,21 @@ export function nativeNavMetrics(product,width,{textScale=1}={}){
 }
 // Mirrors AtomGalleryLayout.columns/tileExtent and AtomProjectCover aspect ratios.
 export function nativeGalleryMetrics(product,width,{textScale=1}={}){
- const {geometry:g,thumbShape}=validateNativeProduct(product);
+ const {thumbShape}=validateNativeProduct(product),g=nativeGeometryValues(product);
  if(typeof width!=='number'||!Number.isFinite(width)||width<=0||typeof textScale!=='number'||!Number.isFinite(textScale)||textScale<=0)throw Error('Invalid viewport dimensions');
  const contentWidth=Math.max(0,width-2*g.contentInsetPx);
  const columns=contentWidth<300||textScale>1.35?1:Math.min(4,Math.max(2,Math.floor(contentWidth/172)));
- const tileWidth=Math.max(0,(contentWidth-(columns-1)*g.rowGapPx)/columns),aspect=thumbShape==='circle'?1:1.18,featuredAspect=thumbShape==='circle'?1:1.12;
- return Object.freeze({columns,tileWidth,tileExtent:tileWidth/aspect+Math.max(63,48*textScale+g.rowGapPx*2),aspect,featuredAspect});
+ const tileWidth=Math.max(0,(contentWidth-(columns-1)*g.rowGapPx)/columns),aspect=thumbShape==='circle'?1:1.44,featuredAspect=thumbShape==='circle'?1:1.72;
+ const coverInset=Math.min(10,Math.max(2,g.rowGapPx*.5)),coverWidth=Math.max(0,tileWidth-coverInset*2),captionHeight=g.cardPaddingPx*2+g.rowGapPx*.5+Math.max(53,50*textScale);
+ return Object.freeze({columns,tileWidth,tileExtent:coverWidth/aspect+coverInset+captionHeight,aspect,featuredAspect,coverInset,coverWidth,captionHeight});
+}
+
+// Same eased top-right recess as AtomCoverNotch. The action hit target stays 44px;
+// only the cover art is clipped, so text, focus and actions stay safe.
+export function nativeNotchPath(product,width,height){
+ const {cardShape,thumbShape}=validateNativeProduct(product),g=nativeGeometryValues(product);
+ if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)throw Error('Invalid cover size');
+ if(cardShape!=='notched'||thumbShape!=='rounded')return null;
+ const n=Math.min(g.cardNotchPx,Math.min(width,height)*.35),r=Math.min(g.nestedRadiusPx,Math.min(width,height)/4,n/2);
+ return ['M',r,0,'L',width-n-r,0,'Q',width-n,0,width-n,r,'L',width-n,n-r,'Q',width-n,n,width-n+r,n,'L',width-r,n,'Q',width,n,width,n+r,'L',width,height-r,'Q',width,height,width-r,height,'L',r,height,'Q',0,height,0,height-r,'L',0,r,'Q',0,0,r,0,'Z'].join(' ');
 }

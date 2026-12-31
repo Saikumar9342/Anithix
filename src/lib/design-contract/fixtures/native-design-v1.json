@@ -19,10 +19,12 @@
           "navGapPx": 4,
           "contentInsetPx": 16,
           "sectionGapPx": 16,
-          "rowGapPx": 8
+          "rowGapPx": 8,
+          "cardPaddingPx": 12,
+          "cardNotchPx": 40
         },
         "navStyle": "pill",
-        "cardShape": "rounded",
+        "cardShape": "notched",
         "thumbShape": "rounded",
         "motionDurationMs": 220
       }
@@ -48,7 +50,9 @@
           "navGapPx": 4,
           "contentInsetPx": 20,
           "sectionGapPx": 24,
-          "rowGapPx": 12
+          "rowGapPx": 12,
+          "cardPaddingPx": 16,
+          "cardNotchPx": 32
         },
         "navStyle": "pill",
         "cardShape": "squircle",

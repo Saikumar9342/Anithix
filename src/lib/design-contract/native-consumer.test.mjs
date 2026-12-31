@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
-import {NATIVE_DEFAULT_PRODUCTS,NATIVE_GEOMETRY_RANGES,validateNativeProduct,validateNativeSnapshot,validateNativeProducts,nativeNavMetrics,nativeGalleryMetrics,createNativeDesignDraft} from './native-consumer.mjs';
+import {NATIVE_DEFAULT_PRODUCTS,NATIVE_GEOMETRY_RANGES,validateNativeProduct,validateNativeSnapshot,validateNativeProducts,nativeNavMetrics,nativeGalleryMetrics,nativeGeometryValues,nativeNotchPath,createNativeDesignDraft} from './native-consumer.mjs';
 const p=NATIVE_DEFAULT_PRODUCTS.atom,snapshot={schemaVersion:1,revision:1,publishedAt:'2026-12-31T10:00:00.000Z',products:NATIVE_DEFAULT_PRODUCTS},now=Date.parse('2026-12-31T11:00:00.000Z');
 const fixtures=JSON.parse(readFileSync(new URL('./fixtures/native-design-v1.json',import.meta.url),'utf8'));
 test('canonical native defaults and alternate shapes match documented fixture',()=>{
@@ -39,9 +39,9 @@ test('ProFile pill dock and explicit connected/bar variants match exact Flutter 
 });
 test('responsive image-first gallery matches Flutter cover ratios, columns and accessible fallbacks',()=>{
  const g=nativeGalleryMetrics(p,390);
- assert.equal(g.columns,2);assert.equal(g.tileWidth,175);assert.equal(g.aspect,1.18);assert.equal(g.featuredAspect,1.12);assert.equal(g.tileExtent,175/1.18+64);
+ assert.equal(g.columns,2);assert.equal(g.tileWidth,175);assert.equal(g.aspect,1.44);assert.equal(g.featuredAspect,1.72);assert.equal(g.coverInset,4);assert.equal(g.coverWidth,167);assert.equal(g.captionHeight,81);assert.equal(g.tileExtent,167/1.44+85);
  const alt=nativeGalleryMetrics(fixtures.alternate.products.atom,390);
- assert.equal(alt.columns,2);assert.equal(alt.tileWidth,169);assert.equal(alt.aspect,1);assert.equal(alt.featuredAspect,1);assert.equal(alt.tileExtent,169+72);
+ assert.equal(alt.columns,2);assert.equal(alt.tileWidth,169);assert.equal(alt.aspect,1);assert.equal(alt.featuredAspect,1);assert.equal(alt.coverInset,6);assert.equal(alt.tileExtent,157+6+32+6+53);
  assert.equal(nativeGalleryMetrics(p,320).columns,1);assert.equal(nativeGalleryMetrics(p,390,{textScale:1.36}).columns,1);assert.equal(nativeGalleryMetrics(p,768).columns,4);
 });
 
@@ -51,4 +51,23 @@ test('canonical export uses same exact validated products and rejects invalid re
  assert.equal(Object.isFrozen(exported),true);
  for(const n of [-1,0.5,9007199254740992])assert.throws(()=>createNativeDesignDraft(n,NATIVE_DEFAULT_PRODUCTS));
  assert.throws(()=>createNativeDesignDraft(0,{atom:{...p,navStyle:'unsupported'}}));
+});
+test('legacy wire profile remains unchanged, optional fields resolve only for controls',()=>{
+ const {cardPaddingPx,cardNotchPx,...geometry}=p.geometry;
+ assert.equal(cardPaddingPx,12);assert.equal(cardNotchPx,40);
+ const old={...p,cardShape:'rounded',geometry};
+ assert.deepEqual(validateNativeProduct(old),old);
+ assert.deepEqual(validateNativeSnapshot({...snapshot,products:{atom:old}},{now}).products.atom,old);
+ assert.equal(nativeGeometryValues(old).cardPaddingPx,12);assert.equal(nativeGeometryValues(old).cardNotchPx,40);
+ for(const g of [{...geometry,cardPaddingPx:4},{...geometry,cardNotchPx:48}])assert.deepEqual(validateNativeProduct({...old,geometry:g}).geometry,g);
+ assert.throws(()=>validateNativeProduct({...old,geometry:{...geometry,cardPaddingPx:null}}));
+});
+test('notch is eased, bounded and applies only to rounded covers',()=>{
+ assert.equal(nativeNotchPath(p,100,80),'M 12 0 L 60 0 Q 72 0 72 12 L 72 16 Q 72 28 84 28 L 88 28 Q 100 28 100 40 L 100 68 Q 100 80 88 80 L 12 80 Q 0 80 0 68 L 0 12 Q 0 0 12 0 Z');
+ assert.equal(nativeNotchPath({...p,thumbShape:'circle'},100,80),null);
+ assert.equal(nativeNotchPath({...p,cardShape:'rounded'},100,80),null);
+ const adjusted={...p,geometry:{...p.geometry,cardPaddingPx:24,cardNotchPx:48}};
+ assert.notEqual(nativeNotchPath(adjusted,350,200),nativeNotchPath(p,350,200));
+ assert.equal(nativeGalleryMetrics(adjusted,390).captionHeight-nativeGalleryMetrics(p,390).captionHeight,24);
+ assert.throws(()=>nativeNotchPath(p,0,80));
 });

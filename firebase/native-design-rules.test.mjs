@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';import {before,after,test} from 'node:test'
 import {initializeTestEnvironment,assertSucceeds,assertFails} from '@firebase/rules-unit-testing';
 import {doc,getDoc,setDoc,updateDoc,deleteDoc,serverTimestamp,writeBatch,collection,getDocs} from 'firebase/firestore';
 import {NATIVE_DEFAULT_PRODUCTS,NATIVE_GEOMETRY_RANGES} from '../src/lib/design-contract/native-consumer.mjs';
-const p=NATIVE_DEFAULT_PRODUCTS,edited={atom:{...p.atom,navStyle:'pill',geometry:{...p.atom.geometry,cardRadiusPx:32}}};
+const p=NATIVE_DEFAULT_PRODUCTS,edited={atom:{...p.atom,navStyle:'pill',geometry:{...p.atom.geometry,cardRadiusPx:32,cardNotchPx:48,cardPaddingPx:24}}};
 const draft=(baseRevision,products=p)=>({schemaVersion:1,baseRevision,products,updatedAt:serverTimestamp()});
 const snapshot=(revision,versionId,products=p)=>({schemaVersion:1,revision,versionId,products,publishedAt:serverTimestamp()});
 let env,owner,ownerPhone,other,anon,noMfa,unverified;
@@ -15,6 +15,11 @@ test('MFA owner required for private native drafts and history; strict shape bou
  await assertFails(setDoc(doc(owner,'nativeDesignDrafts/other'),draft(0)));
  for(const [k,[min,max]] of Object.entries(NATIVE_GEOMETRY_RANGES))for(const n of [min-1,max+1,min+.5])await assertFails(save(owner,0,{atom:{...p.atom,geometry:{...p.atom.geometry,[k]:n}}}));
  for(const value of [{...p,orbis:p.atom},{atom:{...p.atom,geometry:{...p.atom.geometry,code:'script'}}},{atom:{...p.atom,navStyle:'script'}},{atom:{...p.atom,cardShape:'custom'}},{atom:{...p.atom,thumbShape:'url()'}},{atom:{...p.atom,motionDurationMs:501}}])await assertFails(save(owner,0,value));
+ const {cardPaddingPx,cardNotchPx,...legacy}=p.atom.geometry;
+ assert.equal(cardPaddingPx,12);assert.equal(cardNotchPx,40);
+ await assertSucceeds(save(owner,0,{atom:{...p.atom,cardShape:'rounded',geometry:legacy}}));
+ await assertSucceeds(save(owner,0,{atom:{...p.atom,geometry:{...legacy,cardPaddingPx:8}}}));
+ await assertSucceeds(save(owner,0,{atom:{...p.atom,geometry:{...legacy,cardNotchPx:32}}}));
  await assertSucceeds(save(ownerPhone,0));await assertSucceeds(save(owner,0));
  for(const db of [anon,noMfa,other])await assertFails(getDoc(doc(db,'nativeDesignDrafts/owner')));
  assert.equal((await getDoc(doc(anon,'nativeDesignPublished/current'))).exists(),false);
@@ -34,6 +39,6 @@ test('atomic publication, reviewed rollback creates new exact immutable revision
  await assertFails(publish(owner,snapshot(3,'v1',edited)));
  await assertSucceeds(save(owner,2,p));await assertSucceeds(publish(owner,snapshot(3,'v3')));
  assert.equal((await getDoc(doc(anon,'nativeDesignPublished/current'))).data().revision,3);
- assert.equal((await getDoc(doc(owner,'nativeDesignVersions/v2'))).data().products.atom.navStyle,'pill');
+ assert.deepEqual((await getDoc(doc(owner,'nativeDesignVersions/v2'))).data().products,edited);
  for(const path of ['brandPublished/current','uiPublished/current','designPublished/current'])assert.equal((await getDoc(doc(anon,path))).exists(),false);
 });
