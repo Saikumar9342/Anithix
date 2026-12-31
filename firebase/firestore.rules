@@ -219,11 +219,12 @@ service cloud.firestore {
       return d.baseRevision==base && d.product==product;
     }
     function designStaged(uid,base,p) {
-      return p is map && p.size()==7
+      return p is map && p.size()==8
         && designStageMatches(uid,'atom',base,p.atom) && designStageMatches(uid,'orbis',base,p.orbis)
         && designStageMatches(uid,'graviton',base,p.graviton) && designStageMatches(uid,'lumen',base,p.lumen)
         && designStageMatches(uid,'forge',base,p.forge) && designStageMatches(uid,'univault',base,p.univault)
-        && designStageMatches(uid,'pulse',base,p.pulse);
+        && designStageMatches(uid,'pulse',base,p.pulse)
+        && designStageMatches(uid,'anithix',base,p.anithix);
     }
     function designNextRevision(s) {
       return (!exists(/databases/$(database)/documents/designPublished/current) && s.revision==1)
@@ -235,9 +236,9 @@ service cloud.firestore {
       return d.schemaVersion==1 && d.baseRevision==s.revision-1 && d.products==s.products;
     }
     match /designDraftStage/{uid}/products/{productId} {
-      allow get: if isOwner() && request.auth.uid==uid && approvedId(productId);
+      allow get: if isOwner() && request.auth.uid==uid && (approvedId(productId) || productId=='anithix');
       allow list,delete: if false;
-      allow create,update: if isOwner() && request.auth.uid==uid && approvedId(productId)
+      allow create,update: if isOwner() && request.auth.uid==uid && (approvedId(productId) || productId=='anithix')
         && request.resource.data.size()==2 && request.resource.data.baseRevision is int
         && request.resource.data.baseRevision>=0 && request.resource.data.baseRevision<9007199254740991
         && safeDesignProduct(request.resource.data.product);
