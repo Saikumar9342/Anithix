@@ -37,11 +37,11 @@ function NativeSpecimen({product,appearance,textScale}:{product:NativeDesignProd
  useEffect(()=>{const el=ref.current;if(!el)return;const observe=new ResizeObserver(entries=>{const actual=entries[0]?.contentRect.width;if(actual)setWidth(actual)});observe.observe(el);return()=>observe.disconnect()},[]);
  const g=product.geometry,m=nativeNavMetrics(product,width,{textScale});
  const widths=navs.map(n=>n.label===tab?m.activeWidth:m.diameter),dockWidth=widths.reduce((a,b)=>a+b,0)+3*m.gap;
- let boundary=0;const y=m.diameter/2,half=Math.min(m.bridge/2,y*.65),edge=y*.70;
- const bridges=widths.slice(0,-1).map(w=>{
-  boundary+=w;const a=boundary-y*.42,b=boundary+m.gap+y*.42,mid=(a+b)/2;
+ const y=m.diameter/2,half=Math.min(m.bridge/2,y*.65),edge=y*.70;
+ const bridges=widths.slice(0,-1).map((_,i)=>{
+  const boundary=widths.slice(0,i+1).reduce((total,w)=>total+w,0)+i*m.gap;const a=boundary-y*.42,b=boundary+m.gap+y*.42,mid=(a+b)/2;
   const d=['M',a,y-edge,'C',a+y*.32,y-half,mid-y*.12,y-half,mid,y-half,'C',mid+y*.12,y-half,b-y*.32,y-half,b,y-edge,'L',b,y+edge,'C',b-y*.32,y+half,mid+y*.12,y+half,mid,y+half,'C',mid-y*.12,y+half,a+y*.32,y+half,a,y+edge,'Z'].join(' ');
-  boundary+=m.gap;return d;
+  return d;
  });
  const style={...designCssTokens(appearance),
   ...Object.fromEntries(Object.entries(g).map(([k,v])=>['--native-'+k.replace(/Px$/,'').replace(/[A-Z]/g,c=>'-'+c.toLowerCase()),v+'px'])),
