@@ -7,19 +7,19 @@ import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
 import {StudioSelect} from '@/components/ui/studio-select';
 const endpoint='http://127.0.0.1:46327';
-export function LowcodeReview({doc,cloud=false}:{doc:Composition;cloud?:boolean}){
+export function LowcodeReview({doc,cloud=false,getOwnerToken}:{doc:Composition;cloud?:boolean;getOwnerToken?:()=>Promise<string>}){
  const [open,setOpen]=useState(false),[map,setMap]=useState<Record<string,Mapping>>({}),[token,setToken]=useState(''),[revision,setRevision]=useState(0),[draftVersion,setDraftVersion]=useState(0),[rollback,setRollback]=useState('1'),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
  const [reviewed,setReviewed]=useState<{definition:string;hash:string;capabilityHash:string;revision:number;draftVersion:number}|null>(null);
  const patch=(id:string,value:Mapping)=>{setMap(m=>({...m,[id]:{...m[id],...value}}));setReviewed(null)};
  const compile=()=>JSON.stringify(compileComposition(doc,map));
- useEffect(()=>{if(!cloud)return;let active=true,stop:(()=>void)|undefined;void import('@/lib/firebase-brand-client').then(x=>x.listenBrandAuth(()=>{if(active){setReviewed(null);setRevision(0);setDraftVersion(0);}})).then(fn=>{if(active)stop=fn;else fn()}).catch(()=>{});return()=>{active=false;stop?.()}},[cloud]);
+ useEffect(()=>{if(!cloud||getOwnerToken)return;let active=true,stop:(()=>void)|undefined;void import('@/lib/firebase-brand-client').then(x=>x.listenBrandAuth(()=>{if(active){setReviewed(null);setRevision(0);setDraftVersion(0);}})).then(fn=>{if(active)stop=fn;else fn()}).catch(()=>{});return()=>{active=false;stop?.()}},[cloud,getOwnerToken]);
  let reviewReady=false;try{reviewReady=Boolean(reviewed&&compile()===reviewed.definition&&reviewed.revision===revision&&reviewed.draftVersion===draftVersion)}catch{/* Invalid edits cannot be reviewed */}
  async function transact(operation:'save'|'publish'|'rollback'|'state'){
   if(busy)return;setBusy(true);if(operation==="state")setReviewed(null);try{
    const definition=operation==='save'?compile():undefined;
    if(operation==='publish'&&(!reviewed||compile()!==reviewed.definition||revision!==reviewed.revision||draftVersion!==reviewed.draftVersion))throw Error('Save and review the current definition first.');
    let authToken=token;
-   if(cloud){const {loadBrandSdk,verifyBrandOwner}=await import('@/lib/firebase-brand-client');const {auth}=await loadBrandSdk();const user=auth.currentUser;if(!user)throw Error('Owner sign-in required');await verifyBrandOwner(user);authToken=await user.getIdToken();if(auth.currentUser?.uid!==user.uid)throw Error('Owner session changed');}
+   if(getOwnerToken){authToken=await getOwnerToken();}else if(cloud){const {loadBrandSdk,verifyBrandOwner}=await import('@/lib/firebase-brand-client');const {auth}=await loadBrandSdk();const user=auth.currentUser;if(!user)throw Error('Owner sign-in required');await verifyBrandOwner(user);authToken=await user.getIdToken();if(auth.currentUser?.uid!==user.uid)throw Error('Owner session changed');}
    const request=operation==='state'?{operation}:operation==='save'?{operation,revision,draftVersion,definition}:operation==='publish'?{operation,revision,draftVersion,hash:reviewed?.hash,capabilityHash:reviewed?.capabilityHash,confirm:true}:{operation,revision,draftVersion,target:Number(rollback),confirm:true};
    const res=await fetch(cloud?'/api/lowcode/v1/review':endpoint+'/'+operation,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+authToken},body:JSON.stringify(request),cache:'no-store',credentials:cloud?'same-origin':'omit',redirect:'error'});
    const data=await res.json();if(!res.ok)throw Error(data.error||'Review service rejected request');

@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@fontsource/space-grotesk": "^5.2.10",
+    "@supabase/supabase-js": "2.121.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "firebase": "13.5.1",
@@ -26,6 +27,7 @@
     "tailwind-merge": "^3.6.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
