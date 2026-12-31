@@ -12,11 +12,12 @@ import {Dialog,DialogContent,DialogDescription,DialogFooter,DialogHeader,DialogT
 import {useBrand} from '@/components/brand/BrandProvider';
 import {PREVIEW} from '@/lib/brand-manifest';
 import {type UiProductId} from '@/lib/ui-contract/ui-consumer.mjs';
-import {DESIGN_PRODUCT_IDS,WEBSITE_DESIGN_DEFAULT,type DesignProductId} from '@/lib/design-contract/website-profile.mjs';
+import {DESIGN_PRODUCT_IDS,WEBSITE_DESIGN_DEFAULT,ATOM_DESIGN_DEFAULT,type DesignProductId} from '@/lib/design-contract/website-profile.mjs';
 import {COLOR_KEYS,DESIGN_PRESETS,designCssTokens,presetDesign,validateDesignProduct,type DesignColorKey,type DesignPreset,type DesignProduct,type DesignTokens} from '@/lib/design-contract/design-consumer.mjs';
 import {DESIGN_CLOUD_ENABLED,completeDesignProducts,type CompleteDesignProducts} from '@/lib/design-cloud-contract';
 import {listenBrandAuth} from '@/lib/firebase-brand-client';
 import {publishDesign,readDesignOwner,saveDesignDraft} from '@/lib/firebase-design-client';
+import {NativeGeometryPanel} from './NativeGeometryPanel';
 import './design-system-panel.css';
 
 const presets:readonly {label:string;value:DesignPreset}[]=[{value:'shadcn',label:'Shadcn · refined'},{value:'tailwind',label:'Tailwind · utility'},{value:'native',label:'Native · spacious'}];
@@ -28,8 +29,8 @@ export function DesignSystemPanel({selectedProduct}:{selectedProduct:UiProductId
  const [websiteSelected,setWebsiteSelected]=useState(false);
  const designId:DesignProductId=websiteSelected?'anithix':selectedProduct;
  const nameOf=(id:DesignProductId)=>id==='anithix'?'Anithix Website':manifest.products[id].name;
- const buildPreset=(id:DesignProductId,preset:DesignPreset)=>{if(id==='anithix')return preset==='native'?WEBSITE_DESIGN_DEFAULT:presetDesign(preset,{primary:WEBSITE_DESIGN_DEFAULT.tokens.primary,accent:WEBSITE_DESIGN_DEFAULT.tokens.accent,fontFamily:'system'});const b=manifest.products[id];return presetDesign(preset,{primary:b.theme.primary,accent:b.theme.accent,fontFamily:b.headingFont||'jersey-15',motion:b.theme.motion==='off'?'reduced':'standard'})};
- const buildDefaults=()=>Object.fromEntries(DESIGN_PRODUCT_IDS.map(id=>[id,buildPreset(id,id==='anithix'?'native':'shadcn')])) as CompleteDesignProducts;
+ const buildPreset=(id:DesignProductId,preset:DesignPreset)=>{if(id==='atom')return preset==='native'?ATOM_DESIGN_DEFAULT:presetDesign(preset,{primary:ATOM_DESIGN_DEFAULT.tokens.primary,accent:ATOM_DESIGN_DEFAULT.tokens.accent,fontFamily:'system'});if(id==='anithix')return preset==='native'?WEBSITE_DESIGN_DEFAULT:presetDesign(preset,{primary:WEBSITE_DESIGN_DEFAULT.tokens.primary,accent:WEBSITE_DESIGN_DEFAULT.tokens.accent,fontFamily:'system'});const b=manifest.products[id];return presetDesign(preset,{primary:b.theme.primary,accent:b.theme.accent,fontFamily:b.headingFont||'jersey-15',motion:b.theme.motion==='off'?'reduced':'standard'})};
+ const buildDefaults=()=>Object.fromEntries(DESIGN_PRODUCT_IDS.map(id=>[id,buildPreset(id,id==='anithix'||id==='atom'?'native':'shadcn')])) as CompleteDesignProducts;
  const [draft,setDraft]=useState<CompleteDesignProducts>(buildDefaults),[global,setGlobal]=useState<DesignPreset>('shadcn'),[revision,setRevision]=useState(0),[user,setUser]=useState<User|null>(null),[cloudReady,setCloudReady]=useState(false),[busy,setBusy]=useState(false),[saved,setSaved]=useState(false),[review,setReview]=useState(false),[note,setNote]=useState('Local configuration draft. No products are changed until verified adapters and publication are enabled.');
  useEffect(()=>{if(PREVIEW||!DESIGN_CLOUD_ENABLED)return;let stopped=false,epoch=0,unsubscribe:(()=>void)|undefined;
   listenBrandAuth(async u=>{const seq=++epoch;if(stopped)return;setUser(u);setCloudReady(false);setSaved(false);setBusy(!!u);if(!u){setBusy(false);return}
@@ -38,7 +39,7 @@ export function DesignSystemPanel({selectedProduct}:{selectedProduct:UiProductId
  },[]);
  const product=draft[designId];
  const errors=useMemo(()=>DESIGN_PRODUCT_IDS.flatMap(id=>{try{validateDesignProduct(draft[id]);return []}catch(e){return [(id==='anithix'?'Anithix Website':manifest.products[id].name)+': '+(e instanceof Error?e.message:'Invalid design')]}}),[draft,manifest]);
- const valid=errors.length===0;let css:CSSProperties={};try{css=designCssTokens(product) as CSSProperties}catch{css=designCssTokens(buildPreset(designId,product.preset)) as CSSProperties;}
+ const valid=errors.length===0;let css:CSSProperties={};let safeProduct=product;try{safeProduct=validateDesignProduct(product);css=designCssTokens(safeProduct) as CSSProperties}catch{safeProduct=buildPreset(designId,product.preset);css=designCssTokens(safeProduct) as CSSProperties;}
  const update=(next:DesignProduct)=>{setDraft(d=>({...d,[designId]:next}));setSaved(false)};
  const token=<K extends keyof DesignTokens>(k:K,v:DesignTokens[K])=>update({...product,tokens:{...product.tokens,[k]:v}});
  const choose=(v:string)=>{if(isPreset(v))update(buildPreset(designId,v))};
@@ -63,6 +64,7 @@ export function DesignSystemPanel({selectedProduct}:{selectedProduct:UiProductId
    <h3>Product profiles</h3><div className="design-profile-list">{DESIGN_PRODUCT_IDS.map(id=><div key={id}><span>{id==='anithix'?<Button type="button" variant="ghost" aria-pressed={websiteSelected} onClick={()=>setWebsiteSelected(v=>!v)}>{websiteSelected?"Back to "+manifest.products[selectedProduct].name:"Anithix Website · Edit"}</Button>:nameOf(id)}</span><Badge variant="outline">{draft[id].preset}</Badge><small>{cloudReady?'Adapter health unverified':'Runtime activation pending'}</small></div>)}</div>
    {!valid&&<div role="alert" className="design-errors"><b>Fix the following before saving or exporting:</b><ul>{errors.map(e=><li key={e}>{e}</li>)}</ul></div>}</div>
   </div>
+  {designId==='atom'&&<NativeGeometryPanel appearance={safeProduct}/>}
   <Dialog open={review} onOpenChange={setReview}><DialogContent><DialogHeader><DialogTitle>Publish design revision {revision+1}?</DialogTitle><DialogDescription>Only validated public appearance tokens are included. Enabled product adapters will fetch this revision. The existing UI and Identity revision histories are unchanged.</DialogDescription></DialogHeader><DialogFooter><Button variant="outline" onClick={()=>setReview(false)} disabled={busy}>Cancel</Button><Button onClick={publish} disabled={!cloudReady||!saved||!valid||busy}>Publish revision</Button></DialogFooter></DialogContent></Dialog>
  </section>
 }

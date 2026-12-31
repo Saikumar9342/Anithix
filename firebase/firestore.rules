@@ -268,6 +268,74 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/designPublished/current).data==request.resource.data;
       allow update,delete: if false;
     }
+    // Native design is separately gated. Direct clients may read only current public metadata.
+    // All private drafts, history and publication writes require actual Firebase MFA.
+    function nativeOwner() {
+      return isOwner() && request.auth.token.firebase.sign_in_second_factor in ['phone','totp'];
+    }
+    function nativeDimension(n,lo,hi) { return n is int && n>=lo && n<=hi; }
+    function safeNativeGeometry(g) {
+      return g is map && g.size()==14
+        && nativeDimension(g.cardRadiusPx,0,48)
+        && nativeDimension(g.nestedRadiusPx,0,48)
+        && nativeDimension(g.buttonRadiusPx,0,48)
+        && nativeDimension(g.fieldRadiusPx,0,48)
+        && nativeDimension(g.iconRadiusPx,0,999)
+        && nativeDimension(g.navHeightPx,44,80)
+        && nativeDimension(g.navButtonDiameterPx,40,72)
+        && nativeDimension(g.navActiveWidthPx,90,160)
+        && nativeDimension(g.navOutlinePx,1,6)
+        && nativeDimension(g.navBridgePx,0,24)
+        && nativeDimension(g.navGapPx,0,12)
+        && nativeDimension(g.contentInsetPx,2,32)
+        && nativeDimension(g.sectionGapPx,2,32)
+        && nativeDimension(g.rowGapPx,2,32);
+    }
+    function safeNativeProduct(p) {
+      return p is map && p.size()==5 && safeNativeGeometry(p.geometry)
+        && p.navStyle in ['connected','pill','bar']
+        && p.cardShape in ['rounded','squircle','square']
+        && p.thumbShape in ['rounded','circle','square']
+        && nativeDimension(p.motionDurationMs,0,500);
+    }
+    function safeNativeProducts(p) {
+      return p is map && p.keys().hasOnly(['atom']) && p.size()==1 && safeNativeProduct(p.atom);
+    }
+    function nativeNextRevision(s) {
+      return (!exists(/databases/$(database)/documents/nativeDesignPublished/current) && s.revision==1)
+        || (exists(/databases/$(database)/documents/nativeDesignPublished/current)
+          && s.revision==get(/databases/$(database)/documents/nativeDesignPublished/current).data.revision+1);
+    }
+    function nativeDraftMatches(s) {
+      let d=get(/databases/$(database)/documents/nativeDesignDrafts/$(request.auth.uid)).data;
+      return d.schemaVersion==1 && d.baseRevision==s.revision-1 && d.products==s.products;
+    }
+    match /nativeDesignDrafts/{uid} {
+      allow get: if nativeOwner() && request.auth.uid==uid;
+      allow list,delete: if false;
+      allow create,update: if nativeOwner() && request.auth.uid==uid
+        && request.resource.data.size()==4 && request.resource.data.schemaVersion==1
+        && request.resource.data.baseRevision is int && request.resource.data.baseRevision>=0
+        && request.resource.data.baseRevision<9007199254740991 && request.resource.data.updatedAt==request.time
+        && safeNativeProducts(request.resource.data.products);
+    }
+    match /nativeDesignPublished/current {
+      allow get: if true;
+      allow list,delete: if false;
+      allow create,update: if nativeOwner() && snapshotMetadata(request.resource.data)
+        && request.resource.data.revision<=9007199254740991 && safeNativeProducts(request.resource.data.products)
+        && nativeNextRevision(request.resource.data) && nativeDraftMatches(request.resource.data)
+        && !exists(/databases/$(database)/documents/nativeDesignVersions/$(request.resource.data.versionId))
+        && getAfter(/databases/$(database)/documents/nativeDesignVersions/$(request.resource.data.versionId)).data==request.resource.data;
+    }
+    match /nativeDesignVersions/{versionId} {
+      allow get,list: if nativeOwner();
+      allow create: if nativeOwner() && snapshotMetadata(request.resource.data)
+        && request.resource.data.versionId==versionId && safeNativeProducts(request.resource.data.products)
+        && getAfter(/databases/$(database)/documents/nativeDesignPublished/current).data==request.resource.data;
+      allow update,delete: if false;
+    }
+
     // Low-code author text and immutable revisions are server-only, never public/direct-client writable.
     match /lowcodeOwners/{owner}/{document=**} { allow read, write: if false; }
     match /{document=**} { allow read, write: if false; }

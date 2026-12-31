@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {chromium} from 'playwright';
+import {NATIVE_DEFAULT_PRODUCTS,validateNativeProducts} from '../src/lib/design-contract/native-consumer.mjs';
+const origin=new URL(process.env.STUDIO_PREVIEW_ORIGIN||'http://127.0.0.1:4267');
+assert(['127.0.0.1','localhost'].includes(origin.hostname),'Loopback specimen only');
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true});
+try{
+ for(const width of [320,390,1024,1536]){
+  const context=await browser.newContext({viewport:{width,height:900},acceptDownloads:true,reducedMotion:'reduce'});
+  const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await context.route('**/*',r=>new URL(r.request().url()).origin===origin.origin?r.continue():r.abort());
+  await page.goto(new URL('/admin/ui?tab=design&product=atom',origin).href);
+  const panel=page.getByRole('region',{name:'Native geometry control plane'});await panel.waitFor({state:'visible',timeout:60000});
+  const specimen=panel.getByRole('generic',{name:'Atom native geometry specimen'}).or(panel.locator('.native-specimen')).first();
+  assert.equal(await specimen.getAttribute('data-nav'),'connected');
+  await panel.getByRole('slider',{name:'Preview text scale',exact:true}).press('End');
+  assert.equal(await specimen.getAttribute('data-effective-nav'),'bar');
+  await panel.getByRole('slider',{name:'Preview text scale',exact:true}).press('Home');
+  if(width>=1024)assert.equal(await specimen.getAttribute('data-effective-nav'),'connected');
+  assert.equal(await specimen.evaluate(el=>getComputedStyle(el).getPropertyValue('--anithix-primary').trim()),'#3448C5');
+  await panel.getByRole('button',{name:'Specimen Content',exact:true}).click();
+  assert.equal(await panel.getByRole('button',{name:'Specimen Content',exact:true}).getAttribute('aria-pressed'),'true');
+  assert.equal(await panel.getByRole('button',{name:'Specimen Projects',exact:true}).getAttribute('aria-pressed'),'false');
+  await panel.getByRole('slider',{name:'Card corners',exact:true}).press('End');
+  assert.equal(await specimen.evaluate(el=>getComputedStyle(el).getPropertyValue('--native-card-radius').trim()),'48px');
+  assert.equal(await specimen.locator('.native-group').first().evaluate(el=>getComputedStyle(el).borderTopLeftRadius),'48px');
+  await panel.getByRole('combobox',{name:'Navigation shape',exact:true}).click();
+  await page.getByRole('option',{name:'Pill',exact:true}).click();
+  assert.equal(await specimen.getAttribute('data-nav'),'pill');
+  await panel.getByRole('combobox',{name:'Card shape',exact:true}).click();
+  await page.getByRole('option',{name:'Square',exact:true}).click();
+  assert.equal(await specimen.locator('.native-group').first().evaluate(el=>getComputedStyle(el).borderTopLeftRadius),'0px');
+  await panel.getByRole('combobox',{name:'Thumbnail shape',exact:true}).click();
+  await page.getByRole('option',{name:'Circle',exact:true}).click();
+  assert.equal(await specimen.locator('.native-thumb').first().evaluate(el=>getComputedStyle(el).borderTopLeftRadius),'50%');
+  assert(await panel.getByRole('button',{name:'Save geometry draft',exact:true}).isDisabled());
+  assert(await panel.getByRole('button',{name:'Review & publish geometry',exact:true}).isDisabled());
+  const [file]=await Promise.all([page.waitForEvent('download'),panel.getByRole('button',{name:'Geometry JSON',exact:true}).click()]);
+  const payload=JSON.parse(await readFile(await file.path(),'utf8'));
+  assert.equal(payload.kind,'native-design-draft');assert.equal(payload.baseRevision,0);
+  assert.equal(validateNativeProducts(payload.products).atom.geometry.cardRadiusPx,48);
+  assert.equal(payload.products.atom.navStyle,'pill');assert.equal(payload.products.atom.thumbShape,'circle');
+  await panel.getByRole('button',{name:'Reset geometry',exact:true}).click();
+  assert.equal(await specimen.getAttribute('data-nav'),NATIVE_DEFAULT_PRODUCTS.atom.navStyle);
+  assert.equal(await specimen.evaluate(el=>getComputedStyle(el).getPropertyValue('--native-card-radius').trim()),'24px');
+  const nav=specimen.getByRole('navigation',{name:'Specimen navigation'});
+  assert(await nav.evaluate(el=>el.scrollWidth<=el.clientWidth+2),'Navigation clipped');
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Document overflow');
+  const endpoint=await page.request.get(new URL('/api/design/native/v1',origin).href);
+  assert.equal(endpoint.status(),503);assert.equal(endpoint.headers()['cache-control'],'no-store');
+  assert.deepEqual(errors,[]);
+  console.log('PASS',width,'palette, navigation, controls, export, reset, disabled endpoint, no overflow');
+  await context.close();
+ }
+} finally {await browser.close()}

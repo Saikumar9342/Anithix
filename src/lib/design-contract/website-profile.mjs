@@ -10,6 +10,12 @@ export const WEBSITE_DESIGN_DEFAULT=validateDesignProduct({preset:'native',token
   border:'#4D4942',muted:'#2F2D28',mutedForeground:'#D0C7B7',
   radiusPx:12,spacePx:18,fontFamily:'system',motion:'standard',
 }});
+export const ATOM_DESIGN_DEFAULT=validateDesignProduct({preset:'native',tokens:{
+  background:'#F0F0F0',foreground:'#141718',surface:'#FFFFFF',surfaceForeground:'#141718',
+  primary:'#3448C5',primaryForeground:'#FFFFFF',accent:'#E7EBFF',accentForeground:'#283BA7',
+  border:'#DADCE5',muted:'#E9EAF0',mutedForeground:'#526071',
+  radiusPx:24,spacePx:16,fontFamily:'system',motion:'standard',
+}});
 export function catalogDesignProducts(value,{legacy=false}={}){
  const p=validateDesignProducts(value);
  const ids=legacy&&!Object.hasOwn(p,WEBSITE_DESIGN_ID)?PRODUCT_IDS:DESIGN_PRODUCT_IDS;

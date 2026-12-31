@@ -54,4 +54,5 @@ jobs:
           npm run test:browser
           npm run test:positions
           node scripts/verify-element-override-preview.mjs
+          node scripts/verify-native-geometry-preview.mjs
           CHROMIUM_PATH="$(node -e 'console.log(require("playwright").chromium.executablePath())')" npm test
