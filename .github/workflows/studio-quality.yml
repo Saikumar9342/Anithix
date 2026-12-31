@@ -22,7 +22,7 @@ jobs:
       - run: npm ci
       - run: npm run verify
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       NEXT_PUBLIC_ANITHIX_SITE_MODE: studio
       NEXT_PUBLIC_ANITHIX_BRAND_PREVIEW: '1'
