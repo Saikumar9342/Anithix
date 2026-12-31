@@ -17,7 +17,13 @@ export const UI_ENUMS: {
 };
 export type UiProductId=(typeof PRODUCT_IDS)[number];
 export type UiField=keyof typeof UI_ENUMS;
-export type UiProduct={ [K in UiField]?: (typeof UI_ENUMS)[K][number] };
+import type {ElementOverrides} from './element-overrides.mjs';
+export type UiProduct={ [K in UiField]?: (typeof UI_ENUMS)[K][number] }&{elementOverrides?:ElementOverrides};
+export {ELEMENT_OVERRIDE_REGISTRY_VERSION,ELEMENT_OVERRIDE_PROPERTIES,ELEMENT_OVERRIDE_ENUMS,ELEMENT_OVERRIDE_LAYER_KEYS,MAX_ELEMENT_OVERRIDE_ENTRIES,MAX_ELEMENT_OVERRIDE_CHARS,isElementLayerKey,validateElementOverrides} from './element-overrides.mjs';
+export type {ElementOverrideProperty,ElementOverrides} from './element-overrides.mjs';
+export function hasElementOverrides(product:unknown):boolean;
+export function assertElementOverridesAllowed(product:unknown,enabled:boolean):true;
+export function withoutElementOverrides(product:unknown):UiProduct;
 export type UiProducts=Partial<Record<UiProductId,UiProduct>>;
 export type UiSnapshot={schemaVersion:1;revision:number;publishedAt:string;products:UiProducts};
 export const MAX_UI_CHARS:number;

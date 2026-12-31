@@ -25,7 +25,7 @@ export function buildAppPreviewConfig(id,nonce,requestId,mode,settings){
  if(!c||!nonceOk(nonce)||!requestOk(requestId)||!['draft','published'].includes(mode))throw Error('Invalid preview message');
  if(c.kind==='desktop-design'&&mode!=='draft')throw Error('Native design preview only supports temporary drafts');
  const config=mode==='draft'?validateUiProduct(settings):null;
- if(config&&Object.entries(config).some(([key,value])=>!Object.hasOwn(c.fields,key)||!c.fields[key].includes(value)))throw Error('Unsupported preview field or variant');
+ if(config&&(Object.hasOwn(settings,'elementOverrides')||Object.entries(config).some(([key,value])=>!Object.hasOwn(c.fields,key)||!c.fields[key].includes(value))))throw Error('Unsupported preview field or variant');
  return {type:'ANITHIX_UI_PREVIEW_CONFIG',schemaVersion:1,nonce,productId:id,requestId,mode,config};
 }
 export function readAppPreviewEvent(id,event,frameWindow,nonce,pendingRequest){

@@ -1,4 +1,4 @@
-import {validateUiProduct,validateUiSnapshot} from '../ui-contract/ui-consumer.mjs';
+import {validateUiProduct,validateUiSnapshot,hasElementOverrides,withoutElementOverrides} from '../ui-contract/ui-consumer.mjs';
 import {validateDashboardLayout} from './real-layout.mjs';
 /** A draft preset selects existing, real Orbis UI adapter values, not custom CSS or data. */
 export const REFINED_ORBIS_STYLE=Object.freeze(validateUiProduct({navigation:'compact',density:'spacious',radius:'medium',layout:'balanced',motion:'standard',cardStyle:'outlined',buttonStyle:'solid',inputStyle:'soft',tabStyle:'segmented',chipStyle:'soft',modalStyle:'sheet',tableStyle:'plain',loadingStyle:'skeleton'}));
@@ -21,7 +21,7 @@ export function publishedOrbisStyles(v){return validateUiSnapshot(v).products.or
 
 /** Import only allowlisted runtime fields. Omitted fields keep their current draft values. */
 export function mergeImportedAppearance(base,incoming,capabilities){
- const patch=validateUiProduct(incoming),next=validateUiProduct({...validateUiProduct(base),...patch});
- if(!capabilities||Object.entries(next).some(([field,value])=>!Array.isArray(capabilities[field])||!capabilities[field].includes(value)))throw Error('The actual product does not support these settings');
+ const patch=validateUiProduct(incoming);if(hasElementOverrides(patch))throw Error('Imported layer overrides require explicit editing of mounted controls');const next=validateUiProduct({...validateUiProduct(base),...patch});
+ if(!capabilities||Object.entries(withoutElementOverrides(next)).some(([field,value])=>!Array.isArray(capabilities[field])||!capabilities[field].includes(value)))throw Error('The actual product does not support these settings');
  return next;
 }

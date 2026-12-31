@@ -7,3 +7,9 @@
 .rl-publication-state{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 20px;border-bottom:1px solid var(--rl-border);background:var(--rl-control);font-size:12px}.rl-publication-state>span{display:flex;align-items:center;gap:6px;font-weight:650;white-space:nowrap}.rl-publication-state p{margin:0;color:var(--rl-muted);text-align:right}.rl-workspace .ui-review{margin:12px 16px;border:1px solid var(--rl-border);border-radius:10px;padding:14px}.rl-root .rl-button:disabled{opacity:.45;cursor:not-allowed}@media(max-width:760px){.rl-publication-state{align-items:flex-start;flex-direction:column;padding:10px 16px}.rl-publication-state p{text-align:left}.rl-top-actions{width:100%}.rl-top-actions .rl-button{flex:1 1 auto}}
 
 .rl-control-inventory [data-slot=input]{height:34px;font-size:12px;margin:6px 0;background:var(--rl-surface);color:var(--rl-fg);border-color:var(--rl-border)}.rl-control-caption{font-size:11px;line-height:1.5;color:var(--rl-muted);margin:6px 0 12px}
+
+/* Selected registered-element editor: existing Studio surfaces, no app styling rules. */
+.rl-element-inspector details{min-width:0}
+.rl-element-inspector summary{color:var(--rl-fg);cursor:pointer;font-size:11px;font-weight:650;line-height:1.5;padding:5px 0}
+.rl-element-inspector details .rl-linked-field{margin-top:10px}
+.rl-element-inspector summary:focus-visible{outline:2px solid var(--rl-strong);outline-offset:3px;border-radius:3px}

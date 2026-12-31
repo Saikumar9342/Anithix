@@ -27,3 +27,22 @@ test('new optional capability is a separate origin/source/nonce-bound exact orde
  assert.equal(readExtendedPositionsCapability(event(ack),frame,nonce),false);
  assert.deepEqual(buildPreviewConfig(nonce,3,'draft',{quickFindOffset:'16',calendarToolbarOffset:'24'}).config,{quickFindOffset:'16',calendarToolbarOffset:'24'});
 });
+
+import {ELEMENT_OVERRIDES_CAPABILITY,readElementOverridesCapability} from './orbis-bridge.mjs';
+import {ELEMENT_OVERRIDE_REGISTRY_VERSION,ELEMENT_OVERRIDE_PROPERTIES} from '../ui-contract/element-overrides.mjs';
+test('element capability exact registry, ordered properties, nonce, source and distinct envelope',()=>{
+ const msg={type:ELEMENT_OVERRIDES_CAPABILITY,schemaVersion:1,nonce,productId:'orbis',registryVersion:ELEMENT_OVERRIDE_REGISTRY_VERSION,properties:[...ELEMENT_OVERRIDE_PROPERTIES]};
+ assert(readElementOverridesCapability(event(msg),frame,nonce));
+ for(const bad of [{...msg,registryVersion:'orbis-elements-v2'},{...msg,registryVersion:null},{...msg,properties:[...msg.properties].reverse()},{...msg,properties:msg.properties.slice(1)},{...msg,properties:[...msg.properties,'css']},{...msg,properties:msg.properties.map((p,i)=>i===1?msg.properties[0]:p)},{...msg,properties:{...msg.properties}},{...msg,properties:new Array(13)},{...msg,properties:Object.assign([...msg.properties],{extra:true})},{...msg,nonce:'0'.repeat(32)},{...msg,schemaVersion:2},{...msg,productId:'atom'},{...msg,requestId:4},{...msg,token:'private'},ready,ack,null])assert(!readElementOverridesCapability(event(bad),frame,nonce));
+ assert(!readElementOverridesCapability(event(msg,'https://evil.invalid'),frame,nonce));assert(!readElementOverridesCapability(event(msg,ORBIS_ORIGIN,other),frame,nonce));assert(!readElementOverridesCapability(event(msg),null,nonce));assert(!readElementOverridesCapability(event(msg),frame,'wrong'));
+ assert.equal(readPreviewEvent(event(msg),frame,nonce,4),null);
+ assert.equal(readPreviewEvent(event({...ready,properties:msg.properties}),frame,nonce,null),null);
+ assert.equal(readPreviewEvent(event({...ack,registryVersion:msg.registryVersion}),frame,nonce,4),null);
+ assert.deepEqual(buildPreviewConfig(nonce,4,'draft',{elementOverrides:{radius:{'dashboard:desk-actions':'24'}}}).config,{elementOverrides:{radius:{'dashboard:desk-actions':'24'}}});
+});
+test('disconnect is separate exact origin and source-bound envelope',()=>{
+ const disconnected={...ready,type:'ANITHIX_UI_PREVIEW_DISCONNECTED'};
+ assert.equal(readPreviewEvent(event(disconnected),frame,nonce,null),'disconnected');
+ for(const d of [{...disconnected,requestId:4},{...disconnected,nonce:'0'.repeat(32)},{...disconnected,productId:'atom'},{...disconnected,schemaVersion:2}])assert.equal(readPreviewEvent(event(d),frame,nonce,null),null);
+ assert.equal(readPreviewEvent(event(disconnected,'https://evil.invalid'),frame,nonce,null),null);assert.equal(readPreviewEvent(event(disconnected,ORBIS_ORIGIN,other),frame,nonce,null),null);
+});

@@ -20,6 +20,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - run: node firebase/generate-element-rules.mjs --check
       - run: npm run verify
   browser:
     runs-on: ubuntu-24.04
@@ -30,6 +31,7 @@ jobs:
       NEXT_PUBLIC_ANITHIX_UI_CLOUD: '0'
       NEXT_PUBLIC_ANITHIX_ORBIS_EMBED_READY: '1'
       NEXT_PUBLIC_ANITHIX_UI_EXTENDED_POSITIONS_ENABLED: '1'
+      NEXT_PUBLIC_ANITHIX_UI_ELEMENT_OVERRIDES_ENABLED: '1'
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -51,4 +53,5 @@ jobs:
           done
           npm run test:browser
           npm run test:positions
+          node scripts/verify-element-override-preview.mjs
           CHROMIUM_PATH="$(node -e 'console.log(require("playwright").chromium.executablePath())')" npm test

@@ -1,4 +1,6 @@
 import {SECTION_ORDERS,ACTIVITY_ORDERS} from "../preview-contract/real-layout.mjs";
+import {validateElementOverrides,MAX_ELEMENT_OVERRIDE_CHARS} from './element-overrides.mjs';
+export {ELEMENT_OVERRIDE_REGISTRY_VERSION,ELEMENT_OVERRIDE_PROPERTIES,ELEMENT_OVERRIDE_ENUMS,ELEMENT_OVERRIDE_LAYER_KEYS,MAX_ELEMENT_OVERRIDE_ENTRIES,MAX_ELEMENT_OVERRIDE_CHARS,isElementLayerKey,validateElementOverrides} from './element-overrides.mjs';
 export const PRODUCT_IDS = Object.freeze(['atom','orbis','graviton','lumen','forge','univault','pulse']);
 const enums = {
   navigation:['sidebar','top','main','mega'],density:['compact','comfortable','spacious'],
@@ -29,18 +31,23 @@ export function assertNextUiAllowed(product,enabled){if(hasNextUiOptions(product
 export const isExpandedUiOption=(key,value)=>Object.hasOwn(UI_EXTRA_ENUMS,key)&&UI_EXTRA_ENUMS[key].includes(value);
 export const hasExpandedUiOptions=(product)=>Object.entries(validateUiProduct(product)).some(([key,value])=>isExpandedUiOption(key,value));
 export function assertExpandedUiAllowed(product,enabled){const expanded=hasExpandedUiOptions(product);if(expanded&&enabled!==true)throw Error('Expanded UI variants are not enabled for publication.');return true;}
-export const MAX_UI_CHARS=16384;
+export const MAX_UI_CHARS=MAX_ELEMENT_OVERRIDE_CHARS;
+export function hasElementOverrides(product){return Object.hasOwn(validateUiProduct(product),'elementOverrides');}
+export function assertElementOverridesAllowed(product,enabled){if(hasElementOverrides(product)&&enabled!==true)throw Error('Element override controls are not yet activated for publication.');return true;}
+export function withoutElementOverrides(product){const p=validateUiProduct(product);delete p.elementOverrides;return p;}
 const map=(v)=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&(Object.getPrototypeOf(v)===Object.prototype||Object.getPrototypeOf(v)===null);
 export function validateUiProduct(v){
   if(!map(v))throw Error('Invalid UI product');
   const result={};
-  for(const key of Object.keys(v)){if(!Object.hasOwn(UI_ENUMS,key)||typeof v[key]!=='string'||!UI_ENUMS[key].includes(v[key]))throw Error('Unknown UI field or option');}
+  for(const key of Object.keys(v)){if(key!=='elementOverrides'&&(!Object.hasOwn(UI_ENUMS,key)||typeof v[key]!=='string'||!UI_ENUMS[key].includes(v[key])))throw Error('Unknown UI field or option');}
   for(const key of Object.keys(UI_ENUMS))if(Object.hasOwn(v,key))result[key]=v[key];
+  if(Object.hasOwn(v,'elementOverrides')){const overrides=validateElementOverrides(v.elementOverrides);if(Object.keys(overrides).length)result.elementOverrides=overrides;}
+  if(JSON.stringify(result).length>MAX_UI_CHARS)throw Error('UI product exceeds limit');
   return result;
 }
 export function validateUiProducts(v){
   if(!map(v)||Object.keys(v).some(k=>!PRODUCT_IDS.includes(k)))throw Error('Unknown UI product');
-  return Object.fromEntries(PRODUCT_IDS.filter(k=>Object.hasOwn(v,k)).map(id=>{const product=validateUiProduct(v[id]);if(id!=='orbis'&&hasExtendedPositionUiOptions(product))throw Error('Extended position controls require the Orbis adapter');return [id,product];}));
+  return Object.fromEntries(PRODUCT_IDS.filter(k=>Object.hasOwn(v,k)).map(id=>{const product=validateUiProduct(v[id]);if(id!=='orbis'&&(hasExtendedPositionUiOptions(product)||Object.hasOwn(v[id],'elementOverrides')))throw Error('Element and extended position controls require the Orbis adapter');return [id,product];}));
 }
 export function validateUiSnapshot(v){
   if(!map(v)||Object.keys(v).length!==4||!['schemaVersion','revision','publishedAt','products'].every(k=>Object.hasOwn(v,k))||v.schemaVersion!==1||!Number.isSafeInteger(v.revision)||v.revision<=0||typeof v.publishedAt!=='string'||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z$/.test(v.publishedAt)||new Date(v.publishedAt).toISOString()!==v.publishedAt)throw Error('Invalid UI snapshot');

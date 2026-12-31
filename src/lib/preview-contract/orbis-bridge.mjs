@@ -1,4 +1,4 @@
-import {EXTENDED_POSITION_FIELDS,validateUiProduct} from '../ui-contract/ui-consumer.mjs';
+import {EXTENDED_POSITION_FIELDS,ELEMENT_OVERRIDE_REGISTRY_VERSION,ELEMENT_OVERRIDE_PROPERTIES,validateUiProduct} from '../ui-contract/ui-consumer.mjs';
 export const ORBIS_ORIGIN='https://orbis.anithix.com';
 export const STUDIO_ORIGIN='https://studio.anithix.com';
 export const BRIDGE_VERSION=1;
@@ -18,6 +18,7 @@ export function readPreviewEvent(event,frameWindow,nonce,pendingRequest){
  const d=event.data;
  if(!d||d.schemaVersion!==BRIDGE_VERSION||d.nonce!==nonce||d.productId!==PRODUCT)return null;
  if(d.type==='ANITHIX_UI_PREVIEW_READY'&&exact(d,base))return 'ready';
+ if(d.type==='ANITHIX_UI_PREVIEW_DISCONNECTED'&&exact(d,base))return 'disconnected';
  if(d.type==='ANITHIX_UI_PREVIEW_APPLIED'&&exact(d,[...base,'requestId'])&&requestOk(d.requestId)&&d.requestId===pendingRequest)return 'applied';
  return null;
 }
@@ -29,4 +30,13 @@ export function readExtendedPositionsCapability(event,frameWindow,nonce){
  const d=event.data;
  if(!exact(d,[...base,'fields'])||d.type!==EXTENDED_POSITIONS_CAPABILITY||d.schemaVersion!==BRIDGE_VERSION||d.nonce!==nonce||d.productId!==PRODUCT)return false;
  return Array.isArray(d.fields)&&d.fields.length===EXTENDED_POSITION_FIELDS.length&&Object.keys(d.fields).length===EXTENDED_POSITION_FIELDS.length&&EXTENDED_POSITION_FIELDS.every((field,i)=>Object.hasOwn(d.fields,i)&&d.fields[i]===field);
+}
+
+/** Separate exact capability envelope; require a genuine APPLIED in the active session before accepting it. */
+export const ELEMENT_OVERRIDES_CAPABILITY='ANITHIX_UI_PREVIEW_ELEMENT_OVERRIDES';
+export function readElementOverridesCapability(event,frameWindow,nonce){
+ if(!frameWindow||!nonceOk(nonce)||event?.origin!==ORBIS_ORIGIN||event.source!==frameWindow)return false;
+ const d=event.data;
+ if(!exact(d,[...base,'registryVersion','properties'])||d.type!==ELEMENT_OVERRIDES_CAPABILITY||d.schemaVersion!==BRIDGE_VERSION||d.nonce!==nonce||d.productId!==PRODUCT||d.registryVersion!==ELEMENT_OVERRIDE_REGISTRY_VERSION)return false;
+ return Array.isArray(d.properties)&&d.properties.length===ELEMENT_OVERRIDE_PROPERTIES.length&&Object.keys(d.properties).length===ELEMENT_OVERRIDE_PROPERTIES.length&&ELEMENT_OVERRIDE_PROPERTIES.every((property,i)=>Object.hasOwn(d.properties,i)&&d.properties[i]===property);
 }

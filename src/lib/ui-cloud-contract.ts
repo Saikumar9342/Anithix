@@ -1,4 +1,5 @@
 import {PRODUCT_IDS,validateUiProducts,validateUiSnapshot,type UiProducts,type UiSnapshot,type UiProductId} from './ui-contract/ui-consumer.mjs';
+export const UI_ELEMENT_OVERRIDES_READY=process.env.NEXT_PUBLIC_ANITHIX_UI_ELEMENT_OVERRIDES_ENABLED==='1';
 export const UI_EXTENDED_POSITIONS_READY=process.env.NEXT_PUBLIC_ANITHIX_UI_EXTENDED_POSITIONS_ENABLED==='1';
 export const UI_ARRANGE_READY=process.env.NEXT_PUBLIC_ANITHIX_UI_ARRANGE_READY==='1';
 export const UI_POSITION_READY=process.env.NEXT_PUBLIC_ANITHIX_UI_POSITION_READY==='1';

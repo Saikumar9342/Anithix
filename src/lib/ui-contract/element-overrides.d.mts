@@ -1,0 +1,10 @@
+export const ELEMENT_OVERRIDE_REGISTRY_VERSION:'orbis-elements-v1';
+export const ELEMENT_OVERRIDE_PROPERTIES:readonly ['offsetX','offsetY','paddingX','paddingY','gap','radius','fontSize','fontWeight','minHeight','maxWidth','iconSize','borderWidth','surface'];
+export type ElementOverrideProperty=(typeof ELEMENT_OVERRIDE_PROPERTIES)[number];
+export type ElementOverrides=Partial<Record<ElementOverrideProperty,Record<string,string>>>;
+export const ELEMENT_OVERRIDE_ENUMS:Readonly<Record<ElementOverrideProperty,readonly string[]>>;
+export const ELEMENT_OVERRIDE_LAYER_KEYS:readonly string[];
+export const MAX_ELEMENT_OVERRIDE_ENTRIES:4000;
+export const MAX_ELEMENT_OVERRIDE_CHARS:262144;
+export function isElementLayerKey(key:unknown):boolean;
+export function validateElementOverrides(value:unknown):ElementOverrides;
