@@ -16,5 +16,5 @@ export const NATIVE_THUMB_SHAPES:readonly NativeThumbShape[];
 export const NATIVE_DEFAULT_PRODUCTS:NativeDesignProducts;
 export function validateNativeProduct(value:unknown):NativeDesignProduct;
 export function validateNativeProducts(value:unknown):NativeDesignProducts;
-export function validateNativeSnapshot(value:unknown,options?:{now?:number}):NativeDesignSnapshot;
+export function createNativeDesignDraft(baseRevision:number,products:unknown):Readonly<{schemaVersion:1;kind:"native-design-draft";baseRevision:number;products:NativeDesignProducts}>; export function validateNativeSnapshot(value:unknown,options?:{now?:number}):NativeDesignSnapshot;
 export function nativeNavMetrics(product:NativeDesignProduct,width:number,options?:{textScale?:number}):Readonly<{diameter:number;activeWidth:number;gap:number;outline:number;bridge:number;height:number;fallback:boolean;effectiveStyle:NativeNavStyle;showLabel:boolean}>;

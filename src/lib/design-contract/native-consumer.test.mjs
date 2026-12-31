@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
-import {NATIVE_DEFAULT_PRODUCTS,NATIVE_GEOMETRY_RANGES,validateNativeProduct,validateNativeSnapshot,validateNativeProducts,nativeNavMetrics} from './native-consumer.mjs';
+import {NATIVE_DEFAULT_PRODUCTS,NATIVE_GEOMETRY_RANGES,validateNativeProduct,validateNativeSnapshot,validateNativeProducts,nativeNavMetrics,createNativeDesignDraft} from './native-consumer.mjs';
 const p=NATIVE_DEFAULT_PRODUCTS.atom,snapshot={schemaVersion:1,revision:1,publishedAt:'2026-12-31T10:00:00.000Z',products:NATIVE_DEFAULT_PRODUCTS},now=Date.parse('2026-12-31T11:00:00.000Z');
 const fixtures=JSON.parse(readFileSync(new URL('./fixtures/native-design-v1.json',import.meta.url),'utf8'));
 test('canonical native defaults and alternate shapes match documented fixture',()=>{
@@ -34,4 +34,12 @@ test('native navigation metrics match Flutter dock/bar layout and text-scale thr
   const m=nativeNavMetrics(product,width);if(!m.fallback)assert(m.diameter>=44&&m.diameter<=m.height);
   assert(m.diameter*3+m.activeWidth+m.gap*3<=width-2*product.geometry.contentInsetPx+1e-6);
  }
+});
+
+test('canonical export uses same exact validated products and rejects invalid revision',()=>{
+ const exported=createNativeDesignDraft(1,fixtures.alternate.products);
+ assert.deepEqual(exported,{schemaVersion:1,kind:'native-design-draft',baseRevision:1,products:fixtures.alternate.products});
+ assert.equal(Object.isFrozen(exported),true);
+ for(const n of [-1,0.5,9007199254740992])assert.throws(()=>createNativeDesignDraft(n,NATIVE_DEFAULT_PRODUCTS));
+ assert.throws(()=>createNativeDesignDraft(0,{atom:{...p,navStyle:'unsupported'}}));
 });

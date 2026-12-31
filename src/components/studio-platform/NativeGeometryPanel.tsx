@@ -12,7 +12,7 @@ import {PREVIEW} from '@/lib/brand-manifest';
 import {listenBrandAuth} from '@/lib/firebase-brand-client';
 import {NATIVE_DESIGN_CLOUD_ENABLED} from '@/lib/native-design-cloud-contract';
 import {readNativeOwner,saveNativeDraft,publishNativeDesign} from '@/lib/firebase-native-design-client';
-import {NATIVE_DEFAULT_PRODUCTS,NATIVE_GEOMETRY_RANGES,NATIVE_NAV_STYLES,NATIVE_CARD_SHAPES,NATIVE_THUMB_SHAPES,nativeNavMetrics,validateNativeProducts,type NativeDesignProduct,type NativeDesignProducts,type NativeDesignSnapshot,type NativeGeometryKey} from '@/lib/design-contract/native-consumer.mjs';
+import {NATIVE_DEFAULT_PRODUCTS,NATIVE_GEOMETRY_RANGES,NATIVE_NAV_STYLES,NATIVE_CARD_SHAPES,NATIVE_THUMB_SHAPES,nativeNavMetrics,createNativeDesignDraft,validateNativeProducts,type NativeDesignProduct,type NativeDesignProducts,type NativeDesignSnapshot,type NativeGeometryKey} from '@/lib/design-contract/native-consumer.mjs';
 import {designCssTokens, type DesignProduct} from '@/lib/design-contract/design-consumer.mjs';
 import './native-geometry-panel.css';
 
@@ -28,7 +28,7 @@ const groups:ReadonlyArray<{title:string;keys:readonly NativeGeometryKey[]}>= [
 ];
 const options=(values:readonly string[])=>values.map(v=>({value:v,label:v.charAt(0).toUpperCase()+v.slice(1)}));
 function exportDraft(baseRevision:number,products:NativeDesignProducts){
- const blob=new Blob([JSON.stringify({schemaVersion:1,kind:'native-design-draft',baseRevision,products:validateNativeProducts(products)},null,2)+'\n'],{type:'application/json'});
+ const blob=new Blob([JSON.stringify(createNativeDesignDraft(baseRevision,products),null,2)+'\n'],{type:'application/json'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='atom-native-geometry-draft.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 const navs=[{label:'Home',icon:House},{label:'Projects',icon:FolderOpen},{label:'Content',icon:List},{label:'Profile',icon:UserRound}];

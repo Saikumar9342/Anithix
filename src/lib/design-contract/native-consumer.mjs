@@ -31,6 +31,10 @@ export function validateNativeProducts(value){
  if(!exact(value,NATIVE_PRODUCT_IDS))throw Error('Unsupported native product catalogue');
  return Object.freeze(Object.fromEntries(NATIVE_PRODUCT_IDS.map(id=>[id,validateNativeProduct(value[id])])));
 }
+export function createNativeDesignDraft(baseRevision,products){
+ if(!Number.isSafeInteger(baseRevision)||baseRevision<0)throw Error('Invalid native draft revision');
+ return Object.freeze({schemaVersion:1,kind:'native-design-draft',baseRevision,products:validateNativeProducts(products)});
+}
 export function validateNativeSnapshot(value,{now=Date.now()}={}){
  if(!exact(value,['schemaVersion','revision','publishedAt','products'])||value.schemaVersion!==1||!Number.isSafeInteger(value.revision)||value.revision<1||typeof value.publishedAt!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(value.publishedAt))throw Error('Invalid native snapshot');
  const ts=Date.parse(value.publishedAt),normalized=value.publishedAt.includes('.')?value.publishedAt:value.publishedAt.replace('Z','.000Z');
