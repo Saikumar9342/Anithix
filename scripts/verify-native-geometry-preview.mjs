@@ -17,7 +17,24 @@ try{
   await panel.getByRole('slider',{name:'Preview text scale',exact:true}).press('End');
   assert.equal(await specimen.getAttribute('data-effective-nav'),'bar');
   await panel.getByRole('slider',{name:'Preview text scale',exact:true}).press('Home');
-  if(width>=1024)assert.equal(await specimen.getAttribute('data-effective-nav'),'connected');
+  if(width>=1024){
+   assert.equal(await specimen.getAttribute('data-effective-nav'),'connected');
+   assert.equal(await specimen.locator('svg.native-bridges rect[data-lobe]').count(),4);
+   assert.equal(await specimen.locator('svg.native-bridges path[data-neck]').count(),3);
+   assert.equal(await specimen.evaluate(el=>getComputedStyle(el).getPropertyValue('--native-nav-bridge').trim()),'22px');
+   assert.equal(await specimen.evaluate(el=>getComputedStyle(el).getPropertyValue('--native-nav-gap').trim()),'6px');
+   await page.waitForFunction(()=>{const el=document.querySelector('.native-specimen[data-effective-nav=connected] .native-nav button[aria-pressed=true]');return el&&getComputedStyle(el).borderTopColor==='rgba(0, 0, 0, 0)'});
+   assert.equal(await specimen.getByRole('button',{name:'Specimen Projects',exact:true}).evaluate(el=>getComputedStyle(el).backgroundClip),'padding-box');
+   const neck=specimen.locator('svg.native-bridges path[data-neck]').first(),original=await neck.getAttribute('d');
+   assert(await neck.evaluate(el=>{const b=el.getBBox(),x=b.x+b.width/2,y=b.y+b.height/2;return el.isPointInFill(new DOMPoint(x,y-20))&&el.isPointInFill(new DOMPoint(x,y+20))&&!el.isPointInFill(new DOMPoint(x,y-23));}),'Default connector must match reference broad 70% waist');
+   await panel.getByRole('slider',{name:'Connector waist radius',exact:true}).press('Home');
+   assert.equal(await specimen.locator('svg.native-bridges path[data-neck]').count(),0);
+   assert.equal(await specimen.locator('svg.native-bridges rect[data-lobe]').count(),4);
+   await panel.getByRole('slider',{name:'Connector waist radius',exact:true}).press('ArrowRight');
+   assert.notEqual(await neck.getAttribute('d'),original);
+   await panel.getByRole('button',{name:'Reset geometry',exact:true}).click();
+   assert.equal(await neck.getAttribute('d'),original);
+  }
   assert.equal(await specimen.evaluate(el=>getComputedStyle(el).getPropertyValue('--anithix-primary').trim()),'#3448C5');
   await panel.getByRole('button',{name:'Specimen Content',exact:true}).click();
   assert.equal(await panel.getByRole('button',{name:'Specimen Content',exact:true}).getAttribute('aria-pressed'),'true');

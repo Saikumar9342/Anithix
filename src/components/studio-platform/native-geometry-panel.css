@@ -36,7 +36,7 @@
 .native-specimen .native-nav button[aria-pressed=true]{width:var(--native-nav-fit-active-width);color:var(--anithix-primary)!important}
 .native-specimen .native-nav button span{font-size:11px;font-weight:650;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .native-specimen .native-nav button svg{flex:none;width:min(19px,45%);height:auto}
-.native-specimen .native-bridges{position:absolute;z-index:0;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--anithix-primary);pointer-events:none;overflow:visible}
+.native-specimen[data-effective-nav=connected] .native-nav button{border-color:transparent!important;background-clip:padding-box!important}.native-specimen .native-bridges{position:absolute;z-index:0;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--anithix-primary);pointer-events:none;overflow:visible}
 .native-specimen[data-effective-nav=pill] .native-nav button{border-color:var(--anithix-border)!important}
 .native-specimen[data-effective-nav=pill] .native-nav button[aria-pressed=true]{background:var(--anithix-primary)!important;color:var(--anithix-primary-foreground)!important;border-color:var(--anithix-primary)!important}
 .native-specimen[data-effective-nav=bar] .native-nav{background:var(--anithix-surface);border:1px solid var(--anithix-border);border-radius:var(--native-card-radius)}

@@ -24,7 +24,7 @@ export function validateNativeProduct(value){
  return Object.freeze({geometry:Object.freeze(geometry),navStyle:value.navStyle,cardShape:value.cardShape,thumbShape:value.thumbShape,motionDurationMs:value.motionDurationMs});
 }
 export const NATIVE_DEFAULT_PRODUCTS=Object.freeze({atom:validateNativeProduct({
- geometry:{cardRadiusPx:24,nestedRadiusPx:12,buttonRadiusPx:28,fieldRadiusPx:16,iconRadiusPx:999,navHeightPx:60,navButtonDiameterPx:52,navActiveWidthPx:116,navOutlinePx:4,navBridgePx:12,navGapPx:0,contentInsetPx:16,sectionGapPx:16,rowGapPx:8},
+ geometry:{cardRadiusPx:24,nestedRadiusPx:12,buttonRadiusPx:28,fieldRadiusPx:16,iconRadiusPx:999,navHeightPx:64,navButtonDiameterPx:60,navActiveWidthPx:126,navOutlinePx:4,navBridgePx:22,navGapPx:6,contentInsetPx:16,sectionGapPx:16,rowGapPx:8},
  navStyle:'connected',cardShape:'rounded',thumbShape:'rounded',motionDurationMs:220,
 })});
 export function validateNativeProducts(value){

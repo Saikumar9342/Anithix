@@ -18,7 +18,7 @@ import './native-geometry-panel.css';
 
 const labels:Record<NativeGeometryKey,string>={
  cardRadiusPx:'Card corners',nestedRadiusPx:'Nested surface corners',buttonRadiusPx:'Button corners',fieldRadiusPx:'Field corners',iconRadiusPx:'Icon shape radius',
- navHeightPx:'Dock height',navButtonDiameterPx:'Nav button diameter',navActiveWidthPx:'Selected pill width',navOutlinePx:'Nav outline thickness',navBridgePx:'Connector bridge depth',navGapPx:'Nav gap',
+ navHeightPx:'Dock height',navButtonDiameterPx:'Nav button diameter',navActiveWidthPx:'Selected pill width',navOutlinePx:'Nav outline thickness',navBridgePx:'Connector waist radius',navGapPx:'Nav gap',
  contentInsetPx:'Screen inset',sectionGapPx:'Section spacing',rowGapPx:'Row spacing',
 };
 const groups:ReadonlyArray<{title:string;keys:readonly NativeGeometryKey[]}>= [
@@ -37,7 +37,8 @@ function NativeSpecimen({product,appearance,textScale}:{product:NativeDesignProd
  useEffect(()=>{const el=ref.current;if(!el)return;const observe=new ResizeObserver(entries=>{const actual=entries[0]?.contentRect.width;if(actual)setWidth(actual)});observe.observe(el);return()=>observe.disconnect()},[]);
  const g=product.geometry,m=nativeNavMetrics(product,width,{textScale});
  const widths=navs.map(n=>n.label===tab?m.activeWidth:m.diameter),dockWidth=widths.reduce((a,b)=>a+b,0)+3*m.gap;
- const y=m.diameter/2,half=Math.min(m.bridge/2,y*.65),edge=y*.70;
+ const y=m.diameter/2,half=Math.min(m.bridge,y*.72),edge=y*.80;
+ const lobes=widths.map((w,i)=>({x:widths.slice(0,i).reduce((sum,v)=>sum+v,0)+i*m.gap,width:w}));
  const bridges=widths.slice(0,-1).map((_,i)=>{
   const boundary=widths.slice(0,i+1).reduce((total,w)=>total+w,0)+i*m.gap;const a=boundary-y*.42,b=boundary+m.gap+y*.42,mid=(a+b)/2;
   const d=['M',a,y-edge,'C',a+y*.32,y-half,mid-y*.12,y-half,mid,y-half,'C',mid+y*.12,y-half,b-y*.32,y-half,b,y-edge,'L',b,y+edge,'C',b-y*.32,y+half,mid+y*.12,y+half,mid,y+half,'C',mid-y*.12,y+half,a+y*.32,y+half,a,y+edge,'Z'].join(' ');
@@ -58,7 +59,7 @@ function NativeSpecimen({product,appearance,textScale}:{product:NativeDesignProd
    <section className="native-group"><header><strong>{tab==='Projects'?'All projects':tab==='Profile'?'Settings':'Workspace'}</strong><span>Sample</span></header><div className="native-row"><span className="native-thumb"><FolderOpen size={20}/></span><span><b>Portfolio</b><small>Illustrative preview</small></span><ArrowUpRight size={14}/></div>
    <label className="native-field-label" htmlFor="native-example-field">Example field</label><input className="native-field" id="native-example-field" placeholder="Type a title"/><button className="native-action" type="button">Primary action</button></section>
   </div>
-  <nav aria-label="Specimen navigation" className="native-nav">{m.effectiveStyle==='connected'&&m.bridge>0&&<svg className="native-bridges" width={dockWidth} height={m.diameter} viewBox={'0 0 '+dockWidth+' '+m.diameter} aria-hidden="true">{bridges.map((d,i)=><path key={i} d={d} fill="currentColor"/>)}</svg>}{navs.map(({label,icon:Icon})=><button type="button" key={label} aria-label={'Specimen '+label} aria-pressed={tab===label} onClick={()=>setTab(label)}><Icon size={19} aria-hidden="true"/>{(m.fallback||tab===label&&m.showLabel)&&<span>{label}</span>}</button>)}</nav>
+  <nav aria-label="Specimen navigation" className="native-nav">{m.effectiveStyle==='connected'&&<svg className="native-bridges" width={dockWidth} height={m.diameter} viewBox={'0 0 '+dockWidth+' '+m.diameter} aria-hidden="true"><g fill="currentColor">{m.bridge>0&&bridges.map((d,i)=><path key={'neck-'+i} data-neck d={d}/>)}{lobes.map((l,i)=><rect key={'lobe-'+i} data-lobe x={l.x} y={0} width={l.width} height={m.diameter} rx={y}/>)}</g></svg>}{navs.map(({label,icon:Icon})=><button type="button" key={label} aria-label={'Specimen '+label} aria-pressed={tab===label} onClick={()=>setTab(label)}><Icon size={19} aria-hidden="true"/>{(m.fallback||tab===label&&m.showLabel)&&<span>{label}</span>}</button>)}</nav>
  </div>;
 }
 export function NativeGeometryPanel({appearance}:{appearance:DesignProduct}){

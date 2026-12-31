@@ -23,7 +23,7 @@ test('every geometry field has inclusive integer bounds, all outputs immutable',
 });
 test('native navigation metrics match Flutter dock/bar layout and text-scale thresholds',()=>{
  const base=nativeNavMetrics(p,390);
- assert.deepEqual(base,{diameter:52,activeWidth:116,gap:0,outline:4,bridge:12,height:60,fallback:false,effectiveStyle:'connected',showLabel:true});
+ assert.deepEqual(base,{diameter:60,activeWidth:126,gap:6,outline:4,bridge:22,height:64,fallback:false,effectiveStyle:'connected',showLabel:true});
  const wide=nativeNavMetrics(fixtures.alternate.products.atom,390);
  assert.equal(wide.effectiveStyle,'pill');assert.equal(wide.outline,1);assert.equal(wide.activeWidth,130);assert.equal(wide.diameter,56);assert.equal(wide.gap,4);
  assert.equal(nativeNavMetrics(p,200).effectiveStyle,'bar');
