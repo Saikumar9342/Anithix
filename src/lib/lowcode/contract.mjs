@@ -31,11 +31,11 @@ export function validate(d,m=manifest){
     obj(p,["id","name","gap","fields","blocks","workflows"]);
     if(!id(p.id)||!str(p.name,60)||!p.name||![8,12,16,20,24,32].includes(p.gap)||!arr(p.fields,20)||!arr(p.blocks,60)||!arr(p.workflows,10)||!unique(p.fields)||!unique(p.blocks)||!unique(p.workflows))fail("Invalid screen");
     const fields=new Set(p.fields.map(f=>f.id)), workflows=new Set(p.workflows.map(w=>w.id));
-    for(const f of p.fields){obj(f,["id","label","required","min","max"]);if(!id(f.id)||!str(f.label,100)||typeof f.required!=="boolean"||!Number.isInteger(f.min)||!Number.isInteger(f.max)||f.min<0||f.max>500||f.min>f.max)fail("Invalid field")}
+    for(const f of p.fields){obj(f,["id","label","required","min","max"]);if(!id(f.id)||!str(f.label,100)||typeof f.required!=="boolean"||!Number.isInteger(f.min)||!Number.isInteger(f.max)||f.min<0||f.max>100||f.min>f.max)fail("Invalid field")}
     for(const b of p.blocks){
       obj(b,["id","type","title","span","detail","binding","condition","target"]);
       if(!id(b.id)||!types.includes(b.type)||!str(b.title,100)||!str(b.detail,200)||!spans.includes(b.span))fail("Invalid block");
-      checkCond(b.condition,fields);
+      checkCond(b.condition,fields);if(b.type==="input"&&b.condition!==null)fail("Conditional inputs are not supported");
       if(["metric","table"].includes(b.type)){obj(b.binding,["query","fields"]);if(!own(m.queries,b.binding.query)||!arr(b.binding.fields,4)||!b.binding.fields.length||new Set(b.binding.fields).size!==b.binding.fields.length)fail("Unknown query");const q=m.queries[b.binding.query];if(!b.binding.fields.every(k=>(b.type==="metric"?q.metrics:q.fields).includes(k)))fail("Unknown projected field")}
       else if(b.binding!==null)fail("Unexpected binding");
       if(b.type==="input"?!fields.has(b.target):b.type==="button"?!workflows.has(b.target):b.target!=="")fail("Invalid target");
@@ -43,13 +43,19 @@ export function validate(d,m=manifest){
     for(const w of p.workflows){
       obj(w,["id","entry","steps"]);if(!id(w.id)||!arr(w.steps,12)||!w.steps.length||!unique(w.steps))fail("Invalid workflow");
       const map=new Map(w.steps.map(s=>[s.id,s]));if(!map.has(w.entry))fail("Missing workflow entry");
-      for(const s of w.steps){obj(s,["id","type","arg","next","condition","otherwise"]);if(!id(s.id)||!stepTypes.includes(s.type)||!str(s.arg,120)||!(s.next===null||map.has(s.next))||!(s.otherwise===null||map.has(s.otherwise)))fail("Invalid step");checkCond(s.condition,fields);if(s.condition===null&&s.otherwise!==null)fail("Unexpected branch");if(s.type==="refresh"?!own(m.queries,s.arg):s.type==="navigate"?!pages.has(s.arg):s.type==="validate"?s.arg!=="":false)fail("Forbidden action");}
+      for(const s of w.steps){obj(s,["id","type","arg","next","condition","otherwise"]);if(!id(s.id)||!stepTypes.includes(s.type)||!str(s.arg,120)||!(s.next===null||map.has(s.next))||!(s.otherwise===null||map.has(s.otherwise)))fail("Invalid step");checkCond(s.condition,fields);if(s.type==="navigate"&&(s.next!==null||s.otherwise!==null))fail("Navigation must be terminal");if(s.condition===null&&s.otherwise!==null)fail("Unexpected branch");if(s.type==="refresh"?!own(m.queries,s.arg):s.type==="navigate"?!pages.has(s.arg):s.type==="validate"?s.arg!=="":false)fail("Forbidden action");}
       const active=new Set(),done=new Set();function visit(k){if(k===null)return;if(active.has(k))fail("Circular workflow");if(done.has(k))return;active.add(k);const s=map.get(k);visit(s.next);visit(s.otherwise);active.delete(k);done.add(k)}visit(w.entry);if(done.size!==map.size)fail("Unreachable step");
     }
   }
-  return structuredClone(d)
+  if(new TextEncoder().encode(JSON.stringify(d)).length>65536)fail("Definition too large");return structuredClone(d)
 }
-export function parse(source,m=manifest){if(typeof source!=="string"||source.length>65536)fail("Definition too large");return validate(JSON.parse(source),m)}
+export function parse(source,m=manifest){if(typeof source!=="string"||new TextEncoder().encode(source).length>65536)fail("Definition too large");return validate(JSON.parse(source),m)}
 export function serialize(d,m=manifest){return JSON.stringify(validate(d,m),null,2)}
 export const conditionMet=(condition,values)=>!condition||(condition.op==="equals"?values[condition.field]===condition.value:values[condition.field]!==condition.value);
 export function validateForm(fields,values){const errors={};for(const f of fields){const val=Object.hasOwn(values,f.id)?values[f.id]:"";if(typeof val!=="string"||val.length>f.max||((f.required||val.length>0)&&val.trim().length<Math.max(f.min,f.required?1:0)))errors[f.id]="Enter "+f.label+" ("+f.min+"–"+f.max+" characters)."}return errors}
+export const MAX_DEFINITION_BYTES=65536;
+const encoder=new TextEncoder();
+function canonical(v){if(Array.isArray(v))return v.map(canonical);if(v&&typeof v==="object")return Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])]));return v;}
+export function canonicalDefinition(d,m=manifest){const text=JSON.stringify(canonical(validate(d,m)));if(encoder.encode(text).length>MAX_DEFINITION_BYTES)fail("Definition too large");return text}
+export async function definitionHash(d){const bytes=encoder.encode(canonicalDefinition(d));const hash=await crypto.subtle.digest("SHA-256",bytes);return Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,"0")).join("")}
+export async function capabilityHash(){const hash=await crypto.subtle.digest("SHA-256",encoder.encode(JSON.stringify(canonical(manifest))));return Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,"0")).join("")}

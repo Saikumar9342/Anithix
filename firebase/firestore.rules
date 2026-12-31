@@ -267,6 +267,8 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/designPublished/current).data==request.resource.data;
       allow update,delete: if false;
     }
+    // Low-code author text and immutable revisions are server-only, never public/direct-client writable.
+    match /lowcodeOwners/{owner}/{document=**} { allow read, write: if false; }
     match /{document=**} { allow read, write: if false; }
   }
 }
