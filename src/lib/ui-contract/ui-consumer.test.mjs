@@ -16,3 +16,34 @@ test('position field is separately activated and accepts only bounded even pixel
 
 import {assertArrangementUiAllowed} from "./ui-consumer.mjs";
 test("arrangement publication is independently gated",()=>{assert.equal(assertArrangementUiAllowed({},false),true);for(const p of [{dashboardSectionOrder:"210"},{dashboardActivityOrder:"3210"}]){assert.throws(()=>assertArrangementUiAllowed(p,false));assert.equal(assertArrangementUiAllowed(p,true),true)}});
+
+import {EXTENDED_POSITION_FIELDS,UI_EXTENDED_POSITION_ENUMS,hasExtendedPositionUiOptions,assertExtendedPositionUiAllowed,withoutExtendedPositionUiOptions} from './ui-consumer.mjs';
+test('extended position fields are optional schema 1 string enums, ordered and independently activated',()=>{
+ assert.deepEqual(EXTENDED_POSITION_FIELDS,['quickFindOffset','newDraftOffset','deskActionsOffset','postsActionsOffset','calendarToolbarOffset']);
+ assert.deepEqual(Object.keys(UI_EXTENDED_POSITION_ENUMS),EXTENDED_POSITION_FIELDS);
+ assert.equal(hasExtendedPositionUiOptions({sidebarToggleOffset:'48',navigation:'top'}),false);
+ assert.equal(assertExtendedPositionUiAllowed({},false),true);
+ const all={};
+ for(const [i,field] of EXTENDED_POSITION_FIELDS.entries()){
+  const max=i<2?16:24;
+  assert.deepEqual(UI_EXTENDED_POSITION_ENUMS[field],Array.from({length:max/2+1},(_,j)=>String(j*2)));
+  for(const value of UI_EXTENDED_POSITION_ENUMS[field]){
+   const product={[field]:value};
+   assert.deepEqual(validateUiProduct(product),product);
+   assert(hasExtendedPositionUiOptions(product));
+   assert.throws(()=>assertExtendedPositionUiAllowed(product,false));
+   assert.equal(assertExtendedPositionUiAllowed(product,true),true);
+   assert.deepEqual(withoutExtendedPositionUiOptions(product),{});
+   for(const productId of PRODUCT_IDS.filter(id=>id!=='orbis'))assert.throws(()=>validateUiProducts({[productId]:product}));
+  }
+  for(const bad of [-2,0,2,16,24,null,false,'-2','1','03','2.0',' 2','2 ','2px','calc(2px)',String(max+2),'9999'])assert.throws(()=>validateUiProduct({[field]:bad}));
+  all[field]=String(max);
+ }
+ const snapshot={...v,products:{orbis:{navigation:'mega',...all}}};
+ assert.deepEqual(validateUiSnapshot(snapshot),snapshot);
+ assert.deepEqual(validateUiSnapshot(v),v);
+ assert.deepEqual(withoutExtendedPositionUiOptions(snapshot.products.orbis),{navigation:'mega'});
+ assert.throws(()=>withoutExtendedPositionUiOptions({quickFindOffset:'bogus'}));
+ assert.throws(()=>assertExtendedPositionUiAllowed({calendarToolbarOffset:'24px'},true));
+ assert.equal(assertPositionUiAllowed(all,false),true);
+});

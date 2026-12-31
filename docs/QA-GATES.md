@@ -26,3 +26,9 @@ Set CHROMIUM_PATH before running npm test to include the isolated browser crypto
 The separate emulator instructions are in firebase/README.md. They require Firebase CLI and rules-unit-testing tools and use the dedicated local demo project. Never run these tests against live Firebase. The npm quality gate does not claim to verify deployed Firestore rules. Execute these tests as a separate release prerequisite before changing rules or declaring the production freeze.
 
 The CI workflow validates a normal build on Windows and Linux and the mock browser workflow on Linux. It does not deploy anything.
+
+## Extended desktop positions (separate activation)
+
+The optional five-field Orbis position contract retains schema version 1. The production activation flag NEXT_PUBLIC_ANITHIX_UI_EXTENDED_POSITIONS_ENABLED is off by default; enable it only after coordinated Orbis adapter and reviewed Firestore rule publication. Studio mock mode permits synthetic verification without cloud writes.
+
+For the local synthetic browser fixture also set NEXT_PUBLIC_ANITHIX_ORBIS_EMBED_READY=1 and NEXT_PUBLIC_ANITHIX_UI_EXTENDED_POSITIONS_ENABLED=1. Run npm run test:positions against the loopback preview. The fixture intercepts the exact Orbis iframe URL and blocks all other external requests. It checks legacy adapters, malformed/stale capability and acknowledgement messages, selected mounted layers, all bounded fields, mobile fallback, reconnect, and explicit save/review simulation. The older READY and APPLIED envelopes are unchanged. Production flags and rules are not activated by this test.

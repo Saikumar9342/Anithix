@@ -1,3 +1,0 @@
-'use client';
-import {usePathname} from 'next/navigation';import {Preloader} from '@/components/layout/Preloader';import {CosmicBackground} from '@/components/layout/CosmicBackground';import {CustomCursor} from '@/components/layout/CustomCursor';import {ScrollProgress} from '@/components/layout/ScrollProgress';import {WarpToTop} from '@/components/layout/WarpToTop';
-export function LegacyChrome(){const path=usePathname();if(path==='/'||path==='/products'||path?.startsWith('/products/')||path?.startsWith('/admin/'))return null;return <><CustomCursor/><ScrollProgress/><CosmicBackground/><Preloader/><WarpToTop/></>}

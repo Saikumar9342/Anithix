@@ -27,6 +27,9 @@ jobs:
       NEXT_PUBLIC_ANITHIX_SITE_MODE: studio
       NEXT_PUBLIC_ANITHIX_BRAND_PREVIEW: '1'
       NEXT_PUBLIC_ANITHIX_BRAND_CLOUD: '0'
+      NEXT_PUBLIC_ANITHIX_UI_CLOUD: '0'
+      NEXT_PUBLIC_ANITHIX_ORBIS_EMBED_READY: '1'
+      NEXT_PUBLIC_ANITHIX_UI_EXTENDED_POSITIONS_ENABLED: '1'
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -38,7 +41,8 @@ jobs:
       - name: Verify responsive mock Studio
         shell: bash
         run: |
-          npm run dev -- --hostname 127.0.0.1 --port 4267 > studio-preview.log 2>&1 &
+          npm run build
+          npm run start -- --hostname 127.0.0.1 --port 4267 > studio-preview.log 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
           for ((attempt=0; attempt<45; attempt++)); do
@@ -46,4 +50,5 @@ jobs:
             sleep 2
           done
           npm run test:browser
+          npm run test:positions
           CHROMIUM_PATH="$(node -e 'console.log(require("playwright").chromium.executablePath())')" npm test

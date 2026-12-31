@@ -3,7 +3,7 @@ import {before,after,test} from 'node:test';
 import assert from 'node:assert/strict';
 import {initializeTestEnvironment,assertSucceeds,assertFails} from '@firebase/rules-unit-testing';
 import {doc,getDoc,setDoc,updateDoc,deleteDoc,serverTimestamp,writeBatch,collection,getDocs} from 'firebase/firestore';
-import {PRODUCT_IDS,UI_ENUMS,UI_BASE_ENUMS,UI_EXTRA_ENUMS,UI_NEXT_ENUMS} from '../src/lib/ui-contract/ui-consumer.mjs';
+import {PRODUCT_IDS,UI_ENUMS,UI_BASE_ENUMS,UI_EXTRA_ENUMS,UI_NEXT_ENUMS,UI_EXTENDED_POSITION_ENUMS} from '../src/lib/ui-contract/ui-consumer.mjs';
 const ids=PRODUCT_IDS,empty=()=>Object.fromEntries(ids.map(id=>[id,{}])),all={...empty(),orbis:Object.fromEntries(Object.entries(UI_ENUMS).map(([k,v])=>[k,v.at(-1)]))};
 const legacy={...empty(),orbis:Object.fromEntries(Object.entries(UI_BASE_ENUMS).map(([k,v])=>[k,v.at(0)]))};
 const draft=(baseRevision=0,products=all)=>({baseRevision,products,schemaVersion:1,updatedAt:serverTimestamp()});
@@ -20,3 +20,25 @@ test('atomic explicit publish, immutable history and stale writers',async()=>{aw
 test('rollback creates new revision without mutating history or brand collection',async()=>{await assertSucceeds(save(2,legacy));await assertSucceeds(publish(owner,snap(3,'v3',legacy)));assert.deepEqual((await getDoc(doc(anon,'uiPublished/current'))).data().products,legacy);assert.deepEqual((await getDoc(doc(owner,'uiVersions/v1'))).data().products,legacy);assert.equal((await getDoc(doc(owner,'uiVersions/v1'))).data().revision,1);assert.equal((await getDoc(doc(owner,'uiVersions/v2'))).data().revision,2);assert.equal((await getDoc(doc(anon,'brandPublished/current'))).exists(),false)});
 
 test("real dashboard arrangement accepts exact finite permutations, owner-only and Orbis-only",async()=>{for(const k of ["dashboardSectionOrder","dashboardActivityOrder"])for(const v of UI_ENUMS[k])await assertSucceeds(stage(owner,"orbis",3,{[k]:v}));for(const p of [{dashboardSectionOrder:"000"},{dashboardSectionOrder:210},{dashboardSectionOrder:"0123"},{dashboardActivityOrder:"4444"},{dashboardActivityOrder:"032"},{dashboardActivityOrder:"<script>"},{dashboardActivityOrder:null}])await assertFails(stage(owner,"orbis",3,p));await assertFails(stage(other,"orbis",3,{dashboardSectionOrder:"210"}));await assertFails(stage(anon,"orbis",3,{dashboardActivityOrder:"3210"}));await assertFails(stage(owner,"atom",3,{dashboardSectionOrder:"210"}));await assertFails(getDoc(doc(anon,"uiDraftStage/owner/products/orbis")));});
+
+test('extended Orbis-only desktop spacing accepts exact even strings, publishes reviewed draft atomically and preserves previous schema 1 revisions',async()=>{
+ const positions=Object.fromEntries(Object.entries(UI_EXTENDED_POSITION_ENUMS).map(([field,values])=>[field,values.at(-1)]));
+ for(const [field,values] of Object.entries(UI_EXTENDED_POSITION_ENUMS)){
+  for(const value of values)await assertSucceeds(stage(owner,'orbis',3,{[field]:value}));
+  for(const bad of [0,2,-2,null,false,'-2','1','03','2px',' 2',String(Number(values.at(-1))+2),'script'])await assertFails(stage(owner,'orbis',3,{[field]:bad}));
+  await assertFails(stage(owner,'atom',3,{[field]:'0'}));
+ }
+ await assertFails(stage(other,'orbis',3,{quickFindOffset:'2'}));
+ await assertFails(stage(unverified,'orbis',3,{quickFindOffset:'2'}));
+ const p={...empty(),orbis:{...legacy.orbis,...positions}};
+ await assertSucceeds(save(3,p));
+ await assertFails(setDoc(doc(owner,'uiPublished/current'),snap(4,'v4',p)));
+ await assertFails(publish(owner,snap(4,'bad-positions',{...p,orbis:{...p.orbis,quickFindOffset:'0'}})));
+ await assertSucceeds(publish(owner,snap(4,'v4',p)));
+ assert.deepEqual((await getDoc(doc(anon,'uiPublished/current'))).data().products,p);
+ assert.deepEqual((await getDoc(doc(owner,'uiVersions/v3'))).data().products,legacy);
+ await assertSucceeds(save(4,legacy));
+ await assertSucceeds(publish(owner,snap(5,'v5',legacy)));
+ assert.deepEqual((await getDoc(doc(anon,'uiPublished/current'))).data().products,legacy);
+ assert.deepEqual((await getDoc(doc(owner,'uiVersions/v4'))).data().products,p);
+});

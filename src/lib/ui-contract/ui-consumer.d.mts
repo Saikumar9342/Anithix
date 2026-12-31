@@ -9,6 +9,11 @@ export const UI_ENUMS: {
  readonly loadingStyle: readonly ['skeleton','spinner','pulse','shimmer','dots','bar','ring','static'];
  readonly dashboardSectionOrder:readonly string[]; readonly dashboardActivityOrder:readonly string[];
  readonly sidebarToggleOffset: readonly ['0','2','4','6','8','10','12','14','16','18','20','22','24','26','28','30','32','34','36','38','40','42','44','46','48'];
+ readonly quickFindOffset: readonly ['0','2','4','6','8','10','12','14','16'];
+ readonly newDraftOffset: readonly ['0','2','4','6','8','10','12','14','16'];
+ readonly deskActionsOffset: readonly ['0','2','4','6','8','10','12','14','16','18','20','22','24'];
+ readonly postsActionsOffset: readonly ['0','2','4','6','8','10','12','14','16','18','20','22','24'];
+ readonly calendarToolbarOffset: readonly ['0','2','4','6','8','10','12','14','16','18','20','22','24'];
 };
 export type UiProductId=(typeof PRODUCT_IDS)[number];
 export type UiField=keyof typeof UI_ENUMS;
@@ -20,7 +25,7 @@ export function validateUiProduct(v:unknown):UiProduct;
 export function validateUiProducts(v:unknown):UiProducts;
 export function validateUiSnapshot(v:unknown):UiSnapshot;
 
-export const UI_BASE_ENUMS: Readonly<Record<Exclude<UiField,'sidebarToggleOffset'|'dashboardSectionOrder'|'dashboardActivityOrder'>,readonly string[]>>;
+export const UI_BASE_ENUMS: Readonly<Record<Exclude<UiField,'sidebarToggleOffset'|'dashboardSectionOrder'|'dashboardActivityOrder'|ExtendedPositionField>,readonly string[]>>;
 export const UI_POSITION_ENUMS:Readonly<{sidebarToggleOffset:readonly string[]}>;
 export function assertPositionUiAllowed(product:unknown,enabled:boolean):true;
 export const UI_EXTRA_ENUMS: Readonly<Partial<Record<UiField,readonly string[]>>>;
@@ -35,3 +40,10 @@ export function hasNextUiOptions(product:unknown):boolean;
 export function assertNextUiAllowed(product:unknown,enabled:boolean):true;
 
 export function assertArrangementUiAllowed(product:unknown,enabled:boolean):true;
+
+export const EXTENDED_POSITION_FIELDS: readonly ['quickFindOffset','newDraftOffset','deskActionsOffset','postsActionsOffset','calendarToolbarOffset'];
+export type ExtendedPositionField=(typeof EXTENDED_POSITION_FIELDS)[number];
+export const UI_EXTENDED_POSITION_ENUMS:Readonly<Pick<typeof UI_ENUMS,ExtendedPositionField>>;
+export function hasExtendedPositionUiOptions(product:unknown):boolean;
+export function assertExtendedPositionUiAllowed(product:unknown,enabled:boolean):true;
+export function withoutExtendedPositionUiOptions(product:unknown):UiProduct;

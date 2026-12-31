@@ -1,4 +1,4 @@
-import {validateUiProduct} from '../ui-contract/ui-consumer.mjs';
+import {EXTENDED_POSITION_FIELDS,validateUiProduct} from '../ui-contract/ui-consumer.mjs';
 export const ORBIS_ORIGIN='https://orbis.anithix.com';
 export const STUDIO_ORIGIN='https://studio.anithix.com';
 export const BRIDGE_VERSION=1;
@@ -20,4 +20,13 @@ export function readPreviewEvent(event,frameWindow,nonce,pendingRequest){
  if(d.type==='ANITHIX_UI_PREVIEW_READY'&&exact(d,base))return 'ready';
  if(d.type==='ANITHIX_UI_PREVIEW_APPLIED'&&exact(d,[...base,'requestId'])&&requestOk(d.requestId)&&d.requestId===pendingRequest)return 'applied';
  return null;
+}
+
+/** Exact optional capability advertisement; caller must require an acknowledged, active session. */
+export const EXTENDED_POSITIONS_CAPABILITY='ANITHIX_UI_PREVIEW_EXTENDED_POSITIONS';
+export function readExtendedPositionsCapability(event,frameWindow,nonce){
+ if(!frameWindow||!nonceOk(nonce)||event?.origin!==ORBIS_ORIGIN||event.source!==frameWindow)return false;
+ const d=event.data;
+ if(!exact(d,[...base,'fields'])||d.type!==EXTENDED_POSITIONS_CAPABILITY||d.schemaVersion!==BRIDGE_VERSION||d.nonce!==nonce||d.productId!==PRODUCT)return false;
+ return Array.isArray(d.fields)&&d.fields.length===EXTENDED_POSITION_FIELDS.length&&Object.keys(d.fields).length===EXTENDED_POSITION_FIELDS.length&&EXTENDED_POSITION_FIELDS.every((field,i)=>Object.hasOwn(d.fields,i)&&d.fields[i]===field);
 }

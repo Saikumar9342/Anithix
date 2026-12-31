@@ -17,18 +17,18 @@
 .studio-halo .workspace-secondary{background:var(--halo-bg)!important}
 @media(min-width:1200px){
  .studio-halo.studio-unified{display:grid;grid-template-columns:204px minmax(0,1fr);align-items:start;min-height:100dvh;background:var(--halo-bg)!important}
- .studio-halo .workspace-titlebar{grid-column:1;grid-row:1;position:sticky;top:0;min-height:100dvh;height:100dvh;display:flex;flex-direction:column;align-items:stretch;gap:16px;padding:18px 12px;border:0;border-right:1px solid var(--halo-divider)!important;backdrop-filter:none;margin:0;overflow:visible}
+ .studio-halo .workspace-titlebar{grid-column:1;grid-row:1;position:sticky;top:0;min-height:100dvh;height:100dvh;display:flex;flex-direction:column;align-items:stretch;gap:16px;border:0;border-right:1px solid var(--halo-divider)!important;backdrop-filter:none;margin:0;overflow:visible}
  .studio-halo .workspace-wordmark{padding:4px 4px 16px;border-bottom:1px solid var(--halo-divider);gap:9px}
  .studio-halo .workspace-wordmark .workspace-mark{width:37px;height:37px;flex:none}
  .studio-halo .workspace-wordmark b{font-size:1.45rem}
  .studio-halo .workspace-context{order:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-content:start;min-width:0}
- .studio-halo .workspace-product{grid-column:1/-1;width:100%;min-width:0;max-width:none!important;padding:6px!important;gap:6px;min-height:43px;border-radius:9px}
+ .studio-halo .workspace-product{grid-column:1/-1;width:100%;max-width:none!important;padding:6px!important;gap:6px;min-height:43px;border-radius:9px}
  .studio-halo .workspace-product select{width:100%;flex:1;min-width:0;font-size:12px;padding:7px 3px!important}
- .studio-halo .workspace-theme-switch{grid-column:1/-1;justify-content:flex-start;min-height:40px;padding:8px 10px}.studio-halo .workspace-theme-switch>span{display:inline}
- .studio-halo .workspace-security{display:flex!important;font-size:11px;padding-left:5px;min-height:27px;align-items:center}
- .studio-halo .workspace-help{justify-self:end}.studio-halo .workspace-help summary{width:30px;height:30px;display:grid}.studio-halo .workspace-help p{left:0;right:auto;top:35px;z-index:100}
- .studio-halo .workspace-tabs{order:2;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;height:auto;gap:4px;padding:9px 0 0;border-top:1px solid var(--halo-divider);overflow:visible}
- .studio-halo .workspace-tabs button{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:10px;min-width:0;min-height:44px;border:0;border-radius:9px;padding:10px 11px;font-size:13px}
+ .studio-halo .workspace-theme-switch{grid-column:1/-1;min-height:40px;padding:8px 10px}.studio-halo .workspace-theme-switch>span{display:inline}
+ .studio-halo .workspace-security{display:flex!important;font-size:11px;padding-left:5px;align-items:center}
+ .studio-halo .workspace-help{justify-self:end}.studio-halo .workspace-help summary{width:30px;height:30px;display:grid}.studio-halo .workspace-help p{z-index:100}
+ .studio-halo .workspace-tabs{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;height:auto;gap:4px;padding:9px 0 0;border-top:1px solid var(--halo-divider);overflow:visible}
+ .studio-halo .workspace-tabs button{display:flex;flex-direction:row;align-items:center;gap:10px;min-width:0;min-height:44px;border:0;border-radius:9px;padding:10px 11px;font-size:13px}
  .studio-halo .workspace-tabs button[aria-selected=true]{box-shadow:0 1px 3px #0000000d!important;font-weight:650}.studio-halo .workspace-tabs button[aria-selected=true]::after{display:none}
  .studio-halo .workspace-tabs button:hover:not(:disabled){background:var(--halo-control)!important}
  .studio-halo .workspace-main{grid-column:2;grid-row:1;min-width:0;max-width:none!important;width:100%;padding:0!important}

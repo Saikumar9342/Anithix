@@ -7,3 +7,6 @@ export type PreviewMessage={type:'ANITHIX_UI_PREVIEW_CONFIG';schemaVersion:1;non
 export function previewUrl(nonce:string):string;
 export function buildPreviewConfig(nonce:string,requestId:number,mode:PreviewMode,settings:unknown):PreviewMessage;
 export function readPreviewEvent(event:Pick<MessageEvent,'origin'|'source'|'data'>,frameWindow:Window|null,nonce:string,pendingRequest:number|null):'ready'|'applied'|null;
+
+export const EXTENDED_POSITIONS_CAPABILITY:'ANITHIX_UI_PREVIEW_EXTENDED_POSITIONS';
+export function readExtendedPositionsCapability(event:Pick<MessageEvent,'origin'|'source'|'data'>,frameWindow:Window|null,nonce:string):boolean;

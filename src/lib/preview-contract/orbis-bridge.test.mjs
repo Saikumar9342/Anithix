@@ -9,3 +9,21 @@ test('fixed real preview route and strictly validated nonce',()=>{assert.equal(p
 test('only known safe config leaves the Studio; published view clears the draft',()=>{assert.deepEqual(buildPreviewConfig(nonce,1,'draft',{navigation:'mega',cardStyle:'glass'}),{type:'ANITHIX_UI_PREVIEW_CONFIG',schemaVersion:1,nonce,productId:'orbis',requestId:1,mode:'draft',config:{navigation:'mega',cardStyle:'glass'}});assert.equal(buildPreviewConfig(nonce,2,'published',{token:'never sent'}).config,null);for(const bad of [{token:'secret'},{navigation:'javascript:evil'},{css:'*{}'},{navigation:'fake'}])assert.throws(()=>buildPreviewConfig(nonce,1,'draft',bad));for(const bad of [0,1.5,NaN,-1,9007199254740992])assert.throws(()=>buildPreviewConfig(nonce,bad,'draft',{}));});
 test('strict origin, exact window source, nonce, schema and exact envelope',()=>{assert.equal(readPreviewEvent(event(ready),frame,nonce,null),'ready');for(const origin of ['https://evil.invalid','https://orbis.anithix.com.evil.invalid','http://orbis.anithix.com','null','https://studio.anithix.com'])assert.equal(readPreviewEvent(event(ready,origin),frame,nonce,null),null);assert.equal(readPreviewEvent(event(ready,ORBIS_ORIGIN,other),frame,nonce,null),null);for(const d of [{...ready,nonce:'00000000000000000000000000000000'},{...ready,productId:'atom'},{...ready,schemaVersion:2},{...ready,token:'private'},{...ready,requestId:4},null,[]])assert.equal(readPreviewEvent(event(d),frame,nonce,null),null);});
 test('only the exact pending positive request is acknowledged; stale/forged extras rejected',()=>{assert.equal(readPreviewEvent(event(ack),frame,nonce,4),'applied');for(const id of [1,3,5,null,0])assert.equal(readPreviewEvent(event(ack),frame,nonce,id),null);for(const d of [{...ack,requestId:-1},{...ack,requestId:4.5},{...ack,data:{auth:'bad'}},{...ack,nonce:nonce.replace('a','b')},{...ack,type:'ANITHIX_UI_PREVIEW_CONFIG'}])assert.equal(readPreviewEvent(event(d),frame,nonce,4),null);assert.equal(readPreviewEvent(event(ack),null,nonce,4),null)});
+
+import {EXTENDED_POSITIONS_CAPABILITY,readExtendedPositionsCapability} from './orbis-bridge.mjs';
+import {EXTENDED_POSITION_FIELDS} from '../ui-contract/ui-consumer.mjs';
+test('new optional capability is a separate origin/source/nonce-bound exact ordered advertisement',()=>{
+ const msg={type:EXTENDED_POSITIONS_CAPABILITY,schemaVersion:1,nonce,productId:'orbis',fields:[...EXTENDED_POSITION_FIELDS]};
+ assert.equal(readExtendedPositionsCapability(event(msg),frame,nonce),true);
+ for(const bad of [{...msg,fields:[...msg.fields].reverse()},{...msg,fields:msg.fields.slice(1)},{...msg,fields:[...msg.fields,'sidebarToggleOffset']},{...msg,fields:[...msg.fields.slice(0,-1),msg.fields[0]]},{...msg,fields:{...msg.fields}},{...msg,fields:new Array(5)},{...msg,fields:Object.assign([...msg.fields],{extra:true})},{...msg,nonce:'0'.repeat(32)},{...msg,schemaVersion:2},{...msg,productId:'atom'},{...msg,requestId:4},{...msg,token:'private'},null])assert.equal(readExtendedPositionsCapability(event(bad),frame,nonce),false);
+ assert.equal(readExtendedPositionsCapability(event(msg,'https://evil.invalid'),frame,nonce),false);
+ assert.equal(readExtendedPositionsCapability(event(msg,ORBIS_ORIGIN,other),frame,nonce),false);
+ assert.equal(readExtendedPositionsCapability(event(msg),null,nonce),false);
+ assert.equal(readExtendedPositionsCapability(event(msg),frame,'invalid'),false);
+ assert.equal(readPreviewEvent(event(msg),frame,nonce,4),null);
+ assert.equal(readPreviewEvent(event({...ready,fields:msg.fields}),frame,nonce,null),null);
+ assert.equal(readPreviewEvent(event({...ack,fields:msg.fields}),frame,nonce,4),null);
+ assert.equal(readExtendedPositionsCapability(event(ready),frame,nonce),false);
+ assert.equal(readExtendedPositionsCapability(event(ack),frame,nonce),false);
+ assert.deepEqual(buildPreviewConfig(nonce,3,'draft',{quickFindOffset:'16',calendarToolbarOffset:'24'}).config,{quickFindOffset:'16',calendarToolbarOffset:'24'});
+});

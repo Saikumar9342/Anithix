@@ -1,4 +1,5 @@
 'use client';
+import dynamic from 'next/dynamic';
 import {Button} from '@/components/ui/button';
 import {StudioSelect} from '@/components/ui/studio-select';
 import './studio-shadcn.css';
@@ -10,14 +11,17 @@ import {PRODUCT_IDS,type UiProductId} from '@/lib/ui-contract/ui-consumer.mjs';
 import {useBrand} from '@/components/brand/BrandProvider';
 import {StudioProjectIcon} from './StudioProjectIcon';
 import {UiConsole,type CanvasMode,type CanvasCommandRequest,type CanvasCommandTarget} from '@/components/brand/UiConsole';
-import {BrandConsole} from '@/components/brand/BrandConsole';
-import {CloudBrandConsole} from '@/components/brand/CloudBrandConsole';
+import '@/components/brand/identity-monochrome.css';
+
 import '@/components/brand/studio-shell.css';
 import '@/components/brand/brand-console-polish.css';
-import {ComponentLab} from './ComponentLab';
-import {DesignSystemPanel} from './DesignSystemPanel';
-import {CodeWorkspace} from './CodeWorkspace';
-import ProjectWorkshop from './ProjectWorkshop';
+import './component-lab.css';
+import './component-lab-glass.css';
+import './component-lab-workbench.css';
+import './design-system-panel.css';
+import './code-workspace.css';
+import './project-workshop.css';
+import './project-workspace-v2.css';
 import './studio-workspace.css';
 import './studio-glass.css';
 import './canvas-audit.css';
@@ -41,6 +45,14 @@ import './studio-scrollbars.css';
 import {PanelToggle,usePanelCollapsed} from './PanelToggle';
 import {StudioCommandPalette,type StudioCommand} from './StudioCommandPalette';
 
+
+const WorkspaceLoading=()=> <div className="real-connection-empty" role="status">Loading workspace…</div>;
+const BrandConsole=dynamic(()=>import('@/components/brand/BrandConsole').then(m=>m.BrandConsole),{loading:WorkspaceLoading});
+const CloudBrandConsole=dynamic(()=>import('@/components/brand/CloudBrandConsole').then(m=>m.CloudBrandConsole),{loading:WorkspaceLoading});
+const ComponentLab=dynamic(()=>import('./ComponentLab').then(m=>m.ComponentLab),{loading:WorkspaceLoading});
+const DesignSystemPanel=dynamic(()=>import('./DesignSystemPanel').then(m=>m.DesignSystemPanel),{loading:WorkspaceLoading});
+const CodeWorkspace=dynamic(()=>import('./CodeWorkspace').then(m=>m.CodeWorkspace),{loading:WorkspaceLoading});
+const ProjectWorkshop=dynamic(()=>import('./ProjectWorkshop'),{loading:WorkspaceLoading});
 const baseTabs=[{id:'canvas',label:'Canvas',icon:Monitor},{id:'identity',label:'Identity',icon:Palette},{id:'components',label:'Components',icon:Box},{id:'design',label:'Design system',icon:Layers},{id:'projects',label:'Projects',icon:FolderKanban},{id:'code',label:'Code',icon:Code2}] as const;
 type Tab='canvas'|'identity'|'components'|'design'|'projects'|'code'|'integrations'|'environments';
 export type StudioWorkspaceProps={projects?:ReactNode;integrations?:ReactNode;environments?:ReactNode;initialTab?:Tab|'builder'};
