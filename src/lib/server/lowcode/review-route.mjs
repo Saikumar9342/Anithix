@@ -8,7 +8,7 @@ export function createOwnerReviewRoute({enabled=()=>false,verifyOwner,store}={})
   const auth=req.headers.get("authorization")||"";if(auth.length>16384||!/^Bearer [\w-]+\.[\w-]+\.[\w-]+$/.test(auth))return failure(401);
   try{
    // Deployment binding MUST verify revoked token, owner record, explicitly approved fresh auth policy and tenant mapping.
-   const identity=await verifyOwner(auth.slice(7));
+   let identity;try{identity=await verifyOwner(auth.slice(7))}catch{return failure(401)}
    if(!identity||identity.owner!==true||identity.fresh!==true||typeof identity.uid!=="string")return failure(403);
    const body=await readBoundedJson(req);
    if(body?.operation==="state"&&Object.keys(body).length===1)return success(await store.state(identity.uid));
