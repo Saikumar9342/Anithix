@@ -29,7 +29,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: Saikumar9342/Portfolio_mobile
-          ref: 6ac892e3f9a394ff19b65b924b068efeff5d023c
+          ref: c24024961ed6f213099fcb2b7a7502ab4e27bdc5
           path: qa-atom-public
           persist-credentials: false
       - name: Verify exact commit boundaries
@@ -37,7 +37,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git -C qa-atom-public rev-parse HEAD)" = "6ac892e3f9a394ff19b65b924b068efeff5d023c"
+          test "$(git -C qa-atom-public rev-parse HEAD)" = "c24024961ed6f213099fcb2b7a7502ab4e27bdc5"
           test -f qa-atom-public/test/native_studio_live_link_test.dart
           echo "QA_ATOM_CHECKOUT=$GITHUB_WORKSPACE/qa-atom-public" >> "$GITHUB_ENV"
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020

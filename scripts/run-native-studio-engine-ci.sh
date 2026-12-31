@@ -4,7 +4,7 @@ set -euo pipefail
 [[ "${ANITHIX_NATIVE_INTEGRATION_TEST:-}" == 1 ]]
 [[ "${FIRESTORE_EMULATOR_HOST:-}" =~ ^127\.0\.0\.1:[0-9]+$ ]]
 test -n "${QA_ATOM_CHECKOUT:-}" && test -d "$QA_ATOM_CHECKOUT"
-test "$(git -C "$QA_ATOM_CHECKOUT" rev-parse HEAD)" = '6ac892e3f9a394ff19b65b924b068efeff5d023c'
+test "$(git -C "$QA_ATOM_CHECKOUT" rev-parse HEAD)" = 'c24024961ed6f213099fcb2b7a7502ab4e27bdc5'
 export ANITHIX_NATIVE_QA_OUTPUT="$RUNNER_TEMP/atom-native-live-snapshots.json"
 node --import tsx scripts/native-design-integration-service.mjs --serve >"$RUNNER_TEMP/native-design-integration-service.log" 2>&1 &
 service_pid=$!
