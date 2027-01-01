@@ -1,10 +1,15 @@
-.owner-totp-challenge,.native-owner-totp{display:grid;gap:12px;min-width:0;max-width:100%;padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--card);color:var(--card-foreground)}
+.owner-totp-challenge,.native-owner-totp{display:grid;gap:10px;min-width:0;max-width:100%;padding:14px 16px;border:1px solid var(--border);border-radius:14px;background:var(--card);color:var(--card-foreground);justify-items:start}
 .owner-totp-challenge h2,.native-owner-totp h3{font-size:1.15rem;font-weight:600;line-height:1.3;margin:0}
 .owner-totp-challenge p,.native-owner-totp p,.native-owner-totp label{font-size:.9rem;line-height:1.5;overflow-wrap:anywhere;margin:0}
-.owner-totp-challenge label,.native-owner-totp label:has(input:not([type=checkbox])){display:grid;gap:6px;max-width:100%}
-.owner-totp-challenge select{max-width:100%;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--background);color:var(--foreground)}
-.owner-totp-challenge button,.native-owner-totp button{min-height:44px;white-space:normal}
+.owner-totp-challenge label,.native-owner-totp .owner-auth-code{display:grid;gap:5px;max-width:100%;width:min(100%,14rem);justify-self:start}
+.owner-totp-challenge .owner-auth-code input,.native-owner-totp .owner-auth-code input{width:100%;min-width:0;max-width:100%;font-variant-numeric:tabular-nums;letter-spacing:.12em}
+.owner-totp-challenge select{width:100%;max-width:100%;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--background);color:var(--foreground)}
+.owner-totp-challenge .owner-auth-actions,.native-owner-totp .owner-auth-actions{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:8px;min-width:0;max-width:100%}
+.owner-totp-challenge .owner-auth-actions>button,.native-owner-totp .owner-auth-actions>button{flex:none;inline-size:fit-content;max-inline-size:100%;min-inline-size:0;min-block-size:36px;height:auto;padding:8px 14px;white-space:normal;line-height:1.25}
 .native-owner-totp{margin:12px 0}
-.native-owner-totp label:has(input[type=checkbox]){display:flex;align-items:flex-start;gap:10px}
+.native-owner-totp label:has(input[type=checkbox]){display:flex;align-items:flex-start;gap:9px;max-width:100%}
 .native-owner-totp input[type=checkbox]{flex:none;margin-top:4px;min-width:18px;min-height:18px}
-.native-owner-totp [data-private]{padding:12px;border:1px solid var(--border);border-radius:8px;overflow-wrap:anywhere;background:var(--background)}
+.native-owner-totp [data-private]{padding:10px 12px;border:1px solid var(--border);border-radius:8px;overflow-wrap:anywhere;background:var(--background);max-inline-size:100%;min-inline-size:0;box-sizing:border-box}
+.native-owner-totp .owner-auth-meta{font-size:.8rem;color:var(--muted-foreground)}
+@media(max-width:600px),(pointer:coarse){.owner-totp-challenge .owner-auth-actions>button,.native-owner-totp .owner-auth-actions>button{min-block-size:44px}.owner-totp-challenge .owner-auth-code input,.native-owner-totp .owner-auth-code input,.owner-totp-challenge select{min-block-size:44px}}
+@media(max-width:360px){.owner-totp-challenge,.native-owner-totp{padding:12px;gap:9px}.owner-totp-challenge .owner-auth-actions,.native-owner-totp .owner-auth-actions{gap:6px}}

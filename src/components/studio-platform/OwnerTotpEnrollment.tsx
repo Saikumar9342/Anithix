@@ -46,18 +46,22 @@ export function OwnerTotpEnrollment({user}:{user:User}){
  async function signOut(){if(request.current)return;request.current=true;setBusy(true);try{await signOutBrand()}catch{setNote('Could not sign out. Use the Studio sign-out action when ready.')}finally{request.current=false;setBusy(false)}}
  if(status==='checking'||status==='unavailable')return null;
  if(status==='other')return <p role="status">A different verification factor is already enrolled. No authenticator enrollment will be attempted here.</p>;
- if(status==='enrolled')return <section aria-label="Owner authenticator status"><p>Authenticator enrolled. Native publishing needs a Google sign-in completed with your authenticator.</p><Button type="button" variant="outline" disabled={busy} onClick={signOut}>Sign out to verify</Button>{note&&<p role="status">{note}</p>}</section>;
+ if(status==='enrolled')return <section aria-label="Owner authenticator status" className="native-owner-totp"><p>Authenticator enrolled. Native publishing needs a Google sign-in completed with your authenticator.</p><div className="owner-auth-actions"><Button type="button" variant="outline" disabled={busy} onClick={signOut}>Sign out to verify</Button></div>{note&&<p role="status">{note}</p>}</section>;
+ return <OwnerTotpEnrollmentView backup={backup} busy={busy} setup={setup} visibleKey={visibleKey} code={code} note={note} setBackup={setBackup} setCode={setCode} start={start} toggleKey={toggleKey} complete={complete} cancelSetup={()=>{clear();setNote('Setup canceled. No enrollment was committed.')}}/>;
+}
+/** Presentation only; real owner authentication and private setup remain in the controller above. */
+export function OwnerTotpEnrollmentView({backup,busy,setup,visibleKey,code,note,setBackup,setCode,start,toggleKey,complete,cancelSetup}:{backup:boolean;busy:boolean;setup:Pick<Enrollment,'metadata'>|null;visibleKey:string|null;code:string;note:string;setBackup:(v:boolean)=>void;setCode:(v:string)=>void;start:()=>void;toggleKey:()=>void;complete:()=>void;cancelSetup:()=>void}){
  return <section aria-label="Owner authenticator enrollment" className="native-owner-totp">
   <h3>Secure Atom publishing</h3><p>Set up an authenticator only for this verified Studio owner. Once enrolled, Studio sign-in needs your authenticator. Losing every backed-up authenticator can lock you out. No product or data will be changed.</p>
   <label><input type="checkbox" checked={backup} disabled={busy||!!setup} onChange={e=>setBackup(e.target.checked)}/> I have a securely backed-up authenticator or recovery plan and understand the sign-in requirement.</label>
-  {!setup?<Button type="button" disabled={!backup||busy} onClick={start}>{busy?'Verifying Google…':'Begin authenticator setup'}</Button>:<>
+  {!setup?<div className="owner-auth-actions"><Button type="button" disabled={!backup||busy} onClick={start}>{busy?'Verifying Google…':'Begin authenticator setup'}</Button></div>:<>
    <p>Add a time-based account named Anithix Studio in your authenticator. Use its manual setup key. Do not share or save the key in chat, screenshots or logs.</p>
-   <Button type="button" variant="outline" disabled={busy} onClick={toggleKey}>{visibleKey!==null?'Hide setup key':'Show private setup key'}</Button>
+   <div className="owner-auth-actions"><Button type="button" variant="outline" disabled={busy} onClick={toggleKey}>{visibleKey!==null?'Hide setup key':'Show private setup key'}</Button></div>
    {visibleKey!==null&&!busy&&<div aria-label="Private setup key" data-private="true"><code style={{overflowWrap:'anywhere',userSelect:'none'}}>{visibleKey}</code></div>}
-   <p>{setup.metadata.digits} digits · {setup.metadata.seconds} seconds · {setup.metadata.algorithm}</p>
-   <label>Authenticator code<Input type="password" aria-label="Enrollment authenticator code" autoComplete="off" inputMode="numeric" maxLength={6} value={code} disabled={busy} onChange={e=>setCode(e.target.value.replace(/[^0-9]/g,'').slice(0,6))}/></label>
-   <Button type="button" disabled={busy||!isTotpCode(code)} onClick={complete}>{busy?'Verifying enrollment…':'Confirm enrollment'}</Button>
-   <Button type="button" variant="outline" disabled={busy} onClick={()=>{clear();setNote('Setup canceled. No enrollment was committed.')}}>Cancel setup</Button>
+   <p className="owner-auth-meta">{setup.metadata.digits} digits · {setup.metadata.seconds} seconds · {setup.metadata.algorithm}</p>
+   <label className="owner-auth-code">Authenticator code<Input type="password" aria-label="Enrollment authenticator code" autoComplete="off" inputMode="numeric" maxLength={6} value={code} disabled={busy} onChange={e=>setCode(e.target.value.replace(/[^0-9]/g,'').slice(0,6))}/></label>
+   <div className="owner-auth-actions"><Button type="button" disabled={busy||!isTotpCode(code)} onClick={complete}>{busy?'Verifying enrollment…':'Confirm enrollment'}</Button>
+   <Button type="button" variant="outline" disabled={busy} onClick={cancelSetup}>Cancel setup</Button></div>
   </>}
   {note&&<p role="status">{note}</p>}
  </section>;
