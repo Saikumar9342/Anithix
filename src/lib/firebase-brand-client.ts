@@ -49,6 +49,17 @@ export async function beginOwnerTotp(user:User,backupAcknowledged:boolean){
 
 export async function signOutBrand(){const {auth,authSdk}=await load();await authSdk.signOut(auth)}
 export async function listenBrandAuth(callback:(user:User|null)=>void,onError?:(error:Error)=>void){const {auth,authSdk}=await load();return authSdk.onAuthStateChanged(auth,callback,onError)}
+/** Listen to the existing, owner-only Firebase identity and membership. Never write or expose owner data. */
+export async function listenPreviewOwner(expectedUid:string,onInvalid:()=>void){
+ const {auth,authSdk,fs,db}=await load();let stopped=false;
+ const invalid=()=>{if(!stopped)onInvalid()};
+ const authStop=authSdk.onIdTokenChanged(auth,async user=>{
+  if(stopped)return;if(!user||user.uid!==expectedUid||!user.emailVerified){invalid();return}
+  try{const token=await user.getIdTokenResult();if(stopped)return;if(token.signInProvider!=='google.com'||token.signInSecondFactor!=='totp')invalid()}catch{invalid()}
+ },invalid);
+ const ownerStop=fs.onSnapshot(fs.doc(db,'brandOwners',expectedUid),{includeMetadataChanges:true},snap=>{if(stopped||snap.metadata.fromCache)return;const data=snap.data();if(!snap.exists()||data?.uid!==expectedUid||data.enabled!==true)invalid()},invalid);
+ return()=>{stopped=true;authStop();ownerStop()};
+}
 export async function verifyBrandOwner(user:User){const {auth,fs,db}=await load();if(auth.currentUser?.uid!==user.uid||!user.emailVerified)throw new Error('Verified Google owner account required.');const token=await user.getIdTokenResult();if(token.signInProvider!=='google.com')throw new Error('Google sign-in required.');const access=await fs.getDocFromServer(fs.doc(db,'brandOwners',user.uid));const record=access.data();if(!access.exists()||record?.enabled!==true||record.uid!==user.uid)throw new Error('Authenticated, but no provisioned owner access.');return user.uid;}
 export async function currentCloudBrand():Promise<BrandSnapshot|null>{const {db,fs}=await load();const current=await fs.getDocFromServer(fs.doc(db,'brandPublished','current'));return current.exists()?sdkSnapshot(current.data()):null}
 export async function getCloudDraft(user:User):Promise<{baseRevision:number;products:PublicProducts}|null>{const uid=await verifyBrandOwner(user),{db,fs}=await load();const d=await fs.getDocFromServer(fs.doc(db,'brandDrafts',uid));if(!d.exists())return null;const v=d.data();if(v.schemaVersion!==1||!Number.isSafeInteger(v.baseRevision)||v.baseRevision<0)throw new Error('Invalid stored draft');return {baseRevision:v.baseRevision,products:validatePublicProducts(v.products)}}

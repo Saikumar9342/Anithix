@@ -39,7 +39,7 @@ export function OrbisSsoLinkControls({owner,frame,nonce,onReload,reauthenticateO
    if(!mounted.current)return;
    const windowEnd=readPreviewWindow(result);if(windowEnd)setPreviewExpiresAt(windowEnd);
    if(action.operation==='start'){const v=readLinkStart(result);setStart(v);acceptLink({state:'requested',linkId:v.linkId});setNotice('Copy this one-time code to Orbis and verify your account.')}
-   else if(action.operation==='revoke'){const v=result as {link:unknown;productConfirmed?:boolean};if(v.productConfirmed!==true)throw Error(errors.REVOCATION_UNCONFIRMED);const state=readSsoLink({link:v.link});if(state?.state!=='revoked')throw Error(errors.REVOCATION_UNCONFIRMED);acceptLink(state);setPreviewExpiresAt(null);isBlocked.current=false;setBlocked(false);setNotice('Orbis confirmed revocation.');onReload()}
+   else if(action.operation==='revoke'){const v=result as {link:unknown;productConfirmed?:boolean};if(v.productConfirmed!==true)throw Error(errors.REVOCATION_UNCONFIRMED);const state=readSsoLink({link:v.link});if(state?.state!=='revoked')throw Error(errors.REVOCATION_UNCONFIRMED);acceptLink(state);setPreviewExpiresAt(null);isBlocked.current=false;setBlocked(false);setNotice('Orbis confirmed revocation.');if(typeof BroadcastChannel==='function'){const channel=new BroadcastChannel('anithix-orbis-preview-revoked');channel.postMessage('revoked');channel.close()}onReload()}
    else {const state=readSsoLink(result);acceptLink(state);if((action.operation==='confirm'||(action.operation==='status'&&resumePreview))&&state?.state==='active'){isBlocked.current=false;setBlocked(false);setNotice('Account linked. Opening your private read-only preview.');onReload()}}
   }catch(e){if(mounted.current)setNotice(e instanceof Error&&Object.values(errors).includes(e.message)?e.message :'Secure request could not complete. Check link status before retrying.')}
   finally{lock.current=false;if(mounted.current){setBusy(false);setBusyAction(null)}}
@@ -59,6 +59,13 @@ export function OrbisSsoLinkControls({owner,frame,nonce,onReload,reauthenticateO
  };
  const onReauthDone=()=>{reauthLock.current=false;setReauthChallenge(null);void ask({operation:'status'},true)};
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;request.current?.abort()}},[]);
+ // Firebase emits identity and owner membership changes; no continuous preview-status API polling.
+ useEffect(()=>{let active=true,stop:(()=>void)|undefined;const invalidate=()=>{if(!active||isBlocked.current)return;isBlocked.current=true;request.current?.abort();setBlocked(true);setReady(false);setPreviewExpiresAt(null);setNotice(errors.FRESH_MFA_REQUIRED);onReload()};
+  void import('@/lib/firebase-brand-client').then(module=>module.listenPreviewOwner(owner.uid,invalidate)).then(fn=>{if(active)stop=fn;else fn()}).catch(invalidate);
+  const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('anithix-orbis-preview-revoked'):null;
+  if(channel)channel.onmessage=event=>{if(event.data==='revoked')invalidate()};
+  return()=>{active=false;stop?.();channel?.close()};
+ },[owner.uid,onReload]);
  useEffect(()=>{const refresh=()=>{if(!isBlocked.current&&!reauthLock.current&&linkRef.current?.state!=='active')void ask({operation:'status'})};const timer=window.setTimeout(refresh,0);window.addEventListener('focus',refresh);return()=>{window.clearTimeout(timer);window.removeEventListener('focus',refresh)}},[ask]);
  useEffect(()=>{if(!start)return;const timer=window.setTimeout(()=>setStart(null),Math.max(0,start.expiresAt*1000-Date.now()));return()=>window.clearTimeout(timer)},[start]);
  useEffect(()=>{pending.current=null;issued.current=null;seen.current.clear();request.current?.abort();last.current=0;const reset=window.setTimeout(()=>{setReady(false);setPreviewPhase('idle')},0);return()=>window.clearTimeout(reset)},[nonce]);
