@@ -127,3 +127,10 @@ test('active linked previews may renew within absolute four-hour window but link
  f.setClock(end);assert.equal((await f.broker(f.request({operation:'status'}))).status,401);
  const unlinked=fixture();unlinked.setIdentity({uid,owner:true,fresh:false,mfa:true,googleSubject,previewExpiresAt:end});assert.equal((await unlinked.broker(unlinked.request({operation:'status'}))).status,401);
 });
+
+
+test('single preview-open handshake does one verified status and one exchange; no inactive account is linked implicitly',async()=>{
+ const f=fixture();const none=await f.broker(f.request({operation:'preview-open',challenge:hex(32)}));assert.equal(none.status,200);assert.equal((await none.json()).link,null);assert.deepEqual(f.calls.map(x=>x.purpose),['link-status']);
+ const linkId=await link(f),end=1800014400;f.setIdentity({uid,owner:true,fresh:false,mfa:true,googleSubject,previewExpiresAt:end});f.setClock(1800000600);const before=f.calls.length;const r=await f.broker(f.request({operation:'preview-open',challenge:hex(32)}));assert.equal(r.status,200);const result=await r.json();assert.equal(result.link.linkId,linkId);assert.ok(result.code);assert.equal(result.previewExpiresAt,end);assert.deepEqual(f.calls.slice(before).map(x=>x.purpose),['link-status','preview-exchange']);
+ assert.equal((await f.broker(f.request({operation:'preview-open',challenge:hex(32),linkId}))).status,401);
+});

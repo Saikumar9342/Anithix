@@ -34,7 +34,8 @@ export function createStudioPreviewBroker({enabled=()=>false,verifyOwner,studioP
   let reqBody;try{reqBody=await readBoundedJson(req,4096)}catch{return denied(400,'INVALID_REQUEST')}
   const operation=reqBody?.operation;
   // Only exactly-shaped status and read-only exchange requests may reuse the established MFA window.
-  const readOnlyPreview=(operation==='status'&&exact(reqBody,['operation']))||(operation==='preview'&&exact(reqBody,['operation','linkId','challenge'])&&validLink(reqBody.linkId)&&validChallenge(reqBody.challenge));
+  const openPreview=operation==='preview-open'&&exact(reqBody,['operation','challenge'])&&validChallenge(reqBody.challenge);
+  const readOnlyPreview=openPreview||(operation==='status'&&exact(reqBody,['operation']))||(operation==='preview'&&exact(reqBody,['operation','linkId','challenge'])&&validLink(reqBody.linkId)&&validChallenge(reqBody.challenge));
   let owner;try{owner=await verifyOwner(auth.slice(7),{readOnlyPreview})}catch(e){return denied(401,e?.code==='FRESH_MFA_REQUIRED'?'FRESH_MFA_REQUIRED':'OWNER_VERIFICATION_FAILED')}
   if(owner?.owner!==true||owner?.mfa!==true||typeof owner.uid!=='string'||!ID.test(owner.uid)||typeof owner.googleSubject!=='string'||!ID.test(owner.googleSubject))return denied(403,'OWNER_VERIFICATION_FAILED');
   const previewExpiresAt=Number.isSafeInteger(owner.previewExpiresAt)&&owner.previewExpiresAt>now()&&owner.previewExpiresAt<=now()+14400?owner.previewExpiresAt:null;
@@ -58,9 +59,10 @@ export function createStudioPreviewBroker({enabled=()=>false,verifyOwner,studioP
     const confirmed=await status(studioOwner,googleSubject);if(confirmed.state!=='active'||confirmed.linkId!==state.linkId||linkProofHash(confirmed)!==reqBody.proofHash)throw Error('Link confirmation unverified');
     return reply({link:publicLink(confirmed),...windowMetadata});
    }
-   if(operation==='preview'&&exact(reqBody,['operation','linkId','challenge'])&&validLink(reqBody.linkId)&&validChallenge(reqBody.challenge)){
+   if(openPreview||(operation==='preview'&&exact(reqBody,['operation','linkId','challenge'])&&validLink(reqBody.linkId)&&validChallenge(reqBody.challenge))){
     const state=await status(studioOwner,googleSubject);
-    if(state.state!=='active'||state.linkId!==reqBody.linkId)return denied(409,'LINK_REQUIRED');
+    if(openPreview&&state.state!=='active'){if(owner.fresh!==true)return denied(401,'FRESH_MFA_REQUIRED');return reply({link:publicLink(state),...windowMetadata})}
+    if(state.state!=='active'||(!openPreview&&state.linkId!==reqBody.linkId))return denied(409,'LINK_REQUIRED');
     // A 30-second ticket can create a 300-second product session. Stop issuing in the final 330 seconds, so even a last-second redemption cannot overrun the authorized four-hour ceiling.
     if(previewExpiresAt&&now()+330>=previewExpiresAt)return denied(401,'FRESH_MFA_REQUIRED');
     const result=await remote('preview-exchange',{studioOwner,googleSubject,identity:identityOf(state),linkId:state.linkId,challenge:reqBody.challenge});
@@ -68,7 +70,7 @@ export function createStudioPreviewBroker({enabled=()=>false,verifyOwner,studioP
     if(previewExpiresAt&&result.expiresAt+300>previewExpiresAt)return denied(401,'FRESH_MFA_REQUIRED');
     // Product owns issuance and redemption; it must transactionally re-check
     // active state at each step so a concurrent revoke denies ticket redemption.
-    return reply({code:result.code,expiresAt:result.expiresAt,...windowMetadata});
+    return reply({code:result.code,expiresAt:result.expiresAt,...windowMetadata,...(openPreview?{link:publicLink(state)}:{})});
    }
    if(operation==='revoke'&&exact(reqBody,['operation','linkId','confirm'])&&validLink(reqBody.linkId)&&reqBody.confirm===true){
     const state=await status(studioOwner,googleSubject);
