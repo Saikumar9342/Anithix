@@ -49,3 +49,12 @@
  .pnl-specimen .native-collection{max-width:min(390px,calc((100dvh - 205px) * .462));min-width:0}
  .pnl-detail-head h2{font-size:23px}
 }
+/* Keep the registered 390dp canvas at its logical size; scale the entire
+   specimen rather than reflowing the app at short Studio viewport heights. */
+@supports (zoom: calc(100px / 100px)){
+ .pnl-specimen{container-type:inline-size}
+ .pnl-specimen .native-collection{width:390px;max-width:none;zoom:min(1,calc(100cqw / 390px));margin:12px auto}
+ @media(min-width:1121px){
+  .pnl-specimen .native-collection{zoom:min(1,calc(100cqw / 390px),max(.35,calc((100dvh - 205px) / 844px)))}
+ }
+}
