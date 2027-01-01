@@ -23,8 +23,8 @@ const localReview=process.env.NODE_ENV==='development'&&process.env.NEXT_PUBLIC_
 const localCapabilityV2=localReview&&process.env.NEXT_PUBLIC_ANITHIX_LOWCODE_CAPABILITY_V2==='1'&&!cloudReview;
 const readable=(id:string)=>id.replace(/-/g,' ');
 
-export function CanvasRuntimePanel({product,name,enabled,acknowledged,fieldCount,onExisting,onCompose}:{product:UiProductId;name:string;enabled:boolean;acknowledged:boolean;fieldCount:number;onExisting?:()=>void;onCompose?:()=>void}){
- const [open,setOpen]=useState(false),panelId=useId();
+export function CanvasRuntimePanel({product,name,enabled,acknowledged,fieldCount,onExisting,onCompose,embedded=false}:{embedded?:boolean;product:UiProductId;name:string;enabled:boolean;acknowledged:boolean;fieldCount:number;onExisting?:()=>void;onCompose?:()=>void}){
+ const [open,setOpen]=useState(embedded),panelId=useId();
  const [probeBusy,setProbeBusy]=useState(false),[probeStatus,setProbeStatus]=useState('');
  async function verifyRuntime(){
   if(probeBusy||!ownerProbe)return;setProbeBusy(true);setProbeStatus('');
@@ -39,12 +39,12 @@ export function CanvasRuntimePanel({product,name,enabled,acknowledged,fieldCount
  const displayedManifest=native&&atomLocal?atomManifest:localCapabilityV2?manifestV2:runtimeManifest;const queryEntries=Object.entries(displayedManifest.queries);
  const status=native?'Native registry':runtime?acknowledged?'Preview acknowledged':enabled?'Preview enabled':'Registry available':acknowledged?'Preview acknowledged':enabled?'Preview enabled':'Adapter pending';
  return <section className="canvas-runtime-panel" aria-label={name+' runtime capabilities'} data-runtime-product={product}>
-  <button className="canvas-runtime-toggle" type="button" aria-expanded={open} aria-controls={panelId} onClick={()=>setOpen(!open)}>
+  {!embedded&&<button className="canvas-runtime-toggle" type="button" aria-expanded={open} aria-controls={panelId} onClick={()=>setOpen(!open)}>
    <span className="canvas-runtime-icon"><Box size={17} aria-hidden="true"/></span>
    <span className="canvas-runtime-heading"><strong>Screens &amp; APIs</strong><small>{PRODUCT_RUNTIME[product].kind} · capabilities and safe authoring</small></span>
    <span className="canvas-runtime-status" data-acknowledged={acknowledged}>{status}</span><ChevronDown size={17} className="canvas-runtime-chevron" aria-hidden="true"/>
-  </button>
-  <div id={panelId} className="canvas-runtime-content" hidden={!open}>
+  </button>}
+  <div id={panelId} className="canvas-runtime-content" hidden={!open&&!embedded}>
    <div className="canvas-runtime-intro"><div><small>PRODUCT CAPABILITIES</small><h2>{name} runtime</h2><p>See what Studio can configure now, and what still needs a product-owned adapter. Registered design metadata is not executable code.</p></div><span><ShieldCheck size={16}/> Safe registry only</span></div>
    <div className="canvas-runtime-grid">
     <article className="canvas-runtime-card"><header><LayoutGrid size={19}/><h3>Existing screens</h3><span>{native||runtime?'Registered':enabled?'Preview adapter':'Unverified'}</span></header>

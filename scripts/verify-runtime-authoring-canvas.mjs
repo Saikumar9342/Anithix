@@ -7,7 +7,7 @@ try{
  const page=await browser.newPage({viewport:{width,height:960},reducedMotion:"reduce"}),errors=[];page.on("pageerror",e=>errors.push(e.message));await page.route("**/*",r=>new URL(r.request().url()).origin===origin.origin?r.continue():r.abort());
  for(const product of ["atom","orbis","univault","graviton"]){
  await page.goto(new URL("/admin/ui?tab=canvas&product="+product,origin).href,{waitUntil:"domcontentloaded",timeout:120000});
- const panel=page.locator('[data-runtime-product="'+product+'"]');await panel.waitFor({timeout:120000});await page.waitForTimeout(700);const toggle=panel.getByRole("button",{name:/Screens & APIs/});await toggle.focus();await toggle.press("Space");await panel.locator(".canvas-runtime-content").waitFor({state:"visible"});
+ const panel=page.locator('[data-runtime-product="'+product+'"]');const toggle=page.getByRole("button",{name:"Screens & APIs",exact:true});await toggle.waitFor({timeout:120000});await toggle.focus();await toggle.press("Space");await panel.locator(".canvas-runtime-content").waitFor({state:"visible"});
  if(product==="atom"){
  assert.equal(await panel.locator(".canvas-runtime-query-list>div").count(),4);await panel.getByText("Native proof v1 read-only queries").waitFor();
  await panel.getByRole("button",{name:"Open Compose"}).click();await page.getByRole("region",{name:"Visual screen builder"}).waitFor({timeout:90000});

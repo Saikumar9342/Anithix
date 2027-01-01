@@ -15,8 +15,7 @@ try{
    for(const product of ['atom','orbis','univault','graviton']){
     await page.goto(new URL('/admin/ui?tab=canvas&product='+product,origin).href,{waitUntil:'load'});
     const panel=page.locator('[data-runtime-product="'+product+'"]');
-    await panel.waitFor({timeout:90000});await page.waitForTimeout(600);
-    const toggle=panel.getByRole('button',{name:/Screens & APIs/});await toggle.focus();await toggle.press('Space');await panel.locator('button[aria-expanded=true]').waitFor();assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+    const toggle=page.getByRole('button',{name:'Screens & APIs',exact:true});await toggle.waitFor({timeout:90000});await toggle.focus();await toggle.press('Space');await panel.waitFor();assert.equal(await toggle.getAttribute('aria-pressed'),'true');
     assert.equal(await panel.locator('.canvas-runtime-content').isVisible(),true);
     if(product==='atom'){
      assert.equal(await panel.getByText(String(Object.keys(NATIVE_CONTROL_DEFAULTS.orders).length),{exact:true}).count(),1);
@@ -35,20 +34,19 @@ try{
     }
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Horizontal overflow: '+product+' '+width);
     if(process.env.RUNTIME_PANEL_SCREENSHOTS==='1'&&[1920,390].includes(width)&&['atom','orbis'].includes(product))await panel.screenshot({path:'runtime-panel-'+product+'-'+width+'.png'});
-    await toggle.press('Space');assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+    await page.getByRole('button',{name:'Close screens and APIs'}).click();assert.equal(await toggle.getAttribute('aria-pressed'),'false');
     assert.equal(await panel.locator('.canvas-runtime-content').isVisible(),false);
     console.log('PASS',product,width,'runtime capability registry, keyboard disclosure and no overflow');
    }
    if(width===1280){
     await page.goto(origin+'/admin/ui?tab=canvas&product=atom',{waitUntil:'load'});
-    const inspector=page.getByRole('complementary',{name:'Atom screen controls'});await inspector.waitFor();
-    await page.getByRole('button',{name:'Hide screen controls',exact:true}).click();
+    const inspector=page.getByRole('complementary',{name:'Atom screen controls'});await page.getByRole('button',{name:'Design',exact:true}).click();await inspector.waitFor();
+    await page.getByRole('button',{name:'Close screen controls',exact:true}).click();
     assert.equal(await inspector.isVisible(),false);
-    const native=page.locator('[data-runtime-product=atom]');await native.getByRole('button',{name:/Screens & APIs/}).click();
+    const native=page.locator('[data-runtime-product=atom]');await page.getByRole('button',{name:'Screens & APIs',exact:true}).click();
     await native.getByRole('button',{name:'Open screen controls'}).click();await inspector.waitFor();
     await page.goto(origin+'/admin/ui?tab=canvas&product=orbis',{waitUntil:'load'});
-    const orbis=page.locator('[data-runtime-product=orbis]');await orbis.waitFor();await page.waitForTimeout(600);
-    await orbis.getByRole('button',{name:/Screens & APIs/}).click();await orbis.getByRole('button',{name:'Open Compose'}).click();
+    const orbis=page.locator('[data-runtime-product=orbis]');await page.getByRole('button',{name:'Screens & APIs',exact:true}).click();await orbis.waitFor();await orbis.getByRole('button',{name:'Open Compose'}).click();
     await page.getByRole('region',{name:'Visual screen builder'}).waitFor({timeout:60000});
     assert.equal(await orbis.locator('.canvas-runtime-content').isVisible(),false);
     console.log('PASS Runtime panel routes to actual native inspector and Compose mode without writing product data');

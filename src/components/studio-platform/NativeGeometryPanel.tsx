@@ -138,8 +138,10 @@ function NativeSpecimen({product,appearance,textScale,replay,initialTab='Home'}:
 
 const registrySections=[{id:'style',label:'Appearance'},{id:'layout',label:'Layout'},{id:'controls',label:'Controls'},{id:'cards',label:'Cards'},{id:'navigation',label:'Navigation'},{id:'motion',label:'Motion'},{id:'history',label:'Revisions'}] as const;
 type RegistrySection=typeof registrySections[number]['id'];
-export function NativeGeometryPanel({appearance,embedded=false}:{appearance:DesignProduct;embedded?:boolean}){
+export function NativeGeometryPanel({appearance,embedded=false,sectionRequest}:{appearance:DesignProduct;embedded?:boolean;sectionRequest?:{sequence:number;section:RegistrySection}}){
  const [section,setSection]=useState<RegistrySection>('style');
+ const [appliedSequence,setAppliedSequence]=useState(0);
+ if(sectionRequest&&sectionRequest.sequence!==appliedSequence){setAppliedSequence(sectionRequest.sequence);setSection(sectionRequest.section)}
  const [textScale,setTextScale]=useState(100),[replay,setReplay]=useState(0),[collectionScreen,setCollectionScreen]=useState<CollectionPreviewScreen>('Home'),[guide,setGuide]=useState<NativeTutorialId|null>(null);const [draft,setDraft]=useState<NativeDesignProducts>(APPROVED_NATIVE_DRAFT),[revision,setRevision]=useState(0),[history,setHistory]=useState<NativeDesignSnapshot[]>([]),[user,setUser]=useState<User|null>(null),[ready,setReady]=useState(false),[busy,setBusy]=useState(false),[saved,setSaved]=useState(false),[review,setReview]=useState(false),[note,setNote]=useState('Native geometry draft. Publication requires verified owner and multifactor session.');
  useEffect(()=>{
   if(PREVIEW||!NATIVE_DESIGN_CLOUD_ENABLED)return;
