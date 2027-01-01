@@ -1,4 +1,4 @@
-import {createOwnerReviewRoute} from '@/lib/server/lowcode/review-route.mjs';
+import {bindPrivateReview} from '@/lib/server/lowcode/runtime-bindings.mjs';
 export const dynamic='force-dynamic';
-// No production trusted verifier/store has been provisioned; endpoint remains fail-closed.
-export const POST=createOwnerReviewRoute({enabled:()=>process.env.ANITHIX_LOWCODE_CLOUD==='1'});
+export const runtime='nodejs';
+export const POST=bindPrivateReview();

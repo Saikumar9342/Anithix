@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Dedicated anithix-runtime-config only. No direct client access.
+    // A separately provisioned server service identity uses explicit IAM, not these rules.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
