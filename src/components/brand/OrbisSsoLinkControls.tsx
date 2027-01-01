@@ -19,7 +19,7 @@ async function call(owner:Owner,action:Action,signal?:AbortSignal):Promise<unkno
 export function OrbisSsoLinkControls({owner,frame,nonce,onReload}:{owner:Owner;frame:RefObject<HTMLIFrameElement|null>;nonce:string|null;onReload:()=>void}){
  const [open,setOpen]=useState(false),[link,setLink]=useState<SsoLink|null>(null),[start,setStart]=useState<SsoLinkStart|null>(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[blocked,setBlocked]=useState(false),[ready,setReady]=useState(false);
  const pending=useRef<SsoChallenge|null>(null),issued=useRef<string|null>(null),seen=useRef(new Set<string>()),last=useRef(0),request=useRef<AbortController|null>(null),linkRef=useRef<SsoLink|null>(null),lock=useRef(false),isBlocked=useRef(false),mounted=useRef(true);
- const acceptLink=useCallback((value:SsoLink|null)=>{const prev=linkRef.current;if(prev?.state===value?.state&&prev?.linkId===value?.linkId&&prev?.proofHash===value?.proofHash)return;linkRef.current=value;setLink(value);if(value?.state!=='requested')setStart(null)},[]);
+ const acceptLink=useCallback((value:SsoLink|null)=>{const prev=linkRef.current;if(prev?.state===value?.state&&prev?.linkId===value?.linkId&&prev?.proofHash===value?.proofHash)return;linkRef.current=value;setLink(value);if(value?.state!=='requested')setStart(null);if(value?.state!=='active')setReady(false)},[]);
  const ask=useCallback(async(action:Action)=>{
   if(lock.current)return;lock.current=true;setBusy(true);setNotice('');
   try{
@@ -35,7 +35,7 @@ export function OrbisSsoLinkControls({owner,frame,nonce,onReload}:{owner:Owner;f
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;request.current?.abort()}},[]);
  useEffect(()=>{const refresh=()=>{if(!isBlocked.current)void ask({operation:'status'})};const timer=window.setTimeout(refresh,0);window.addEventListener('focus',refresh);return()=>{window.clearTimeout(timer);window.removeEventListener('focus',refresh)}},[ask]);
  useEffect(()=>{if(!start)return;const timer=window.setTimeout(()=>setStart(null),Math.max(0,start.expiresAt*1000-Date.now()));return()=>window.clearTimeout(timer)},[start]);
- useEffect(()=>{pending.current=null;issued.current=null;seen.current.clear();request.current?.abort();last.current=0},[nonce]);
+ useEffect(()=>{pending.current=null;issued.current=null;seen.current.clear();request.current?.abort();last.current=0;const reset=window.setTimeout(()=>setReady(false),0);return()=>window.clearTimeout(reset)},[nonce]);
  useEffect(()=>{
   const send=async(challenge:SsoChallenge)=>{
    const active=linkRef.current, target=frame.current?.contentWindow;
