@@ -1,0 +1,93 @@
+{
+  "defaults": {
+    "schemaVersion": 1,
+    "revision": 1,
+    "publishedAt": "2026-12-31T10:00:00.000Z",
+    "products": {
+      "atom": {
+        "geometry": {
+          "cardRadiusPx": 24,
+          "nestedRadiusPx": 12,
+          "buttonRadiusPx": 28,
+          "fieldRadiusPx": 16,
+          "iconRadiusPx": 999,
+          "navHeightPx": 58,
+          "navButtonDiameterPx": 48,
+          "navActiveWidthPx": 108,
+          "navOutlinePx": 4,
+          "navBridgePx": 0,
+          "navGapPx": 4,
+          "contentInsetPx": 16,
+          "sectionGapPx": 16,
+          "rowGapPx": 8,
+          "cardPaddingPx": 12,
+          "cardNotchPx": 40,
+          "mosaicGapPx": 10,
+          "mosaicDotPx": 1,
+          "mosaicGridPx": 16,
+          "mosaicHeroHeightPx": 220,
+          "mosaicTileHeightPx": 154,
+          "mosaicCoverScalePct": 75,
+          "mosaicCoverOffsetPx": 12,
+          "mosaicDockBlurPx": 16,
+          "mosaicDetailImageHeightPx": 240,
+          "toolbarIconPx": 30,
+          "tutorialSheetRadiusPx": 28,
+          "tutorialBlurPx": 16,
+          "launchHeroSizePx": 244,
+          "launchSheenPct": 70
+        },
+        "navStyle": "pill",
+        "cardShape": "notched",
+        "thumbShape": "rounded",
+        "motionDurationMs": 220,
+        "mosaicLayout": "editorial",
+        "coverPolicy": "icon-only",
+        "dockStyle": "frosted",
+        "loginStyle": "collage",
+        "loginTone": "dark",
+        "artworkStyle": "approved",
+        "workspaceStyle": "object-gallery",
+        "decorativeCardArrows": false,
+        "projectMosaicStyle": "sculpted",
+        "tutorialStyle": "coachmark",
+        "tutorialTone": "auto",
+        "tutorialEnabled": true,
+        "tutorialSteps": ["resume", "projects", "design", "add_project", "upload_area"],
+        "launchStyle": "precision",
+        "launchTone": "dark"
+      }
+    }
+  },
+  "alternate": {
+    "schemaVersion": 1,
+    "revision": 2,
+    "publishedAt": "2026-12-31T10:01:00.000Z",
+    "products": {
+      "atom": {
+        "geometry": {
+          "cardRadiusPx": 32,
+          "nestedRadiusPx": 20,
+          "buttonRadiusPx": 16,
+          "fieldRadiusPx": 12,
+          "iconRadiusPx": 12,
+          "navHeightPx": 64,
+          "navButtonDiameterPx": 56,
+          "navActiveWidthPx": 130,
+          "navOutlinePx": 2,
+          "navBridgePx": 8,
+          "navGapPx": 4,
+          "contentInsetPx": 20,
+          "sectionGapPx": 24,
+          "rowGapPx": 12,
+          "cardPaddingPx": 16,
+          "cardNotchPx": 32
+        },
+        "navStyle": "pill",
+        "cardShape": "squircle",
+        "thumbShape": "circle",
+        "motionDurationMs": 140
+      }
+    }
+  }
+}

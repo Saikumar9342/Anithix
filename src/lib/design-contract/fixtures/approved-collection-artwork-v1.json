@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "products": {
+    "atom": {
+      "path": "/studio-artwork/atom-462b1997b1f9ca76.webp",
+      "sha256": "462b1997b1f9ca76f05a28684b972f42ab4d7a36fd5cdb5abd1013bacee093e0",
+      "width": 768,
+      "height": 768,
+      "bytes": 31652
+    },
+    "orbis": {
+      "path": "/studio-artwork/orbis-b922350b248f1720.webp",
+      "sha256": "b922350b248f1720ccbec3b0df1c8e694aae070348d353b229d2ed60e4162b3f",
+      "width": 768,
+      "height": 768,
+      "bytes": 52278
+    },
+    "graviton": {
+      "path": "/studio-artwork/graviton-6e54ea60594eb034.webp",
+      "sha256": "6e54ea60594eb03476c766c0a771a3c88ac3f9b30130cc254b96010d21d4f700",
+      "width": 768,
+      "height": 768,
+      "bytes": 28006
+    },
+    "univault": {
+      "path": "/studio-artwork/univault-a444d5ca34bc6537.webp",
+      "sha256": "a444d5ca34bc653708cc3285cfe163d4ebf940160f3811209e3ab97dbfa79999",
+      "width": 768,
+      "height": 768,
+      "bytes": 40338
+    }
+  }
+}

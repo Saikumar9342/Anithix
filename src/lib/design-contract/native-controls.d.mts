@@ -1,0 +1,6 @@
+export type NativeControlGroup='navigation'|'login'|'projectToolbar'|'skillToolbar'|'languageToolbar'|'projectIdentity'|'projectDetails'|'profileSafety'|'profileLegal'|'contentWebsite'|'domainSections'|'resumeSections'|'resumePreview'|'appearanceSections'|'websiteThemes'|'membershipPlans'|'inquiryDetail'|'inquiryDeleteDialog'|'skillItemActions'|'skillsManager'|'languageRow'|'languageContentMenu'|'onboardingSlide'|'onboardingFooter'|'profileFields'|'editorSeo'|'editorHero'|'editorAbout'|'editorContact'|'editorSkills'|'editorExpertise'|'editorNavbar'|'editorProjectsPage'|'homeObjects'|'homeClassic'|'projectDetailBlocks'|'projectDetailActions'|'projectLegacyIdentity'|'iconReviewActions'|'coverActions'|'confirmationActions'|'projectMosaicSlots';
+export type NativeIconId='projectsSearch'|'projectsAdd'|'skillEdit'|'skillDelete'|'languageSync'|'languageAdd'|'back'|'contentSave'|'designSave';
+export type NativeControlLayout=Readonly<{orders:Readonly<Record<NativeControlGroup,readonly string[]>>;iconSizes:Readonly<Record<NativeIconId,number>>}>;
+export const CONTROL_SIZE_CHOICES:readonly number[];
+export const NATIVE_CONTROL_DEFAULTS:NativeControlLayout;
+export function validateNativeControlLayout(value:unknown):NativeControlLayout;

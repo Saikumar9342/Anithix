@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "revision": 3,
+  "products": {
+    "atom": {
+      "path": "/studio-artwork/atom-462b1997b1f9ca76.webp",
+      "sha256": "462b1997b1f9ca76f05a28684b972f42ab4d7a36fd5cdb5abd1013bacee093e0",
+      "width": 768,
+      "height": 768,
+      "bytes": 31652
+    },
+    "orbis": {
+      "path": "/studio-artwork/orbis-b922350b248f1720.webp",
+      "sha256": "b922350b248f1720ccbec3b0df1c8e694aae070348d353b229d2ed60e4162b3f",
+      "width": 768,
+      "height": 768,
+      "bytes": 52278
+    },
+    "graviton": {
+      "path": "/studio-artwork/graviton-6e54ea60594eb034.webp",
+      "sha256": "6e54ea60594eb03476c766c0a771a3c88ac3f9b30130cc254b96010d21d4f700",
+      "width": 768,
+      "height": 768,
+      "bytes": 28006
+    },
+    "univault": {
+      "path": "/studio-artwork/univault-a444d5ca34bc6537.webp",
+      "sha256": "a444d5ca34bc653708cc3285cfe163d4ebf940160f3811209e3ab97dbfa79999",
+      "width": 768,
+      "height": 768,
+      "bytes": 40338
+    }
+  },
+  "system": {
+    "loginHero": {
+      "path": "/studio-artwork/system-atom-login-hero-41cdaf2057f554e5.webp",
+      "sha256": "41cdaf2057f554e5bf70bdc3fe5754a5334809e53c7dff4dd75e2485ddddf21e",
+      "width": 768,
+      "height": 576,
+      "bytes": 54158
+    },
+    "emptyHero": {
+      "path": "/studio-artwork/system-atom-empty-hero-17583824356d2fdc.webp",
+      "sha256": "17583824356d2fdc4cf6e820d1a0198a54610d4d0debb7786cce71e8045b9722",
+      "width": 768,
+      "height": 576,
+      "bytes": 52772
+    },
+    "workspaceHero": {
+      "path": "/studio-artwork/system-atom-workspace-hero-c55bddfabb77f1c5.webp",
+      "sha256": "c55bddfabb77f1c59a0da990b6b1ecbb929463be89ec6509eec2bb89200652bb",
+      "width": 418,
+      "height": 418,
+      "bytes": 45330
+    },
+    "workspaceProjects": {
+      "path": "/studio-artwork/system-atom-workspace-projects-960959fbcfbe7c5d.webp",
+      "sha256": "960959fbcfbe7c5d097cd62f02bff56c434d78bef5e21670527b03bf99a36309",
+      "width": 418,
+      "height": 418,
+      "bytes": 37390
+    },
+    "workspaceContent": {
+      "path": "/studio-artwork/system-atom-workspace-content-ff03450a25773525.webp",
+      "sha256": "ff03450a2577352546b757e81f219cf4da1396cde63c837246e975160d3b184f",
+      "width": 418,
+      "height": 418,
+      "bytes": 41636
+    },
+    "workspaceResume": {
+      "path": "/studio-artwork/system-atom-workspace-resume-db098e1dfea8dc32.webp",
+      "sha256": "db098e1dfea8dc32af503bfc2e7f1e410b6911c71014bf97476b6d9f99636ccd",
+      "width": 418,
+      "height": 418,
+      "bytes": 32494
+    },
+    "workspaceAppearance": {
+      "path": "/studio-artwork/system-atom-workspace-appearance-6b93e4cd8d8e9519.webp",
+      "sha256": "6b93e4cd8d8e951989a6d461a8eb986b80e0ca213740961a60de01f2532298bc",
+      "width": 418,
+      "height": 418,
+      "bytes": 48698
+    },
+    "workspaceInquiries": {
+      "path": "/studio-artwork/system-atom-workspace-inquiries-c6e7f74722977e0c.webp",
+      "sha256": "c6e7f74722977e0ca4393a3aefc888ee10ecdef07f4a9e9f7727cd169c012f2c",
+      "width": 418,
+      "height": 418,
+      "bytes": 47056
+    },
+    "contentHero": {
+      "path": "/studio-artwork/system-atom-content-hero-d056ea00aad9b64b.webp",
+      "sha256": "d056ea00aad9b64b5757a7dbdc552180e8028de25e9b24550d870f8ef3103236",
+      "width": 418,
+      "height": 418,
+      "bytes": 44808
+    },
+    "contentAbout": {
+      "path": "/studio-artwork/system-atom-content-about-31963f43aff18d43.webp",
+      "sha256": "31963f43aff18d4311d59df88b795652dd7b245a8ae894503a05004fe7131c8b",
+      "width": 418,
+      "height": 418,
+      "bytes": 45038
+    },
+    "contentExpertise": {
+      "path": "/studio-artwork/system-atom-content-expertise-9cad46caf677023f.webp",
+      "sha256": "9cad46caf677023f01068dbe192b78f72c550f4224a3986bcdca40cc6fde7396",
+      "width": 418,
+      "height": 418,
+      "bytes": 46700
+    },
+    "contentSkills": {
+      "path": "/studio-artwork/system-atom-content-skills-41d80ad613bd70b8.webp",
+      "sha256": "41d80ad613bd70b897269df9f30daf256c629932151bd7922996d824c412d29e",
+      "width": 512,
+      "height": 512,
+      "bytes": 39116
+    },
+    "contentProjects": {
+      "path": "/studio-artwork/system-atom-content-projects-1928d3f79c8b58ca.webp",
+      "sha256": "1928d3f79c8b58ca5f9e88191960b6603370a51fbf9fec20a82fa46b3dcc50b5",
+      "width": 512,
+      "height": 512,
+      "bytes": 37520
+    },
+    "profileIdentity": {
+      "path": "/studio-artwork/system-atom-profile-identity-b1fd8be16f2421c8.webp",
+      "sha256": "b1fd8be16f2421c841640e663e5a2b410a3e970dd1a342dd65c30409c5071e5e",
+      "width": 512,
+      "height": 512,
+      "bytes": 40184
+    },
+    "profileDomain": {
+      "path": "/studio-artwork/system-atom-profile-domain-16d6fc45901e0f6e.webp",
+      "sha256": "16d6fc45901e0f6e8e7e09749c6cb2463a02bc2a4cc5188f231f154391bf3450",
+      "width": 512,
+      "height": 512,
+      "bytes": 79716
+    },
+    "profilePremium": {
+      "path": "/studio-artwork/system-atom-profile-premium-5185590a33262e05.webp",
+      "sha256": "5185590a33262e0592202981a766d741127b4aa03d11272a9319ed9bbc76b464",
+      "width": 512,
+      "height": 512,
+      "bytes": 45592
+    }
+  }
+}

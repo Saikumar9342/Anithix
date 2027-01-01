@@ -1,0 +1,1 @@
+export function createNativeIconReviewRoute(options?:{enabled?:()=>boolean;verifyOwner?:(token:string)=>Promise<{uid:string;owner:boolean;fresh:boolean;mfa:boolean}>;reviewIcon?:(input:{uid:string;iconPng:string})=>Promise<string>}):(request:Request)=>Promise<Response>;

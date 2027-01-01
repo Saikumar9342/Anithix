@@ -1,0 +1,58 @@
+{
+  "orders": {
+    "navigation": [
+      "home",
+      "projects",
+      "content",
+      "profile"
+    ],
+    "login": [
+      "google",
+      "biometrics"
+    ],
+    "projectToolbar": [
+      "search",
+      "add"
+    ],
+    "skillToolbar": [
+      "edit",
+      "delete"
+    ],
+    "languageToolbar": [
+      "sync",
+      "add"
+    ],
+    "projectIdentity": [
+      "title",
+      "category",
+      "icon"
+    ],
+    "projectDetails": [
+      "summary",
+      "description",
+      "role",
+      "techStack",
+      "liveLink",
+      "githubLink"
+    ],
+    "profileSafety": [
+      "reset",
+      "signOut"
+    ],
+    "profileLegal": [
+      "privacy",
+      "terms"
+    ]
+  },
+  "iconSizes": {
+    "projectsSearch": 0,
+    "projectsAdd": 0,
+    "skillEdit": 0,
+    "skillDelete": 0,
+    "languageSync": 0,
+    "languageAdd": 0,
+    "back": 0,
+    "contentSave": 0,
+    "designSave": 0
+  }
+}

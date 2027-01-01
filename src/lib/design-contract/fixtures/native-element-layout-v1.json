@@ -1,0 +1,78 @@
+{
+  "workspace": {
+    "order": [
+      "projects",
+      "content",
+      "resume",
+      "appearance",
+      "inquiries"
+    ],
+    "weights": [
+      56,
+      44,
+      31,
+      39,
+      30
+    ],
+    "heights": [
+      108,
+      90
+    ]
+  },
+  "story": {
+    "order": [
+      "about",
+      "hero",
+      "expertise"
+    ],
+    "weights": [
+      42,
+      58
+    ],
+    "heights": [
+      100,
+      100
+    ]
+  },
+  "work": {
+    "order": [
+      "skills",
+      "projects"
+    ],
+    "weights": [
+      44,
+      56
+    ],
+    "heights": [
+      110
+    ]
+  },
+  "profile": {
+    "order": [
+      "domain",
+      "premium"
+    ],
+    "weights": [
+      53,
+      47
+    ],
+    "heights": [
+      157
+    ]
+  },
+  "metrics": {
+    "order": [
+      "projects",
+      "messages",
+      "visits"
+    ],
+    "weights": [
+      33,
+      33,
+      33
+    ],
+    "heights": [
+      100
+    ]
+  }
+}

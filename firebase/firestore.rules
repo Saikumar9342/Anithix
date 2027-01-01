@@ -267,6 +267,270 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/designPublished/current).data==request.resource.data;
       allow update,delete: if false;
     }
+    function nativeOwner() {
+      return isOwner() && request.auth.token.firebase.sign_in_second_factor in ['phone','totp'];
+    }
+    function nativeDimension(n,lo,hi) { return n is int && n>=lo && n<=hi; }
+    function safeNativeGeometry(g) {
+      return g is map && g.keys().hasOnly([
+        'cardRadiusPx','nestedRadiusPx','buttonRadiusPx','fieldRadiusPx','iconRadiusPx','navHeightPx','navButtonDiameterPx','navActiveWidthPx','navOutlinePx','navBridgePx','navGapPx','contentInsetPx','sectionGapPx','rowGapPx','cardPaddingPx','cardNotchPx','mosaicGapPx','mosaicDotPx','mosaicGridPx','mosaicHeroHeightPx','mosaicTileHeightPx','mosaicCoverScalePct','mosaicCoverOffsetPx','mosaicDockBlurPx','mosaicDetailImageHeightPx','toolbarIconPx','tutorialSheetRadiusPx','tutorialBlurPx','launchHeroSizePx','launchSheenPct'])
+        && nativeDimension(g.cardRadiusPx,0,48)
+        && nativeDimension(g.nestedRadiusPx,0,48)
+        && nativeDimension(g.buttonRadiusPx,0,48)
+        && nativeDimension(g.fieldRadiusPx,0,48)
+        && nativeDimension(g.iconRadiusPx,0,999)
+        && nativeDimension(g.navHeightPx,44,80)
+        && nativeDimension(g.navButtonDiameterPx,40,72)
+        && nativeDimension(g.navActiveWidthPx,90,160)
+        && nativeDimension(g.navOutlinePx,1,6)
+        && nativeDimension(g.navBridgePx,0,24)
+        && nativeDimension(g.navGapPx,0,12)
+        && nativeDimension(g.contentInsetPx,2,32)
+        && nativeDimension(g.sectionGapPx,2,32)
+        && nativeDimension(g.rowGapPx,2,32)
+        && nativeDimension(g.get('cardPaddingPx',12),4,24)
+        && nativeDimension(g.get('cardNotchPx',40),24,48)
+        && nativeDimension(g.get('mosaicGapPx',10),2,32)
+        && nativeDimension(g.get('mosaicDotPx',1),1,3)
+        && nativeDimension(g.get('mosaicGridPx',16),8,32)
+        && nativeDimension(g.get('mosaicHeroHeightPx',220),140,320)
+        && nativeDimension(g.get('mosaicTileHeightPx',154),96,240)
+        && nativeDimension(g.get('mosaicCoverScalePct',75),55,100)
+        && nativeDimension(g.get('mosaicCoverOffsetPx',12),0,32)
+        && nativeDimension(g.get('mosaicDockBlurPx',16),0,24)
+        && nativeDimension(g.get('mosaicDetailImageHeightPx',240),128,360)
+        && nativeDimension(g.get('toolbarIconPx',26),24,32)
+        && nativeDimension(g.get('tutorialSheetRadiusPx',28),16,40)
+        && nativeDimension(g.get('tutorialBlurPx',16),0,24)
+        && nativeDimension(g.get('launchHeroSizePx',144),144,320)
+        && nativeDimension(g.get('launchSheenPct',0),0,100);
+    }
+    function safeTutorialSteps(s) {
+      return s is list && s.size()>=1 && s.size()<=5 && s.hasOnly(['resume','projects','design','add_project','upload_area']) && s.toSet().size()==s.size();
+    }
+    function safeElementGroup(g,ids,w,h) {
+      return g is map && g.keys().hasOnly(['order','weights','heights']) && g.size()==3
+        && g.order is list && g.order.size()==ids.size() && g.order.hasOnly(ids) && g.order.toSet().size()==ids.size()
+        && g.weights is list && g.weights.size()==w && g.weights.hasOnly([20,25,30,31,33,34,35,39,40,42,44,45,47,50,53,55,56,58,60,65,70,75,80])
+        && g.heights is list && g.heights.size()==h && g.heights.hasOnly([80,90,100,108,110,125,150,157,175]);
+    }
+    function safeElementLayout(l) {
+      return l is map && l.keys().hasOnly(['workspace','story','work','profile','metrics']) && l.size()==5
+        && safeElementGroup(l.workspace,['projects','content','resume','appearance','inquiries'],5,2)
+        && safeElementGroup(l.story,['about','hero','expertise'],2,2)
+        && safeElementGroup(l.work,['skills','projects'],2,1)
+        && safeElementGroup(l.profile,['domain','premium'],2,1)
+        && safeElementGroup(l.metrics,['projects','messages','visits'],3,1);
+    }
+    function safeControlOrder(o,ids) {
+      return o is list && o.size()==ids.size() && o.toSet()==ids.toSet();
+    }
+    function safeControlLayout(c) {
+      return c is map && c.keys().hasOnly(['orders','iconSizes']) && c.size()==2
+        && c.orders is map && c.orders.keys().hasOnly(['navigation','login','projectToolbar','skillToolbar','languageToolbar','projectIdentity','projectDetails','profileSafety','profileLegal']) && c.orders.size()==9
+        && safeControlOrder(c.orders.navigation,['home','projects','content','profile'])
+        && safeControlOrder(c.orders.login,['google','biometrics'])
+        && safeControlOrder(c.orders.projectToolbar,['search','add'])
+        && safeControlOrder(c.orders.skillToolbar,['edit','delete'])
+        && safeControlOrder(c.orders.languageToolbar,['sync','add'])
+        && safeControlOrder(c.orders.projectIdentity,['title','category','icon'])
+        && safeControlOrder(c.orders.projectDetails,['summary','description','role','techStack','liveLink','githubLink'])
+        && safeControlOrder(c.orders.profileSafety,['reset','signOut'])
+        && safeControlOrder(c.orders.profileLegal,['privacy','terms'])
+
+
+
+
+
+
+
+
+
+        && c.iconSizes is map && c.iconSizes.keys().hasOnly(['projectsSearch','projectsAdd','skillEdit','skillDelete','languageSync','languageAdd','back','contentSave','designSave']) && c.iconSizes.size()==9
+        && c.iconSizes.projectsSearch is int && c.iconSizes.projectsSearch in [0,24,26,28,30,32]
+        && c.iconSizes.projectsAdd is int && c.iconSizes.projectsAdd in [0,24,26,28,30,32]
+        && c.iconSizes.skillEdit is int && c.iconSizes.skillEdit in [0,24,26,28,30,32]
+        && c.iconSizes.skillDelete is int && c.iconSizes.skillDelete in [0,24,26,28,30,32]
+        && c.iconSizes.languageSync is int && c.iconSizes.languageSync in [0,24,26,28,30,32]
+        && c.iconSizes.languageAdd is int && c.iconSizes.languageAdd in [0,24,26,28,30,32]
+        && c.iconSizes.back is int && c.iconSizes.back in [0,24,26,28,30,32]
+        && c.iconSizes.contentSave is int && c.iconSizes.contentSave in [0,24,26,28,30,32]
+        && c.iconSizes.designSave is int && c.iconSizes.designSave in [0,24,26,28,30,32];
+    }
+    function safeNestedOrders(o) {
+      return o is map && o.keys().hasOnly(['contentWebsite','domainSections','resumeSections','resumePreview','appearanceSections','websiteThemes','membershipPlans','inquiryDetail','inquiryDeleteDialog','skillItemActions','skillsManager','languageRow','languageContentMenu','onboardingSlide','onboardingFooter','profileFields','homeObjects','homeClassic','projectDetailBlocks','projectDetailActions','projectLegacyIdentity','iconReviewActions','coverActions','confirmationActions','projectMosaicSlots']) && o.size()==25
+        && safeControlOrder(o.contentWebsite,['contact','navbar','seo','language'])
+        && safeControlOrder(o.domainSections,['publicLink','baseUrl','username','customDomain','dns','customLink'])
+        && safeControlOrder(o.resumeSections,['upload','progress','preview'])
+        && safeControlOrder(o.resumePreview,['personal','experience','projects','skills'])
+        && safeControlOrder(o.appearanceSections,['theme','hero','layout'])
+        && safeControlOrder(o.websiteThemes,['auto','dark','light'])
+        && safeControlOrder(o.membershipPlans,['monthly','yearly'])
+        && safeControlOrder(o.inquiryDetail,['reply','delete'])
+        && safeControlOrder(o.inquiryDeleteDialog,['cancel','delete'])
+        && safeControlOrder(o.skillItemActions,['edit','delete'])
+        && safeControlOrder(o.skillsManager,['header','sections','add'])
+        && safeControlOrder(o.languageRow,['delete','open'])
+        && safeControlOrder(o.languageContentMenu,['edit','hero','about','expertise','contact','projectsPage','projects','skills','navbar'])
+        && safeControlOrder(o.onboardingSlide,['icon','title','description'])
+        && safeControlOrder(o.onboardingFooter,['progress','next'])
+        && safeControlOrder(o.profileFields,['name','email','save'])
+        && safeControlOrder(o.homeObjects,['overview', 'workspace', 'projects'])
+        && safeControlOrder(o.homeClassic,['projects', 'overview', 'workspace'])
+        && safeControlOrder(o.projectDetailBlocks,['category', 'artwork', 'actions'])
+        && safeControlOrder(o.projectDetailActions,['live', 'edit', 'copy', 'github'])
+        && safeControlOrder(o.projectLegacyIdentity,['cover', 'title'])
+        && safeControlOrder(o.iconReviewActions,['preview', 'choose'])
+        && safeControlOrder(o.coverActions,['variation', 'use'])
+        && safeControlOrder(o.confirmationActions,['confirm', 'cancel'])
+        && safeControlOrder(o.projectMosaicSlots,['slot1', 'slot2', 'slot3', 'slot4', 'slot5', 'slot6', 'slot7', 'slot8']);
+    }
+    function safeEditorOrders(o) {
+      return o is map && o.keys().hasOnly(['editorSeo','editorHero','editorAbout','editorContact','editorSkills','editorExpertise','editorNavbar','editorProjectsPage']) && o.size()==8
+        && safeControlOrder(o.editorSeo,['ogImage','seoDescription','seoTitle'])
+        && safeControlOrder(o.editorHero,['badge','cta','imageUrl','secondaryCta','subtitle','title'])
+        && safeControlOrder(o.editorAbout,['biography','education','experience','interests','location','resumeUrl','socialLinks','title'])
+        && safeControlOrder(o.editorContact,['cta','description','email','formEmailLabel','formEmailPlaceholder','formMessageLabel','formMessagePlaceholder','formNameLabel','formNamePlaceholder','formSubjectLabel','formSubjectPlaceholder','formSubmitButton','personalEmail','secondaryCta','title'])
+        && safeControlOrder(o.editorSkills,['backend','backendTitle','frameworks','frameworksTitle','frontend','frontendTitle','mobile','mobileTitle','tools','toolsTitle'])
+        && safeControlOrder(o.editorExpertise,['label','services','stats','title'])
+        && safeControlOrder(o.editorNavbar,['ctaText','items','logoText'])
+        && safeControlOrder(o.editorProjectsPage,['description','label','title','titleHighlight']);
+    }
+    function safeNativePolicy(p) {
+      return p is map && p.keys().hasOnly(['navStyle','cardShape','thumbShape','motionDurationMs','mosaicLayout','coverPolicy','dockStyle','loginStyle','loginTone','artworkStyle','workspaceStyle','decorativeCardArrows','projectMosaicStyle','tutorialEnabled','tutorialStyle','tutorialTone','tutorialSteps','launchStyle','launchTone'])
+        && p.navStyle in ['connected','pill','bar']
+        && p.cardShape in ['rounded','squircle','square','notched']
+        && p.thumbShape in ['rounded','circle','square']
+        && nativeDimension(p.motionDurationMs,0,500)
+        && p.get('mosaicLayout','classic') in ['classic','editorial']
+        && p.get('coverPolicy','existing') in ['existing','icon-only']
+        && p.get('dockStyle','standard') in ['standard','frosted']
+        && p.get('loginStyle','classic') in ['classic','collage']
+        && p.get('loginTone','light') in ['light','dark']
+        && p.get('artworkStyle','generated') in ['approved','generated']
+        && p.get('workspaceStyle','editorial') in ['editorial','object-gallery']
+        && p.get('decorativeCardArrows',true) is bool
+        && p.get('projectMosaicStyle','classic') in ['sculpted','classic']
+        && p.get('tutorialEnabled',true) is bool
+        && p.get('tutorialStyle','classic') in ['coachmark','classic']
+        && p.get('tutorialTone','auto') in ['auto','light','dark']
+        && safeTutorialSteps(p.get('tutorialSteps',['resume','projects','design','add_project','upload_area']))
+        && p.get('launchStyle','classic') in ['precision','classic']
+        && p.get('launchTone','auto') in ['dark','light','auto'];
+    }
+    // Separate bounded geometry and policy validation prevents Firestore's
+    // expression ceiling without accepting unchecked values. Only the exact
+    // MFA-owner stage documents may be copied into a reviewed draft.
+    function nativeStageMatches(uid,base,p) {
+      let gd=getAfter(/databases/$(database)/documents/nativeDesignGeometryStage/$(uid)).data;
+      let pd=getAfter(/databases/$(database)/documents/nativeDesignPolicyStage/$(uid)).data;
+      let a=p.atom;
+      return p is map && p.keys().hasOnly(['atom']) && p.size()==1 && a is map
+        && gd.baseRevision==base && pd.baseRevision==base
+        && gd.geometry==a.geometry && a.diff(pd.policy).affectedKeys().hasOnly(['geometry','elementLayout','controlLayout'])
+        && (!('elementLayout' in a) || nativeElementStageMatches(uid,base,a.elementLayout))
+
+        && (!('controlLayout' in a) || nativeControlStagesMatch(uid,base,a.controlLayout));
+    }
+    function nativeElementStageMatches(uid,base,layout) {
+      let d=getAfter(/databases/$(database)/documents/nativeDesignElementStage/$(uid)).data;
+      return d.baseRevision==base && d.layout==layout;
+    }
+    match /nativeDesignElementStage/{uid} {
+      allow get: if nativeOwner() && request.auth.uid==uid;
+      allow list,delete: if false;
+      allow create,update: if nativeOwner() && request.auth.uid==uid
+        && request.resource.data.keys().hasOnly(['baseRevision','layout']) && request.resource.data.size()==2
+        && request.resource.data.baseRevision is int && request.resource.data.baseRevision>=0 && request.resource.data.baseRevision<9007199254740991
+        && safeElementLayout(request.resource.data.layout);
+    }
+    function nativeControlStagesMatch(uid,base,c) {
+      let s=getAfter(/databases/$(database)/documents/nativeDesignControlStage/$(uid)).data;
+      let n=getAfter(/databases/$(database)/documents/nativeDesignNestedStage/$(uid)).data;
+      let e=getAfter(/databases/$(database)/documents/nativeDesignEditorStage/$(uid)).data;
+      return c is map && c.keys().hasOnly(['orders','iconSizes']) && c.size()==2
+        && s.baseRevision==base && n.baseRevision==base && e.baseRevision==base && s.layout.iconSizes==c.iconSizes
+        && c.orders.diff(s.layout.orders).affectedKeys().hasOnly(['homeObjects','homeClassic','projectDetailBlocks','projectDetailActions','projectLegacyIdentity','iconReviewActions','coverActions','confirmationActions','projectMosaicSlots','contentWebsite','domainSections','resumeSections','resumePreview','appearanceSections','websiteThemes','membershipPlans','inquiryDetail','inquiryDeleteDialog','skillItemActions','skillsManager','languageRow','languageContentMenu','onboardingSlide','onboardingFooter','profileFields','editorSeo','editorHero','editorAbout','editorContact','editorSkills','editorExpertise','editorNavbar','editorProjectsPage'])
+        && c.orders.diff(n.orders).affectedKeys().hasOnly(['navigation','login','projectToolbar','skillToolbar','languageToolbar','projectIdentity','projectDetails','profileSafety','profileLegal','editorSeo','editorHero','editorAbout','editorContact','editorSkills','editorExpertise','editorNavbar','editorProjectsPage'])
+        && c.orders.diff(e.orders).affectedKeys().hasOnly(['homeObjects','homeClassic','projectDetailBlocks','projectDetailActions','projectLegacyIdentity','iconReviewActions','coverActions','confirmationActions','projectMosaicSlots','navigation','login','projectToolbar','skillToolbar','languageToolbar','projectIdentity','projectDetails','profileSafety','profileLegal','contentWebsite','domainSections','resumeSections','resumePreview','appearanceSections','websiteThemes','membershipPlans','inquiryDetail','inquiryDeleteDialog','skillItemActions','skillsManager','languageRow','languageContentMenu','onboardingSlide','onboardingFooter','profileFields']);
+    }
+    match /nativeDesignControlStage/{uid} {
+      allow get: if nativeOwner() && request.auth.uid==uid;
+      allow list,delete: if false;
+      allow create,update: if nativeOwner() && request.auth.uid==uid
+        && request.resource.data.keys().hasOnly(['baseRevision','layout']) && request.resource.data.size()==2
+        && request.resource.data.baseRevision is int && request.resource.data.baseRevision>=0 && request.resource.data.baseRevision<9007199254740991
+        && safeControlLayout(request.resource.data.layout);
+    }
+    match /nativeDesignNestedStage/{uid} {
+      allow get: if nativeOwner() && request.auth.uid==uid;
+      allow list,delete: if false;
+      allow create,update: if nativeOwner() && request.auth.uid==uid
+        && request.resource.data.keys().hasOnly(['baseRevision','orders']) && request.resource.data.size()==2
+        && request.resource.data.baseRevision is int && request.resource.data.baseRevision>=0 && request.resource.data.baseRevision<9007199254740991
+        && safeNestedOrders(request.resource.data.orders);
+    }
+    match /nativeDesignEditorStage/{uid} {
+      allow get: if nativeOwner() && request.auth.uid==uid;
+      allow list,delete: if false;
+      allow create,update: if nativeOwner() && request.auth.uid==uid
+        && request.resource.data.keys().hasOnly(['baseRevision','orders']) && request.resource.data.size()==2
+        && request.resource.data.baseRevision is int && request.resource.data.baseRevision>=0 && request.resource.data.baseRevision<9007199254740991
+        && safeEditorOrders(request.resource.data.orders);
+    }
+    match /nativeDesignGeometryStage/{uid} {
+      allow get: if nativeOwner() && request.auth.uid==uid;
+      allow list,delete: if false;
+      allow create,update: if nativeOwner() && request.auth.uid==uid
+        && request.resource.data.size()==2 && request.resource.data.baseRevision is int
+        && request.resource.data.baseRevision>=0 && request.resource.data.baseRevision<9007199254740991
+        && safeNativeGeometry(request.resource.data.geometry);
+    }
+    match /nativeDesignPolicyStage/{uid} {
+      allow get: if nativeOwner() && request.auth.uid==uid;
+      allow list,delete: if false;
+      allow create,update: if nativeOwner() && request.auth.uid==uid
+        && request.resource.data.size()==2 && request.resource.data.baseRevision is int
+        && request.resource.data.baseRevision>=0 && request.resource.data.baseRevision<9007199254740991
+        && safeNativePolicy(request.resource.data.policy);
+    }
+    function nativeNextRevision(s) {
+      return (!exists(/databases/$(database)/documents/nativeDesignPublished/current) && s.revision==1)
+        || (exists(/databases/$(database)/documents/nativeDesignPublished/current)
+          && s.revision==get(/databases/$(database)/documents/nativeDesignPublished/current).data.revision+1);
+    }
+    function nativeDraftMatches(s) {
+      let d=get(/databases/$(database)/documents/nativeDesignDrafts/$(request.auth.uid)).data;
+      return d.schemaVersion==1 && d.baseRevision==s.revision-1 && d.products==s.products;
+    }
+    match /nativeDesignDrafts/{uid} {
+      allow get: if nativeOwner() && request.auth.uid==uid;
+      allow list,delete: if false;
+      function validDraft(d) {
+        let p=d.products;
+        return d.size()==4 && d.schemaVersion==1 && d.baseRevision is int && d.baseRevision>=0
+          && d.baseRevision<9007199254740991 && d.updatedAt==request.time && nativeStageMatches(uid,d.baseRevision,p);
+      }
+      allow create,update: if nativeOwner() && request.auth.uid==uid && validDraft(request.resource.data);
+    }
+    match /nativeDesignPublished/current {
+      allow get: if true;
+      allow list,delete: if false;
+      allow create,update: if nativeOwner() && snapshotMetadata(request.resource.data)
+        && request.resource.data.revision<=9007199254740991 && nativeStageMatches(request.auth.uid,request.resource.data.revision-1,request.resource.data.products)
+        && ((resource==null && request.resource.data.revision==1) || (resource!=null && request.resource.data.revision==resource.data.revision+1)) && nativeDraftMatches(request.resource.data)
+        && !exists(/databases/$(database)/documents/nativeDesignVersions/$(request.resource.data.versionId))
+        && getAfter(/databases/$(database)/documents/nativeDesignVersions/$(request.resource.data.versionId)).data==request.resource.data;
+    }
+    match /nativeDesignVersions/{versionId} {
+      allow get,list: if nativeOwner();
+      allow create: if nativeOwner() && snapshotMetadata(request.resource.data)
+        && request.resource.data.versionId==versionId
+        // Current is independently shape-validated and requires this exact immutable version in the same atomic write.
+        && getAfter(/databases/$(database)/documents/nativeDesignPublished/current).data==request.resource.data;
+      allow update,delete: if false;
+    }
+
     // Low-code author text and immutable revisions are server-only, never public/direct-client writable.
     match /lowcodeOwners/{owner}/{document=**} { allow read, write: if false; }
     match /{document=**} { allow read, write: if false; }

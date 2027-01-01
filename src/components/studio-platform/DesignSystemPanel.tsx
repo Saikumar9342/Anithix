@@ -17,6 +17,8 @@ import {DESIGN_CLOUD_ENABLED,completeDesignProducts,type CompleteDesignProducts}
 import {listenBrandAuth} from '@/lib/firebase-brand-client';
 import {publishDesign,readDesignOwner,saveDesignDraft} from '@/lib/firebase-design-client';
 import './design-system-panel.css';
+import {NativeGeometryPanel} from './NativeGeometryPanel';
+import {ATOM_NATIVE_SPECIMEN_APPEARANCE} from '@/lib/design-contract/atom-native-appearance';
 
 const presets:readonly {label:string;value:DesignPreset}[]=[{value:'shadcn',label:'Shadcn · refined'},{value:'tailwind',label:'Tailwind · utility'},{value:'native',label:'Native · spacious'}];
 const labels:Record<DesignColorKey,string>={background:'Background',foreground:'Foreground',surface:'Surface',surfaceForeground:'Surface text',primary:'Primary',primaryForeground:'Primary text',accent:'Accent',accentForeground:'Accent text',border:'Border',muted:'Muted background',mutedForeground:'Muted text'};
@@ -59,6 +61,7 @@ export function DesignSystemPanel({selectedProduct}:{selectedProduct:UiProductId
    <h3>Product profiles</h3><div className="design-profile-list">{PRODUCT_IDS.map(id=><div key={id}><span>{manifest.products[id].name}</span><Badge variant="outline">{draft[id].preset}</Badge><small>{cloudReady?'Adapter health unverified':'Runtime activation pending'}</small></div>)}</div>
    {!valid&&<div role="alert" className="design-errors"><b>Fix the following before saving or exporting:</b><ul>{errors.map(e=><li key={e}>{e}</li>)}</ul></div>}</div>
   </div>
+  {selectedProduct==='atom'&&<NativeGeometryPanel appearance={ATOM_NATIVE_SPECIMEN_APPEARANCE}/>}
   <Dialog open={review} onOpenChange={setReview}><DialogContent><DialogHeader><DialogTitle>Publish design revision {revision+1}?</DialogTitle><DialogDescription>Only validated public appearance tokens are included. Enabled product adapters will fetch this revision. The existing UI and Identity revision histories are unchanged.</DialogDescription></DialogHeader><DialogFooter><Button variant="outline" onClick={()=>setReview(false)} disabled={busy}>Cancel</Button><Button onClick={publish} disabled={!cloudReady||!saved||!valid||busy}>Publish revision</Button></DialogFooter></DialogContent></Dialog>
  </section>
 }
