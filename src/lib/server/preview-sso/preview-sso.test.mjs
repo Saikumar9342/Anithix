@@ -106,3 +106,12 @@ test('only verified freshness error is mapped to the explicit reauthentication c
  const broker=createStudioPreviewBroker({enabled:()=>true,studioPrivateKey:studio.privateKey,orbisPublicKey:orbis.publicKey,verifyOwner:async()=>{throw Object.assign(Error('private data must not leak'),{code:'FRESH_MFA_REQUIRED'})},fetcher:()=>{throw Error('must not fetch')}});
  const result=await broker(request);assert.equal(result.status,401);assert.deepEqual(await result.json(),{error:'Private preview unavailable',code:'FRESH_MFA_REQUIRED'});
 });
+
+test('single-line escaped PEM is interoperable with ordinary PEM',()=>{
+ const clock=1800000000,escaped=value=>value.replaceAll('\n','\\n');
+ const payload=studioAssertion({purpose:'link-status',studioOwner:uid,googleSubject,linkId:NO_LINK,challenge:hex(32),clock});
+ const signer=createAssertionSigner(escaped(studio.privateKey),()=>clock);
+ const verifier=createAssertionVerifier(escaped(studio.publicKey),()=>clock);
+ assert.deepEqual(verifier(signer(payload),'link-status'),payload);
+ assert.deepEqual(createAssertionVerifier(studio.publicKey,()=>clock)(signer(payload),'link-status'),payload);
+});

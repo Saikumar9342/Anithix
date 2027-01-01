@@ -30,7 +30,7 @@ function validate(payload,clock,purpose){
  else if(!linked)throw Error('Invalid linked identity');
  return Object.fromEntries(ordered.map(k=>[k,payload[k]]));
 }
-function key(pem,privateKey){const result=privateKey?createPrivateKey(pem):createPublicKey(pem);if(result.asymmetricKeyType!=='ed25519')throw Error('Dedicated Ed25519 preview key required');return result}
+function key(pem,privateKey){const input=typeof pem==="string"&&pem.includes("\\n")?pem.replaceAll("\\n","\n"):pem;const result=privateKey?createPrivateKey(input):createPublicKey(input);if(result.asymmetricKeyType!=='ed25519')throw Error('Dedicated Ed25519 preview key required');return result}
 function decode(v,limit){if(typeof v!=='string'||! /^[A-Za-z0-9_-]+$/.test(v)||v.length>limit)throw Error('Invalid preview assertion encoding');const bytes=Buffer.from(v,'base64url');if(bytes.toString('base64url')!==v)throw Error('Noncanonical preview assertion');return bytes}
 export function assertDistinctPreviewKeys(studioPrivateKey,orbisPublicKey){
  const a=createPublicKey(key(studioPrivateKey,true)).export({format:'der',type:'spki'}),b=key(orbisPublicKey,false).export({format:'der',type:'spki'});
