@@ -28,7 +28,7 @@ try{for(const [width,height] of [[1536,960],[1536,680],[1280,720],[390,844]]){
  assert(await specimen.locator('[data-artwork-source="neutral-placeholder"]').count()>0);
  assert.equal(await specimen.locator('img[src*="/studio-artwork/"]').count(),0);
  assert(!/Orbis|Graviton|Lumen|UniVault|Forge|Pulse/.test(await specimen.innerText()));
- assert.equal(variants,27);assert.deepEqual(errors,[]);
+ assert.equal(variants,45);assert.deepEqual(errors,[]);
  console.log('PASS',width,height,'all '+variants+' native variants validated and rendered');
  }finally{await context.close()}
 }}finally{await browser.close()}
