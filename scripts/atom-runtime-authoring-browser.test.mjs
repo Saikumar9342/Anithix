@@ -1,0 +1,32 @@
+import assert from "node:assert/strict";
+import {createServer} from "node:http";
+import {once} from "node:events";
+import {readFile} from "node:fs/promises";
+import {fileURLToPath} from "node:url";
+import {join} from "node:path";
+import {build} from "esbuild";
+import {chromium} from "playwright";
+import {validateAtomComposition} from "../src/lib/lowcode/atom-composition.mjs";
+const root=fileURLToPath(new URL("..",import.meta.url)),source='import React from "react";import {createRoot} from "react-dom/client";import {VisualBuilder} from "./src/components/studio-platform/VisualBuilder";createRoot(document.getElementById("root")).render(<VisualBuilder product="atom"/>);';
+const built=await build({stdin:{contents:source,loader:"jsx",resolveDir:root},bundle:true,write:false,outfile:join(root,"native-fixture.js"),jsx:"automatic",platform:"browser",define:{"process.env":"{}","process.env.NODE_ENV":'"development"',"process.env.NEXT_PUBLIC_ANITHIX_ATOM_RUNTIME_LOCAL":'"1"'},logLevel:"error",loader:{".woff":"dataurl",".woff2":"dataurl",".png":"dataurl",".svg":"dataurl"}});
+const js=built.outputFiles.find(f=>f.path.endsWith(".js")).text,css=built.outputFiles.find(f=>f.path.endsWith(".css"))?.text||"";
+const host=createServer((req,res)=>{if(req.url==="/native-fixture.js"){res.setHeader("Content-Type","text/javascript");return res.end(js)}if(req.url==="/native-fixture.css"){res.setHeader("Content-Type","text/css");return res.end(css)}res.setHeader("Content-Type","text/html");res.end('<!doctype html><html><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="/native-fixture.css"><body style="margin:0;--border:#333;--foreground:#eee;--muted-foreground:#aaa;--primary:#e4b85a;--card:#202020;background:#161719;color:#eee;font:14px Arial"><div id="root"></div><script src="/native-fixture.js"></script></body></html>')});
+let browser;
+try{
+ host.listen(0,"127.0.0.1");await once(host,"listening");const origin="http://127.0.0.1:"+host.address().port;
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true});
+ const page=await browser.newPage({viewport:{width:1280,height:900},acceptDownloads:true}),errors=[],external=[];page.on("pageerror",e=>errors.push(e.message));await page.route("**/*",r=>{const u=new URL(r.request().url());if(u.origin!==origin){external.push(u.origin);return r.abort()}return r.continue()});
+ await page.goto(origin);await page.getByRole("button",{name:"Mobile preview",exact:true}).waitFor();
+ assert.equal(await page.getByRole("button",{name:"Desktop preview",exact:true}).count(),0);assert.equal(await page.getByRole("button",{name:"Add Image placeholder",exact:true}).count(),0);assert.equal(await page.getByRole("button",{name:"Add Navigation",exact:true}).count(),0);
+ for(const name of ["Add Heading","Add Metric","Add Table","Add Text input","Add Button"])await page.getByRole("button",{name,exact:true}).click();
+ await page.getByRole("button",{name:/Open runtime mappings/}).click();
+ const choose=async(name,option)=>{await page.getByRole("combobox",{name}).click();await page.getByRole("option",{name:option,exact:true}).click()};
+ await choose("Total items data source","portfolio-project-count");await page.getByLabel("total",{exact:true}).check();
+ await choose("Records data source","portfolio-project-list");await page.getByLabel("title",{exact:true}).check();await page.getByLabel("category",{exact:true}).check();
+ await choose("Continue data source","portfolio-project-count");
+ assert.equal(await page.getByLabel("Local review session key").count(),0);assert.equal(await page.getByRole("button",{name:"Review and publish locally"}).count(),0);
+ const ready=page.waitForEvent("download");await page.getByRole("button",{name:"Validate & export Atom JSON"}).click();const download=await ready;const path=await download.path();assert(path);const def=validateAtomComposition(JSON.parse(await readFile(path,"utf8")));
+ assert.equal(def.product,"atom");assert.equal(def.pages[0].blocks.length,5);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ await page.setViewportSize({width:390,height:820});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"Mobile composer overflow");
+ console.log("PASS actual mobile-only VisualBuilder → validated native JSON download; registered operation bindings; zero external requests, publish controls or overflow");
+}finally{await browser?.close();host.close();}

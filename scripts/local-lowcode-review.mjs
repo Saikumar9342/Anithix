@@ -1,6 +1,6 @@
 import http from "node:http";import {timingSafeEqual,createHash} from "node:crypto";
 import {parse,validate,canonicalDefinition,capabilityHash} from "../src/lib/lowcode/contract.mjs";
-const registeredHash=await capabilityHash();const hashOf=d=>createHash("sha256").update(canonicalDefinition(d)).digest("hex");
+const hashOf=d=>createHash("sha256").update(canonicalDefinition(d)).digest("hex");
 export function createLocalReviewServer({key,studioOrigin="http://localhost:3000",orbisOrigin="http://localhost:5173"}){
  if(typeof key!=="string"||key.length<32)throw Error("Local review session key required");
  let revision=0,draftVersion=0,draft=null;const versions=new Map();
@@ -15,12 +15,12 @@ export function createLocalReviewServer({key,studioOrigin="http://localhost:3000
   try{
    if(req.headers["content-type"]!=="application/json")throw Error("JSON required");let bytes=0,chunks=[];for await(const chunk of req){bytes+=chunk.length;if(bytes>131072)throw Error("Request too large");chunks.push(chunk)}const data=new TextDecoder("utf-8",{fatal:true}).decode(Buffer.concat(chunks));
    const body=JSON.parse(data);const op=req.url.slice(1),fields=op==="state"?["operation"]:op==="save"?["operation","revision","draftVersion","definition"]:op==="publish"?["operation","revision","draftVersion","confirm","hash","capabilityHash"]:["operation","revision","draftVersion","confirm","target"];if(!body||Object.getPrototypeOf(body)!==Object.prototype||Object.keys(body).length!==fields.length||!fields.every(k=>Object.hasOwn(body,k))||body.operation!==op)throw Error("Invalid review request");
-   if(req.url==="/state")return reply(200,{revision,draftVersion,...(req.url==="/save"&&draft?{hash:hashOf(draft),capabilityHash:registeredHash}:{})});
+   if(req.url==="/state")return reply(200,{revision,draftVersion,...(req.url==="/save"&&draft?{hash:hashOf(draft),capabilityHash:await capabilityHash(draft.capabilityVersion)}:{})});
    if(body.revision!==revision||body.draftVersion!==draftVersion)return reply(409,{error:"Stale review. Reload state."});
    if(req.url==="/save"){draft=parse(body.definition);draftVersion++;}
-   if(req.url==="/publish"){if(body.confirm!==true||!draft||body.hash!==hashOf(draft)||body.capabilityHash!==registeredHash)throw Error("Exact reviewed draft hash required");if(body.revision!==revision||body.draftVersion!==draftVersion)return reply(409,{error:"Stale review. Reload state."});versions.set(++revision,validate(draft));draft=null;draftVersion++;}
+   if(req.url==="/publish"){if(body.confirm!==true||!draft||body.hash!==hashOf(draft)||body.capabilityHash!==await capabilityHash(draft.capabilityVersion))throw Error("Exact reviewed draft hash required");if(body.revision!==revision||body.draftVersion!==draftVersion)return reply(409,{error:"Stale review. Reload state."});versions.set(++revision,validate(draft));draft=null;draftVersion++;}
    if(req.url==="/rollback"){if(body.confirm!==true||!versions.has(body.target))throw Error("Unknown or unconfirmed rollback");versions.set(++revision,validate(versions.get(body.target)));draft=null;draftVersion++;}
-   return reply(200,{revision,draftVersion,...(req.url==="/save"&&draft?{hash:hashOf(draft),capabilityHash:registeredHash}:{})})
+   return reply(200,{revision,draftVersion,...(req.url==="/save"&&draft?{hash:hashOf(draft),capabilityHash:await capabilityHash(draft.capabilityVersion)}:{})})
   }catch(error){return reply(400,{error:error instanceof Error?error.message:"Invalid request"})}
  });
 }
