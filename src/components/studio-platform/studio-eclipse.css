@@ -111,3 +111,27 @@
  .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-canvas-toolbar{padding:3px 7px!important;min-height:0!important}
  .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-workbench[data-single-selector=true]{height:auto!important;min-height:0!important;align-self:stretch;margin-bottom:0!important}
 }
+
+/* Compact unified Canvas chrome; no changes to sizing, publication or SSO logic. */
+.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] :is(.uc-toolbar,.reference-top){border-radius:10px!important}
+.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-canvas-toolbar{background:var(--halo-card)!important;border-radius:9px 9px 0 0!important;gap:7px!important;align-items:center}
+.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-canvas-product strong{font-size:12px;font-weight:650}
+.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-canvas-product i{width:7px;height:7px}
+.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-actions{align-items:center}
+.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-actions .reference-action:not(:disabled){border-color:transparent!important;background:transparent!important}
+.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-actions .reference-action:hover:not(:disabled){border-color:var(--halo-border)!important;background:var(--halo-control)!important}
+.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] :is(.ui-device-switch,.reference-versionbar .ui-toggle,.real-preview-zoom){padding:2px!important;gap:2px!important;border-radius:8px!important;background:var(--halo-control)!important}
+.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] :is(.ui-device-switch,.reference-versionbar .ui-toggle,.real-preview-zoom) button{min-height:26px!important;border-radius:6px!important;font-size:11px!important}
+.studio-halo[data-studio-appearance] .real-preview-compact-tools{gap:7px!important}
+.studio-halo[data-studio-appearance] .real-preview-compact-tools .orbis-connection-trigger{display:inline-flex;align-items:center;gap:6px;min-height:30px!important;padding:3px 7px!important;font-size:11px!important;white-space:nowrap;border-radius:8px!important;border:1px solid var(--halo-border)!important;background:var(--halo-control)!important;color:var(--halo-strong)!important}
+.studio-halo[data-studio-appearance] .orbis-connection-trigger[data-connection=verified]>svg{color:#65b895!important}
+.studio-halo[data-studio-appearance] .orbis-connection-trigger .orbis-link-expiry{padding:3px 5px;background:var(--halo-card);color:var(--halo-muted);border-radius:5px}
+.studio-halo[data-studio-appearance] .orbis-connection-trigger .orbis-link-expiry[data-warning=true]{background:var(--halo-primary);color:var(--halo-ink)}
+.studio-halo[data-studio-appearance] .real-preview-compact-tools .real-open-icon{min-height:30px!important;min-width:30px;border-radius:8px!important}
+@media(min-width:1200px) and (min-height:550px){
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .uc-toolbar .uc-modes button{min-height:30px!important;padding:4px 10px!important}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .uc-toolbar .canvas-inspector-trigger{min-height:30px!important}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-top .reference-actions>button{min-height:30px!important;padding:3px 8px!important;font-size:12px!important}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-canvas-toolbar{min-height:36px!important;padding:3px 7px!important}
+}
+@media(max-width:760px){.studio-halo[data-studio-appearance] .real-preview-compact-tools{gap:4px!important}.studio-halo[data-studio-appearance] .real-preview-compact-tools .orbis-connection-trigger{font-size:10px!important}}
