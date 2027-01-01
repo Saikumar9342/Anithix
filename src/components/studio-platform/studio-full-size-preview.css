@@ -54,7 +54,7 @@
 /* Merge the two top rails on wide monitors independently of desktop sizing, leaving the maximum usable height
    for the actual app. Review/history retain their normal layout. */
 @media(min-width:1450px) and (min-height:550px){
- .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design]:has(.real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall],[data-preview-sizing=fit])):not(:has(.ui-review,.reference-history)){display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:5px;padding:5px 7px}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design]:has(.real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall],[data-preview-sizing=fit])):not(:has(.ui-review,.reference-history)){display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:4px;padding:4px 5px}
  .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design]:has(.real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall],[data-preview-sizing=fit])):not(:has(.ui-review,.reference-history))>.uc-design-body,
  .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design]:has(.real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall],[data-preview-sizing=fit])):not(:has(.ui-review,.reference-history)) .ui-reference-ready{display:contents!important}
  .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design]:has(.real-preview:is([data-preview-sizing=live],[data-preview-sizing=tall],[data-preview-sizing=fit])):not(:has(.ui-review,.reference-history))>.uc-toolbar{grid-column:1;grid-row:1;margin:0!important;padding:5px 7px;gap:8px}

@@ -23,7 +23,7 @@
  --studio-chrome-depth:0 9px 26px #4c2c4f15;--atelier-shadow:0 14px 35px #4c2c4f21;
 }
 .studio-halo[data-studio-appearance] .workspace-titlebar{
- background:radial-gradient(ellipse at 0% 7%,color-mix(in srgb,var(--studio-product-glow,var(--studio-iris)) 17%,transparent),transparent 46%),linear-gradient(165deg,var(--studio-rail-highlight),var(--halo-sidebar) 42%,var(--studio-rail-end) 100%)!important;
+ background:radial-gradient(ellipse at 0% 7%,color-mix(in srgb,var(--studio-product-glow,var(--studio-iris)) 4%,transparent),transparent 44%),linear-gradient(165deg,var(--studio-rail-highlight),var(--halo-sidebar) 42%,var(--studio-rail-end) 100%)!important;
  border-color:var(--halo-divider)!important;
 }
 .studio-halo[data-studio-appearance] .workspace-wordmark{
@@ -32,9 +32,9 @@
 .studio-halo[data-studio-appearance] .workspace-wordmark small{color:var(--studio-iris)!important}
 .studio-halo[data-studio-appearance] .workspace-wordmark b span{color:var(--halo-primary)!important}
 .studio-halo[data-studio-appearance] .workspace-product{
- background:linear-gradient(125deg,color-mix(in srgb,var(--studio-product-glow,var(--studio-iris)) 13%,var(--halo-card)),var(--halo-card) 72%)!important;
- border-color:color-mix(in srgb,var(--studio-product-glow,var(--studio-iris)) 45%,var(--halo-border))!important;
- box-shadow:0 4px 14px #100c1b18!important;
+ background:linear-gradient(125deg,color-mix(in srgb,var(--studio-product-glow,var(--studio-iris)) 4%,var(--halo-card)),var(--halo-card) 72%)!important;
+ border-color:color-mix(in srgb,var(--studio-product-glow,var(--studio-iris)) 23%,var(--halo-border))!important;
+ box-shadow:0 2px 8px #100c1b0a!important;
 }
 .studio-halo[data-studio-appearance] .workspace-tabs button:not([aria-selected=true]):not(:disabled):hover{background:color-mix(in srgb,var(--studio-iris) 10%,var(--halo-card))!important;color:var(--halo-strong)!important;border-color:var(--halo-border)!important}
 .studio-halo[data-studio-appearance] .workspace-tabs button[aria-selected=true]{
@@ -46,7 +46,7 @@
  background:linear-gradient(112deg,var(--studio-plate-start),var(--studio-plate-end) 72%)!important;border-color:var(--halo-border)!important;
 }
 .studio-halo[data-studio-appearance] .reference-canvas-toolbar{
- background:linear-gradient(110deg,color-mix(in srgb,var(--studio-product-glow,var(--studio-iris)) 9%,var(--halo-card)),var(--halo-card) 38%,var(--studio-plate-end))!important;
+ background:linear-gradient(110deg,color-mix(in srgb,var(--studio-product-glow,var(--studio-iris)) 3%,var(--halo-card)),var(--halo-card) 38%,var(--studio-plate-end))!important;
  border-color:var(--halo-divider)!important;
 }
 .studio-halo[data-studio-appearance] .uc-heading h1,.studio-halo[data-studio-appearance] .native-workspace-header h1{letter-spacing:-.043em;color:var(--halo-strong)!important}
@@ -64,7 +64,7 @@
 .studio-halo[data-studio-appearance] :is(.studio-style-recipes,.studio-type-playground,.design-controls,.design-preview-area,.vb-dock-divider){background:var(--halo-card)!important;border-color:var(--halo-border)!important}
 .studio-halo[data-studio-appearance] :is(.vb-stage,.clab-canvas,.native-runtime-stage){
  background-color:var(--atelier-stage)!important;
- background-image:radial-gradient(ellipse at 45% 5%,color-mix(in srgb,var(--studio-iris) 9%,transparent),transparent 60%),radial-gradient(circle,var(--atelier-dot) .75px,transparent .75px)!important;
+ background-image:radial-gradient(ellipse at 45% 5%,color-mix(in srgb,var(--studio-iris) 4%,transparent),transparent 60%),radial-gradient(circle,var(--atelier-dot) .75px,transparent .75px)!important;
  background-size:auto,20px 20px!important;
 }
 .studio-halo[data-studio-appearance] .vb-dock-grip:is(:hover,:focus-visible,[data-dragging=true]){background:color-mix(in srgb,var(--studio-iris) 15%,transparent)!important;color:var(--studio-iris)!important}
@@ -81,4 +81,33 @@
   border:1px solid color-mix(in srgb,var(--studio-iris) 36%,var(--halo-border));border-radius:11px;
   background:linear-gradient(110deg,#1712212a,transparent 55%),url('/studio/eclipse-sculpture-small.webp') 74% center/cover no-repeat;
  }
+}
+/* Quiet gallery surfaces; color lives in controls, marks and selected states. */
+.studio-halo[data-studio-appearance] .workspace-titlebar{
+ background:linear-gradient(170deg,var(--studio-rail-highlight),var(--halo-sidebar) 27%,var(--studio-rail-end) 100%)!important;
+}
+.studio-halo[data-studio-appearance] :is(.uc-toolbar,.unified-canvas .reference-top,.native-workspace-header,.reference-canvas-toolbar){
+ background:var(--halo-card)!important;
+ border-color:var(--halo-divider)!important;
+ box-shadow:none!important;
+}
+.studio-halo[data-studio-appearance] .workspace-tabs button[aria-selected=true]{box-shadow:inset 3px 0 var(--halo-primary)!important}
+.studio-halo[data-studio-appearance] .workspace-theme-switch{background:var(--halo-card)!important;border-color:var(--halo-divider)!important}
+.studio-halo[data-studio-appearance] .reference-status-detail{display:block!important;position:relative;flex:0 0 auto;align-self:center;color:var(--halo-fg)!important;border:0!important;background:transparent!important;padding:0!important}
+.studio-halo .reference-status-detail summary{display:inline-flex;align-items:center;gap:5px;min-height:32px;list-style:none;cursor:pointer;white-space:nowrap;border:1px solid var(--halo-divider);border-radius:7px;padding:4px 8px;background:var(--halo-control);font-size:11px;color:var(--halo-fg)!important}
+.studio-halo .reference-status-detail summary::-webkit-details-marker{display:none}
+.studio-halo .reference-status-detail summary:focus-visible{outline:2px solid var(--halo-primary);outline-offset:2px}
+.studio-halo .reference-status-detail summary .reference-dot{background:var(--halo-primary)!important}
+.studio-halo .reference-status-popover{position:absolute;z-index:80;top:calc(100% + 6px);right:0;width:min(288px,calc(100vw - 24px));border:1px solid var(--halo-border);border-radius:10px;background:var(--halo-card);color:var(--halo-fg);box-shadow:0 12px 28px #0004;padding:12px;white-space:normal;line-height:1.45;font-size:12px}
+.studio-halo .reference-status-popover strong{color:var(--halo-strong)}
+.studio-halo .reference-status-popover p{margin:5px 0 0;color:var(--halo-fg)!important}
+.studio-halo .reference-top:has(.reference-status-detail[open]){position:relative;z-index:60;overflow:visible!important}
+@media(max-width:760px){.studio-halo .reference-status-popover{left:0;right:auto;max-width:calc(100vw - 24px)}.studio-halo .reference-status-detail summary{min-width:32px;padding:4px 6px;justify-content:center}.studio-halo .reference-status-detail summary span:not(.reference-dot){position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}}
+@media(min-width:1200px) and (min-height:550px){
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design]>.uc-toolbar{padding:3px 7px!important;gap:6px!important}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-top{padding:3px 6px!important;min-height:0!important}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-actions{padding:0!important;gap:4px!important;min-height:0!important}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-actions button{min-height:32px!important;padding-block:4px!important}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-canvas-toolbar{padding:3px 7px!important;min-height:0!important}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-workbench[data-single-selector=true]{height:auto!important;min-height:0!important;align-self:stretch;margin-bottom:0!important}
 }

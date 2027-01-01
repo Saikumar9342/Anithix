@@ -156,3 +156,8 @@
  .studio-halo .vb-body .vb-settings{padding:16px;gap:16px}
  .studio-halo .vb-body .vb-library-items section{margin-top:16px}
 }
+/* Arrange tools must not cover the sibling draft/review actions. Anchor the panel to the preview grid, not the viewport. */
+.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=arrange] .rl-grid[data-layers-collapsed=false] .rl-layers{position:absolute!important;inset:44px 12px 12px auto!important;width:min(420px,calc(100% - 24px))!important;max-height:none!important;z-index:45;scrollbar-gutter:stable}
+@media(max-width:760px){
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=arrange] .rl-grid[data-layers-collapsed=false] .rl-layers{position:relative!important;inset:auto!important;width:auto!important;max-height:380px!important;align-self:stretch;margin:6px;z-index:auto}
+}
