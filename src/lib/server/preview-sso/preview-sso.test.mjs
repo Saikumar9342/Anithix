@@ -115,3 +115,15 @@ test('single-line escaped PEM is interoperable with ordinary PEM',()=>{
  assert.deepEqual(verifier(signer(payload),'link-status'),payload);
  assert.deepEqual(createAssertionVerifier(studio.publicKey,()=>clock)(signer(payload),'link-status'),payload);
 });
+
+
+test('active linked previews may renew within absolute four-hour window but link mutations and final issuance remain guarded',async()=>{
+ const f=fixture(),linkId=await link(f),end=1800014400;
+ f.setIdentity({uid,owner:true,fresh:false,mfa:true,googleSubject,previewExpiresAt:end});f.setClock(1800003600);
+ const status=await f.broker(f.request({operation:'status'}));assert.equal(status.status,200);assert.equal((await status.json()).previewExpiresAt,end);
+ const ticket=await f.broker(f.request({operation:'preview',linkId,challenge:hex(32)}));assert.equal(ticket.status,200);assert.equal((await ticket.json()).previewExpiresAt,end);
+ for(const action of [{operation:'start',confirm:true},{operation:'confirm',linkId,proofHash:hex(32),confirm:true},{operation:'revoke',linkId,confirm:true},{operation:'preview',linkId,challenge:hex(32),extra:true}])assert.equal((await f.broker(f.request(action))).status,401);
+ f.setClock(end-330);assert.equal((await f.broker(f.request({operation:'preview',linkId,challenge:hex(32)}))).status,401);
+ f.setClock(end);assert.equal((await f.broker(f.request({operation:'status'}))).status,401);
+ const unlinked=fixture();unlinked.setIdentity({uid,owner:true,fresh:false,mfa:true,googleSubject,previewExpiresAt:end});assert.equal((await unlinked.broker(unlinked.request({operation:'status'}))).status,401);
+});

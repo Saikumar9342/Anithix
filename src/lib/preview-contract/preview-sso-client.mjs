@@ -13,7 +13,7 @@ const expiryOk=(v,now,max)=>Number.isSafeInteger(v)&&v>now-2&&v<=now+max+5;
 const types=Object.freeze(['requested','approved','active','revoked']);
 const wire=['type','schemaVersion','productId','nonce','requestId'];
 export function readSsoLink(value){
- if(!exact(value,['link']))throw Error('Invalid preview link status');
+ if(!exact(value,['link'])&&!exact(value,['link','previewExpiresAt']))throw Error('Invalid preview link status');
  const link=value.link;if(link===null)return null;
  if(!link||typeof link!=='object'||Array.isArray(link)||!Object.keys(link).every(k=>['state','linkId','identity','proofHash'].includes(k))||!types.includes(link.state)||!idOk(link.linkId))throw Error('Invalid preview link status');
  if(link.identity!==undefined&&(!exact(link.identity,['subject','tenant','provider'])||typeof link.identity.subject!=='string'||link.identity.subject.length<1||link.identity.subject.length>128||link.identity.provider!=='google.com'||!(link.identity.tenant===null||typeof link.identity.tenant==='string'&&link.identity.tenant.length<=128)))throw Error('Invalid link identity');
@@ -26,8 +26,11 @@ export function readLinkStart(v,now=Math.floor(Date.now()/1000)){
  return {linkId:v.linkId,interactionCode:v.interactionCode,expiresAt:v.expiresAt};
 }
 export function readPreviewTicket(v,now=Math.floor(Date.now()/1000)){
- if(!exact(v,['code','expiresAt'])||!codeOk(v.code)||!expiryOk(v.expiresAt,now,30))throw Error('Invalid preview response');
+ if((!exact(v,['code','expiresAt'])&&!exact(v,['code','expiresAt','previewExpiresAt']))||!codeOk(v.code)||!expiryOk(v.expiresAt,now,30))throw Error('Invalid preview response');
  return {code:v.code,expiresAt:v.expiresAt};
+}
+export function readPreviewWindow(v,now=Math.floor(Date.now()/1000)){
+ const end=v?.previewExpiresAt;if(end===undefined)return null;if(!Number.isSafeInteger(end)||end<=now||end>now+14405)throw Error("Invalid preview security window");return end;
 }
 export function readSsoChallenge(event,frame,nonce){
  const d=event?.data;if(!frame||event?.source!==frame||event.origin!==ORBIS_PREVIEW_SSO_ORIGIN||!nonceOk(nonce)||!exact(d,[...wire,'challenge'])||d.type!=='ANITHIX_PREVIEW_SSO_CHALLENGE'||d.schemaVersion!==1||d.productId!=='orbis'||d.nonce!==nonce||!reqOk(d.requestId)||!shaOk(d.challenge))return null;

@@ -23,7 +23,7 @@ function ownerFixture(changes={}){
   if(url==='https://firestore.googleapis.com/v1/projects/anithix-studio/databases/(default)/documents/brandOwners/'+owner+'?mask.fieldPaths=uid&mask.fieldPaths=enabled'){assert.match(opts.headers.Authorization,/^Bearer /);if(changes.parallelBarrier)await changes.parallelBarrier('owner');return ok({name:'projects/anithix-studio/databases/(default)/documents/brandOwners/'+owner,fields:{uid:{stringValue:owner},enabled:{booleanValue:!changes.ownerDenied}}})}
   throw Error('No real network allowed');
  };
- return {calls,verifyOwner:createStudioOwnerVerifier({apiKey,fetcher,now:()=>clock,requireGoogleSubject:changes.requireGoogleSubject===true})}
+ return {calls,verifyOwner:createStudioOwnerVerifier({apiKey,fetcher,now:()=>clock,requireGoogleSubject:changes.requireGoogleSubject===true,allowReadOnlyPreview:changes.allowReadOnlyPreview===true})}
 }
 test('signed Studio token verifies only pinned Google endpoints and current user owner record',async()=>{
  const f=ownerFixture();assert.deepEqual(await f.verifyOwner(jwt()),{uid:owner,owner:true,fresh:true,mfa:true});assert.equal(f.calls.length,3);assert.equal(f.calls[2].opts.headers.Authorization,'Bearer '+jwt());await f.verifyOwner(jwt());assert.equal(f.calls.length,5,'Only signing certs cached; revocation and owner rechecked');
@@ -157,4 +157,18 @@ test('preview owner lookup and owner record read overlap only after JWT verifica
  const claims={...base,firebase:{...base.firebase,identities:{'google.com':[subject]}}};
  assert.deepEqual(await f.verifyOwner(jwt(claims)),{uid:owner,owner:true,fresh:true,mfa:true,googleSubject:subject});
  assert.deepEqual([...started].sort(),['lookup','owner']);
+});
+
+
+test('four-hour read-only MFA window is absolute and opt-in; writes, revoked and non-MFA accounts remain protected',async()=>{
+ const googleSubject='google-owner-stable',firebase={...base.firebase,identities:{'google.com':[googleSubject]}},auth_time=clock-3600;
+ const changes={requireGoogleSubject:true,allowReadOnlyPreview:true,account:{providerUserInfo:[{providerId:'google.com',rawId:googleSubject}],validSince:String(clock-15000)}};
+ const token=jwt({...base,firebase,auth_time});const f=ownerFixture(changes);
+ const verified=await f.verifyOwner(token,{readOnlyPreview:true});assert.equal(verified.fresh,false);assert.equal(verified.previewExpiresAt,auth_time+14400);
+ await assert.rejects(f.verifyOwner(token),{code:'FRESH_MFA_REQUIRED'});
+ await assert.rejects(ownerFixture({...changes,allowReadOnlyPreview:false}).verifyOwner(token,{readOnlyPreview:true}),{code:'FRESH_MFA_REQUIRED'});
+ await assert.rejects(f.verifyOwner(jwt({...base,firebase,auth_time:clock-14401}),{readOnlyPreview:true}),{code:'FRESH_MFA_REQUIRED'});
+ await assert.rejects(ownerFixture({...changes,account:{...changes.account,validSince:String(clock-100)}}).verifyOwner(token,{readOnlyPreview:true}));
+ await assert.rejects(ownerFixture({...changes,account:{...changes.account,mfaInfo:[]}}).verifyOwner(token,{readOnlyPreview:true}));
+ await assert.rejects(ownerFixture({...changes,ownerDenied:true}).verifyOwner(token,{readOnlyPreview:true}));
 });

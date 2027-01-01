@@ -267,3 +267,6 @@
 @media(prefers-reduced-motion:reduce){.studio-halo .orbis-link-progress-track>span[data-indeterminate=true]{animation:none;width:100%;opacity:.55}}
 
 @media(max-width:480px){.studio-halo .orbis-link-dialog .orbis-link-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.studio-halo .orbis-link-expiry{font-size:10px;line-height:1.1;padding:4px 6px;border-radius:6px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;background:var(--halo-border);color:var(--halo-strong)}
+.studio-halo .orbis-link-expiry[data-warning=true]{background:var(--halo-primary);color:var(--halo-primary-foreground,#111);font-weight:750}

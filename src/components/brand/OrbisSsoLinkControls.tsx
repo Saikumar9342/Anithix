@@ -6,7 +6,7 @@ import {OwnerTotpChallenge} from './OwnerTotpChallenge';
 import {safeTotpMessage,type TotpChallenge} from '@/lib/owner-totp-contract';
 import {Button} from '@/components/ui/button';
 import {Dialog,DialogTrigger,DialogContent,DialogHeader,DialogTitle,DialogDescription} from '@/components/ui/dialog';
-import {ORBIS_PREVIEW_SSO_ORIGIN,ORBIS_PREVIEW_SSO_PATH,ORBIS_PREVIEW_LINK_URL,readSsoLink,readLinkStart,readPreviewTicket,readSsoChallenge,ssoCodeMessage,readSsoResult,type SsoLink,type SsoLinkStart,type SsoChallenge} from '@/lib/preview-contract/preview-sso-client.mjs';
+import {ORBIS_PREVIEW_SSO_ORIGIN,ORBIS_PREVIEW_SSO_PATH,ORBIS_PREVIEW_LINK_URL,readSsoLink,readLinkStart,readPreviewTicket,readPreviewWindow,readSsoChallenge,ssoCodeMessage,readSsoResult,type SsoLink,type SsoLinkStart,type SsoChallenge} from '@/lib/preview-contract/preview-sso-client.mjs';
 export const ORBIS_PREVIEW_SSO_READY=process.env.NEXT_PUBLIC_ANITHIX_ORBIS_PREVIEW_SSO_ENABLED==='1';
 type Owner=Pick<User,'uid'|'getIdToken'>;
 type Action={operation:'status'}|{operation:'start';confirm:true}|{operation:'confirm';linkId:string;proofHash:string;confirm:true}|{operation:'preview';linkId:string;challenge:string}|{operation:'revoke';linkId:string;confirm:true};
@@ -24,9 +24,10 @@ const operationNames:Record<Action['operation'],string>={status:'Checking linked
 function ProgressFeedback({label,percent}:{label:string;percent?:number}){
  const [elapsed,setElapsed]=useState(0);
  useEffect(()=>{const start=Date.now();const timer=window.setInterval(()=>setElapsed(Math.floor((Date.now()-start)/1000)),1000);return()=>window.clearInterval(timer)},[]);
- return <div className="orbis-link-progress" role="status"><div><strong>{label}</strong><span aria-live="off">{percent===undefined?elapsed+'s elapsed':percent+'% · '+elapsed+'s elapsed'}</span></div><div className="orbis-link-progress-track" role="progressbar" aria-label={label} aria-valuenow={percent}><span data-indeterminate={percent===undefined} style={percent===undefined?undefined:{width:percent+'%'}}/></div><p>{elapsed>=15?'Taking longer than usual. We will stop safely if the request cannot complete.':'Secure verification in progress.'}</p></div>
+ return <div className="orbis-link-progress" role="status"><div><strong>{label}</strong><span aria-live="off">{percent===undefined?elapsed+'s elapsed':percent+'% | '+elapsed+'s elapsed'}</span></div><div className="orbis-link-progress-track" role="progressbar" aria-label={label} aria-valuenow={percent}><span data-indeterminate={percent===undefined} style={percent===undefined?undefined:{width:percent+'%'}}/></div><p>{elapsed>=15?'Taking longer than usual. We will stop safely if the request cannot complete.':'Secure verification in progress.'}</p></div>
 }
 export function OrbisSsoLinkControls({owner,frame,nonce,onReload,reauthenticateOwner}:{owner:Owner;frame:RefObject<HTMLIFrameElement|null>;nonce:string|null;onReload:()=>void;reauthenticateOwner?:(owner:Owner)=>Promise<TotpChallenge|null>}){
+ const [previewExpiresAt,setPreviewExpiresAt]=useState<number|null>(null),[clock,setClock]=useState(()=>Math.floor(Date.now()/1000));
  const [open,setOpen]=useState(false),[link,setLink]=useState<SsoLink|null>(null),[start,setStart]=useState<SsoLinkStart|null>(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[blocked,setBlocked]=useState(false),[ready,setReady]=useState(false),[busyAction,setBusyAction]=useState<Action['operation']|null>(null),[previewPhase,setPreviewPhase]=useState<PreviewPhase>('idle');
  const pending=useRef<SsoChallenge|null>(null),issued=useRef<string|null>(null),seen=useRef(new Set<string>()),last=useRef(0),request=useRef<AbortController|null>(null),linkRef=useRef<SsoLink|null>(null),lock=useRef(false),isBlocked=useRef(false),mounted=useRef(true);
  const acceptLink=useCallback((value:SsoLink|null)=>{const prev=linkRef.current;if(prev?.state===value?.state&&prev?.linkId===value?.linkId&&prev?.proofHash===value?.proofHash)return;linkRef.current=value;setLink(value);if(value?.state!=='requested')setStart(null);if(value?.state!=='active')setReady(false)},[]);
@@ -36,8 +37,9 @@ export function OrbisSsoLinkControls({owner,frame,nonce,onReload,reauthenticateO
    if(action.operation==='revoke'){isBlocked.current=true;setBlocked(true);request.current?.abort();setReady(false);onReload()}
    const result=await call(owner,action);
    if(!mounted.current)return;
+   const windowEnd=readPreviewWindow(result);if(windowEnd)setPreviewExpiresAt(windowEnd);
    if(action.operation==='start'){const v=readLinkStart(result);setStart(v);acceptLink({state:'requested',linkId:v.linkId});setNotice('Copy this one-time code to Orbis and verify your account.')}
-   else if(action.operation==='revoke'){const v=result as {link:unknown;productConfirmed?:boolean};if(v.productConfirmed!==true)throw Error(errors.REVOCATION_UNCONFIRMED);const state=readSsoLink({link:v.link});if(state?.state!=='revoked')throw Error(errors.REVOCATION_UNCONFIRMED);acceptLink(state);isBlocked.current=false;setBlocked(false);setNotice('Orbis confirmed revocation.');onReload()}
+   else if(action.operation==='revoke'){const v=result as {link:unknown;productConfirmed?:boolean};if(v.productConfirmed!==true)throw Error(errors.REVOCATION_UNCONFIRMED);const state=readSsoLink({link:v.link});if(state?.state!=='revoked')throw Error(errors.REVOCATION_UNCONFIRMED);acceptLink(state);setPreviewExpiresAt(null);isBlocked.current=false;setBlocked(false);setNotice('Orbis confirmed revocation.');onReload()}
    else {const state=readSsoLink(result);acceptLink(state);if((action.operation==='confirm'||(action.operation==='status'&&resumePreview))&&state?.state==='active'){isBlocked.current=false;setBlocked(false);setNotice('Account linked. Opening your private read-only preview.');onReload()}}
   }catch(e){if(mounted.current)setNotice(e instanceof Error&&Object.values(errors).includes(e.message)?e.message :'Secure request could not complete. Check link status before retrying.')}
   finally{lock.current=false;if(mounted.current){setBusy(false);setBusyAction(null)}}
@@ -63,13 +65,13 @@ export function OrbisSsoLinkControls({owner,frame,nonce,onReload,reauthenticateO
  useEffect(()=>{
   const send=async(challenge:SsoChallenge)=>{
    const active=linkRef.current, target=frame.current?.contentWindow;
-   if(isBlocked.current||active?.state!=='active'||!target||challenge.nonce!==nonce||seen.current.has(challenge.requestId)||seen.current.size>=64||Date.now()-last.current<3000)return;
+   if(isBlocked.current||active?.state!=='active'||!target||challenge.nonce!==nonce||seen.current.has(challenge.requestId)||seen.current.size>=80||Date.now()-last.current<3000)return;
    seen.current.add(challenge.requestId);last.current=Date.now();request.current?.abort();setPreviewPhase('ticket');
    const controller=new AbortController();request.current=controller;
-   try{const ticket=readPreviewTicket(await call(owner,{operation:'preview',linkId:active.linkId,challenge:challenge.challenge},controller.signal));if(controller.signal.aborted||isBlocked.current||frame.current?.contentWindow!==target||linkRef.current?.linkId!==active.linkId||linkRef.current?.state!=='active')return;issued.current=challenge.requestId;setPreviewPhase('redeeming');target.postMessage(ssoCodeMessage(challenge,ticket),ORBIS_PREVIEW_SSO_ORIGIN)}
+   try{const result=await call(owner,{operation:'preview',linkId:active.linkId,challenge:challenge.challenge},controller.signal),ticket=readPreviewTicket(result),windowEnd=readPreviewWindow(result);if(controller.signal.aborted||isBlocked.current||frame.current?.contentWindow!==target||linkRef.current?.linkId!==active.linkId||linkRef.current?.state!=='active')return;if(windowEnd)setPreviewExpiresAt(windowEnd);issued.current=challenge.requestId;setPreviewPhase('redeeming');target.postMessage(ssoCodeMessage(challenge,ticket),ORBIS_PREVIEW_SSO_ORIGIN)}
    catch(e){if(!controller.signal.aborted&&mounted.current){setPreviewPhase('failed');setNotice(e instanceof Error&&Object.values(errors).includes(e.message)?e.message:'Secure preview unavailable. Retry the preview connection.')}}
   };
-  const listener=(event:MessageEvent)=>{const target=frame.current?.contentWindow??null;const result=readSsoResult(event,target,nonce,issued.current??pending.current?.requestId??null);if(result){if(result==='active'&&!issued.current)return;setReady(result==='active');setPreviewPhase(result==='active'?'confirmed':'failed');if(result==='failed'){request.current?.abort();setNotice(previous=>previous===errors.FRESH_MFA_REQUIRED?previous:'Orbis could not confirm this preview. Retry the connection.');}return}const challenge=readSsoChallenge(event,target,nonce);if(challenge){pending.current=challenge;void send(challenge)}};
+  const listener=(event:MessageEvent)=>{const target=frame.current?.contentWindow??null;const acknowledged=readSsoResult(event,target,nonce,issued.current),pendingResult=readSsoResult(event,target,nonce,pending.current?.requestId??null);const result=acknowledged??(pendingResult==='failed'?'failed':null);if(result){if(result==='active'&&!issued.current)return;setReady(result==='active');setPreviewPhase(result==='active'?'confirmed':'failed');if(result==='failed'){request.current?.abort();setNotice(previous=>previous===errors.FRESH_MFA_REQUIRED?previous:'Orbis could not confirm this preview. Retry the connection.');}return}const challenge=readSsoChallenge(event,target,nonce);if(challenge){pending.current=challenge;void send(challenge)}};
   window.addEventListener('message',listener);if(pending.current)void send(pending.current);
   return()=>{window.removeEventListener('message',listener);request.current?.abort()};
  },[owner,frame,nonce,link]);
@@ -78,10 +80,15 @@ export function OrbisSsoLinkControls({owner,frame,nonce,onReload,reauthenticateO
   const timer=window.setTimeout(()=>{request.current?.abort();setPreviewPhase('failed');setNotice(previous=>previous||'Preview confirmation timed out. Retry the preview connection.')},50000);
   return()=>window.clearTimeout(timer);
  },[link?.state,ready,nonce]);
+ useEffect(()=>{if(!previewExpiresAt)return;const tick=()=>setClock(Math.floor(Date.now()/1000));tick();const timer=window.setInterval(tick,1000);return()=>window.clearInterval(timer)},[previewExpiresAt]);
+ const timeLeft=previewExpiresAt?Math.max(0,previewExpiresAt-clock):null;
+ const minutes=timeLeft===null?null:Math.ceil(timeLeft/60),warning=timeLeft!==null&&timeLeft<=600;
+ const timeLabel=minutes===null?'':minutes>=60?Math.floor(minutes/60)+'h '+minutes%60+'m':minutes+'m';
+ useEffect(()=>{if(link?.state==='active'&&timeLeft===0){setReady(false);setNotice(errors.FRESH_MFA_REQUIRED);onReload();setPreviewExpiresAt(null)}},[link?.state,timeLeft,onReload]);
  const state=link?.state,needsFresh=notice===errors.FRESH_MFA_REQUIRED,phase=state==='active'?(ready?4:3):state==='approved'?2:state==='requested'?1:0;
  const pendingWork=busy||reauthBusy;
  return <Dialog open={open} onOpenChange={changeOpen}>
-  <DialogTrigger asChild><Button type="button" variant="outline" size="studio" title="Manage private Orbis preview connection"><Link2 size={15}/>{ready?'Preview linked':state==='active'?'Linked preview':'Link Orbis'}</Button></DialogTrigger>
+  <DialogTrigger asChild><Button type="button" variant="outline" size="studio" title={previewExpiresAt?`Read-only verification ends by ${new Date(previewExpiresAt*1000).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}. Manage Orbis preview.`:'Manage private Orbis preview connection'}><Link2 size={15}/>{ready?'Preview linked':state==='active'?'Linked preview':'Link Orbis'}{state==='active'&&timeLabel&&<small className="orbis-link-expiry" data-warning={warning} aria-label={warning?`Preview access expires within ${timeLabel}. Verify Studio soon.`:`Verified for up to ${timeLabel}`}>{warning?'Expires: ':''}{timeLabel}</small>}</Button></DialogTrigger>
   <DialogContent className="orbis-link-dialog">
    <DialogHeader>
     <div className="orbis-link-emblem"><ShieldCheck size={23}/></div>
@@ -95,6 +102,7 @@ export function OrbisSsoLinkControls({owner,frame,nonce,onReload,reauthenticateO
    <div className="orbis-link-body">
     {busyAction&&<ProgressFeedback key={busyAction} label={operationNames[busyAction]}/>}{reauthBusy&&<ProgressFeedback label="Waiting for Google verification"/>}
     {needsFresh&&!reauthChallenge&&<div className="orbis-link-notice" data-kind="warning" role="status"><LockKeyhole size={19}/><div><strong>Verify Studio again</strong><p>Your security session expired. Verify your Google account and authenticator here, then continue linking. No need to sign out.</p></div></div>}
+    {state==='active'&&previewExpiresAt&&<div className="orbis-link-notice" data-kind={warning?'warning':undefined} role={warning?'alert':'status'}><LockKeyhole size={19}/><div><strong>{warning?'Preview access expires soon':'Verified read-only access'}</strong><p>Access ends by {new Date(previewExpiresAt*1000).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})} ({timeLabel} left). Short-lived sessions renew automatically while Studio is signed in.</p>{warning&&!reauthChallenge&&!needsFresh&&<Button variant="outline" size="sm" disabled={pendingWork} onClick={()=>void beginReauth()}>Verify Studio to extend</Button>}</div></div>}
     {notice&&!needsFresh&&<div className="orbis-link-notice" role="status"><ShieldCheck size={18}/><p>{notice}</p></div>}
     {reauthNotice&&<div className="orbis-link-notice" data-kind="warning" role="alert"><p>{reauthNotice} If necessary, sign out of Studio and sign back in.</p></div>}
     {reauthChallenge?<><p className="orbis-link-hint">Enter the current six-digit code from your Studio authenticator.</p><OwnerTotpChallenge presentation="entrance" challenge={reauthChallenge} onDone={onReauthDone}/></>:needsFresh?<Button disabled={pendingWork} onClick={()=>void beginReauth()}><RefreshCw size={17}/>{reauthBusy?'Verifying…':'Verify Studio'}</Button>:<>

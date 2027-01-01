@@ -8,7 +8,7 @@ const seconds=()=>Math.floor(Date.now()/1000);
 const b64=part=>{if(typeof part!=='string'||!part.length||!/^[A-Za-z0-9_-]+$/.test(part))unauthorized();const decoded=Buffer.from(part,'base64url');if(decoded.toString('base64url')!==part)unauthorized();return decoded};
 const decode=part=>JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(b64(part)));
 const timeInt=v=>Number.isSafeInteger(v)&&v>=0;
-export function createStudioOwnerVerifier({apiKey,fetcher=fetch,now=seconds,maxAge=300,requireGoogleSubject=false}={}){
+export function createStudioOwnerVerifier({apiKey,fetcher=fetch,now=seconds,maxAge=300,requireGoogleSubject=false,allowReadOnlyPreview=false}={}){
  if(typeof apiKey!=='string'||!/^AIza[\w-]{20,80}$/.test(apiKey)||!Number.isInteger(maxAge)||maxAge<30||maxAge>300)throw Error('Trusted Studio owner verifier unavailable');
  let keys=null,until=0,pending=null;
  async function loadKeys(){
@@ -18,7 +18,7 @@ export function createStudioOwnerVerifier({apiKey,fetcher=fetch,now=seconds,maxA
    const match=reply.headers.get('cache-control')?.match(/(?:^|[, ])max-age=(\d+)/i);const age=match?Math.min(3600,Number(match[1])):0;keys=next;until=now()+age;return next;
   })().finally(()=>{pending=null});return pending;
  }
- return async token=>{
+ return async (token,{readOnlyPreview=false}={})=>{
   if(typeof token!=='string'||token.length>16384)unauthorized();
   const parts=token.split('.');if(parts.length!==3)unauthorized();const [headerPart,claimsPart,sigPart]=parts;
   const header=decode(headerPart),claims=decode(claimsPart),signature=b64(sigPart);
@@ -26,7 +26,9 @@ export function createStudioOwnerVerifier({apiKey,fetcher=fetch,now=seconds,maxA
   if(!isRecord(header)||header.alg!=='RS256'||typeof header.kid!=='string'||!SAFE_ID.test(header.kid)||header.typ!==undefined&&header.typ!=='JWT'||['jku','jwk','x5u','x5c','crit'].some(k=>Object.hasOwn(header,k)))unauthorized();
   if(!isRecord(claims)||claims.aud!==STUDIO_PROJECT||claims.iss!=='https://securetoken.google.com/'+STUDIO_PROJECT||typeof claims.sub!=='string'||!SAFE_ID.test(claims.sub)||claims.user_id!==undefined&&claims.user_id!==claims.sub||!timeInt(claims.exp)||!timeInt(claims.iat)||!timeInt(claims.auth_time)||claims.exp<=t||claims.iat>t||claims.auth_time>claims.iat||claims.exp-claims.iat>3660||claims.nbf!==undefined&&(!timeInt(claims.nbf)||claims.nbf>t)||claims.email_verified!==true||typeof claims.email!=='string'||claims.email.length>256||!isRecord(claims.firebase)||claims.firebase.sign_in_provider!=='google.com'||claims.firebase.tenant!==undefined)unauthorized();
   const hasTotp=claims.firebase.sign_in_second_factor==='totp'&&typeof claims.firebase.second_factor_identifier==='string'&&SAFE_ID.test(claims.firebase.second_factor_identifier);
-  const needsFresh=t-claims.auth_time>maxAge||!hasTotp;
+  const previewOnly=requireGoogleSubject&&allowReadOnlyPreview&&readOnlyPreview===true;
+  const allowedAge=previewOnly?14400:maxAge;
+  const needsFresh=t-claims.auth_time>allowedAge||!hasTotp;
   // Existing lowcode verification remains unchanged. Only the separately
   // opted-in SSO path may classify freshness after authenticating the owner.
   if(!requireGoogleSubject&&needsFresh)unauthorized();
@@ -51,7 +53,7 @@ export function createStudioOwnerVerifier({apiKey,fetcher=fetch,now=seconds,maxA
   const fields=owner.data?.fields;
   if(owner.data?.name!=='projects/'+STUDIO_PROJECT+'/databases/(default)/documents/brandOwners/'+claims.sub||!isRecord(fields)||Object.keys(fields).length!==2||fields.enabled?.booleanValue!==true||fields.uid?.stringValue!==claims.sub||Object.keys(fields.enabled).length!==1||Object.keys(fields.uid).length!==1)unauthorized();
   if(claims.exp<=now())unauthorized();
-  if(needsFresh||now()-claims.auth_time>maxAge){if(requireGoogleSubject)throw Object.assign(Error('Fresh Studio multifactor session required'),{code:'FRESH_MFA_REQUIRED'});unauthorized()}
-  return {uid:claims.sub,owner:true,fresh:true,mfa:true,...(requireGoogleSubject?{googleSubject}:{})};
+  if(needsFresh||now()-claims.auth_time>allowedAge){if(requireGoogleSubject)throw Object.assign(Error('Fresh Studio multifactor session required'),{code:'FRESH_MFA_REQUIRED'});unauthorized()}
+  return {uid:claims.sub,owner:true,fresh:now()-claims.auth_time<=maxAge,mfa:true,...(requireGoogleSubject?{googleSubject}:{}),...(allowReadOnlyPreview&&requireGoogleSubject?{previewExpiresAt:claims.auth_time+14400}:{})};
  }
 }

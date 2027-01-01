@@ -8,6 +8,7 @@ export type PreviewTicket={code:string;expiresAt:number};
 export function readSsoLink(v:unknown):SsoLink|null;
 export function readLinkStart(v:unknown,now?:number):SsoLinkStart;
 export function readPreviewTicket(v:unknown,now?:number):PreviewTicket;
+export function readPreviewWindow(v:unknown,now?:number):number|null;
 export function readSsoChallenge(event:MessageEvent,frame:Window|null,nonce:string|null):SsoChallenge|null;
 export function ssoCodeMessage(challenge:SsoChallenge,ticket:PreviewTicket,now?:number):{type:'ANITHIX_PREVIEW_SSO_CODE';schemaVersion:1;productId:'orbis'}&SsoChallenge&PreviewTicket;
 export function readSsoResult(event:MessageEvent,frame:Window|null,nonce:string|null,requestId:string|null):'active'|'failed'|null;
