@@ -3,7 +3,7 @@
 const hostedOrigin='https://studio.anithix.com';
 const privateLive=document.body.dataset.mode==='private';
 const protocol=privateLive?'anithix-atom-private-canvas-v1':'anithix-atom-local-canvas-v1';
-const expectedPackage=privateLive?'com.finsol.portfolio_mobile':'com.finsol.portfolio_mobile.review.canvas';
+const expectedPackage=privateLive?'com.anithix.atom':'com.finsol.portfolio_mobile.review.canvas';
 const $=id=>document.getElementById(id);
 if(privateLive){$('runtimeMode').textContent='Private local · live Atom account';$('pairDescription').textContent='Your real Atom account stays on this device. Pair only on your own laptop. Sign in, type sensitive information, and use Android system pickers in the native Android window; external app screens are never captured.';$('interactionHelp').textContent='Tap or swipe Atom here; use the native window for Google sign-in, keyboard or system pickers.';$('runtimeDisclaimer').textContent='Real account changes are live. Local-only screen frames; no cloud relay or local draft publishing.';$('geometryPanel').hidden=true;$('frame').alt='Live private Atom Android app';}
 const controls=[

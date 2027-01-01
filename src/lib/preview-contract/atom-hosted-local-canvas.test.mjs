@@ -45,7 +45,7 @@ test('private account mode has a distinct protocol, exact production package, lo
   assert.match(frame.headers.get('content-security-policy'),/connect-src 'self'/);
   assert.match(await frame.text(),/data-mode="private"/);
   const paired=await post('/pair',{code},base);assert.equal(paired.status,200);const result=await paired.json();
-  assert.equal(result.package,'com.finsol.portfolio_mobile');const token=result.token;
+  assert.equal(result.package,'com.anithix.atom');const token=result.token;
   for(const route of ['/frame','/input','/draft','/draft-status','/close'])assert.equal((await post(route,{},STUDIO_ORIGIN,token)).status,403);
   for(const route of ['/draft','/draft-status'])assert.equal((await post(route,{},base,token)).status,403);
   assert.equal(drafts,0);

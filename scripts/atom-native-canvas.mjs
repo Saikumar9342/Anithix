@@ -14,7 +14,7 @@ const exec=promisify(execFile);
 export const PACKAGE='com.finsol.portfolio_mobile.review.canvas';
 export const AVD='AtomStudioCanvas';
 export const LIVE_AVD='AtomPrivateLive';
-export const LIVE_PACKAGE='com.finsol.portfolio_mobile';
+export const LIVE_PACKAGE='com.anithix.atom';
 function nativeMode(mode){if(mode==='synthetic')return {avd:AVD,packageName:PACKAGE,drafts:true};if(mode==='private')return {avd:LIVE_AVD,packageName:LIVE_PACKAGE,drafts:false};throw Error('Unknown native preview mode')}
 const IDLE_MS=120000, SESSION_MS=20*60000, CODE_MS=5*60000;
 const maxFrameBytes=12*1024*1024;
