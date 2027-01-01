@@ -19,7 +19,7 @@ try{
    assert.equal(await page.locator('.native-workspace-canvas').count(),native?1:0,id);
    assert.equal(await page.locator('.uc-modes').count(),native?0:1,id);
    assert.equal(await page.locator('#studio-design-inspector').count(),native?0:1,id);
-   assert.equal(await page.locator('#studio-design-products').count(),native?0:1,id);
+   assert.equal(await page.locator('#studio-design-products').count(),0,id);
    assert.equal(await page.getByRole('tab',{name:'Design system',exact:true}).count(),0);
    if(id!=='forge'){const foundation=page.getByRole('button',{name:/Theme & tokens/});assert(await foundation.isVisible(),id+' missing foundation');if(id==='atom'||id==='orbis'){await foundation.click();await page.getByRole('region',{name:'Canvas theme and tokens'}).waitFor();await page.getByRole('button',{name:'Back to Canvas preview'}).click();await page.locator(native?'.native-workspace-canvas':'.ui-workbench').waitFor();}}
    if(id==='atom'){await page.getByRole('complementary',{name:'Atom screen controls'}).waitFor();await page.getByRole('button',{name:'Hide screen controls'}).click();assert(!(await page.getByRole('complementary',{name:'Atom screen controls'}).isVisible()));await page.getByRole('button',{name:'Screen controls',exact:true}).click();assert(await page.getByRole('complementary',{name:'Atom screen controls'}).isVisible());}

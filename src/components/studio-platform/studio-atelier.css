@@ -420,3 +420,24 @@
 .studio-halo[data-studio-appearance] .hosted-atom-connect > [data-slot=button]:not(:disabled){
   background:var(--halo-primary)!important;color:var(--halo-ink)!important;border-color:var(--halo-primary)!important;
 }
+/* The unified Canvas already has a single product selector in the shell.
+   Dedicate remaining width to the real preview and one compact Inspector. */
+.studio-halo .reference-workbench[data-single-selector=true] .ui-canvas{min-width:0;max-width:100%}
+@media(min-width:901px){
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-workbench[data-single-selector=true][data-focus-canvas=false][data-products-collapsed=true][data-inspector-collapsed=false]{
+   grid-template-columns:minmax(0,1fr) clamp(265px,20vw,330px)!important;
+ }
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-workbench[data-single-selector=true][data-focus-canvas=true]{
+   grid-template-columns:minmax(0,1fr)!important;
+ }
+ .studio-halo .reference-workbench[data-single-selector=true][data-focus-canvas=true] .ui-inspector{display:none!important}
+ .studio-halo .reference-workbench[data-single-selector=true] .ui-canvas-stage:has(.real-preview[data-preview-sizing=live]){
+   padding:0!important;overflow-x:hidden!important;min-width:0;max-width:100%;
+ }
+ .studio-halo .reference-workbench[data-single-selector=true] .real-device[data-live-size=true]{min-width:0;max-width:100%!important}
+ .studio-halo .reference-workbench[data-single-selector=true] .studio-expand-canvas{
+   width:auto!important;min-width:0;min-height:32px;padding:5px 9px!important;gap:5px;
+   display:inline-flex!important;align-items:center;justify-content:center;white-space:nowrap;
+ }
+ .studio-halo .reference-workbench[data-single-selector=true] .studio-expand-canvas span{font-size:11px}
+}
