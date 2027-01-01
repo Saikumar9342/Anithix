@@ -19,8 +19,8 @@ function ownerFixture(changes={}){
  const calls=[],fetcher=async(url,opts)=>{
   calls.push({url,opts});assert.equal(opts.redirect,'error');assert.equal(opts.cache,'no-store');
   if(url==='https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com')return Response.json({'fixture-key':pair.publicKey.export({type:'spki',format:'pem'})},{headers:{'Cache-Control':'public,max-age=600'}});
-  if(url==='https://identitytoolkit.googleapis.com/v1/accounts:lookup?key='+apiKey){assert.equal(opts.method,'POST');assert.deepEqual(Object.keys(JSON.parse(opts.body)),['idToken']);return changes.lookupStatus?new Response('',{status:changes.lookupStatus}):ok({users:[{...account,...changes.account}]})}
-  if(url==='https://firestore.googleapis.com/v1/projects/anithix-studio/databases/(default)/documents/brandOwners/'+owner+'?mask.fieldPaths=uid&mask.fieldPaths=enabled'){assert.match(opts.headers.Authorization,/^Bearer /);return ok({name:'projects/anithix-studio/databases/(default)/documents/brandOwners/'+owner,fields:{uid:{stringValue:owner},enabled:{booleanValue:!changes.ownerDenied}}})}
+  if(url==='https://identitytoolkit.googleapis.com/v1/accounts:lookup?key='+apiKey){assert.equal(opts.method,'POST');assert.deepEqual(Object.keys(JSON.parse(opts.body)),['idToken']);if(changes.parallelBarrier)await changes.parallelBarrier('lookup');return changes.lookupStatus?new Response('',{status:changes.lookupStatus}):ok({users:[{...account,...changes.account}]})}
+  if(url==='https://firestore.googleapis.com/v1/projects/anithix-studio/databases/(default)/documents/brandOwners/'+owner+'?mask.fieldPaths=uid&mask.fieldPaths=enabled'){assert.match(opts.headers.Authorization,/^Bearer /);if(changes.parallelBarrier)await changes.parallelBarrier('owner');return ok({name:'projects/anithix-studio/databases/(default)/documents/brandOwners/'+owner,fields:{uid:{stringValue:owner},enabled:{booleanValue:!changes.ownerDenied}}})}
   throw Error('No real network allowed');
  };
  return {calls,verifyOwner:createStudioOwnerVerifier({apiKey,fetcher,now:()=>clock,requireGoogleSubject:changes.requireGoogleSubject===true})}
@@ -147,4 +147,14 @@ test('preview freshness code is returned only after signed Google identity and e
  const noMfa=ownerFixture({requireGoogleSubject:true,account});
  const googleOnly={...claims,auth_time:clock-5,firebase:{sign_in_provider:'google.com',identities:{'google.com':[googleSubject]}}};
  await assert.rejects(noMfa.verifyOwner(jwt(googleOnly)),{code:'FRESH_MFA_REQUIRED'});
+});
+
+test('preview owner lookup and owner record read overlap only after JWT verification', {timeout:3000}, async()=>{
+ const subject='verified_google_subject',started=new Set();let release;
+ const gate=new Promise(resolve=>{release=resolve});
+ const parallelBarrier=async name=>{started.add(name);if(started.size===2)release();await gate};
+ const f=ownerFixture({requireGoogleSubject:true,account:{providerUserInfo:[{providerId:'google.com',rawId:subject}]},parallelBarrier});
+ const claims={...base,firebase:{...base.firebase,identities:{'google.com':[subject]}}};
+ assert.deepEqual(await f.verifyOwner(jwt(claims)),{uid:owner,owner:true,fresh:true,mfa:true,googleSubject:subject});
+ assert.deepEqual([...started].sort(),['lookup','owner']);
 });

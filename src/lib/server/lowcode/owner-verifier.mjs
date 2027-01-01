@@ -31,7 +31,11 @@ export function createStudioOwnerVerifier({apiKey,fetcher=fetch,now=seconds,maxA
   // opted-in SSO path may classify freshness after authenticating the owner.
   if(!requireGoogleSubject&&needsFresh)unauthorized();
   const key=(await loadKeys()).get(header.kid);if(!key||!verify('RSA-SHA256',Buffer.from(headerPart+'.'+claimsPart,'ascii'),key,signature))unauthorized();
-  const lookup=await fixedRequest(fetcher,LOOKUP+'?key='+encodeURIComponent(apiKey),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:token})},131072);
+  const lookupRequest=()=>fixedRequest(fetcher,LOOKUP+'?key='+encodeURIComponent(apiKey),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:token})},131072);
+  const ownerRequest=()=>fixedRequest(fetcher,OWNER_ROOT+encodeURIComponent(claims.sub)+'?mask.fieldPaths=uid&mask.fieldPaths=enabled',{headers:{Authorization:'Bearer '+token}},32768);
+  // After signature verification, neither pinned read depends on the other.
+  // Only the SSO path overlaps them; both must still pass on every request.
+  const [lookup,parallelOwner]=requireGoogleSubject?await Promise.all([lookupRequest(),ownerRequest()]):[await lookupRequest(),null];
   const users=lookup.data?.users;if(!Array.isArray(users)||users.length!==1)unauthorized();const account=users[0];
   // A successful user-token account lookup excludes disabled accounts; a missing
   // validSince is never inferred as zero. Compare auth_time, not newly refreshed iat.
@@ -43,7 +47,7 @@ export function createStudioOwnerVerifier({apiKey,fetcher=fetch,now=seconds,maxA
    if(!Array.isArray(claimsIds)||claimsIds.length!==1||typeof claimsIds[0]!=='string'||!SAFE_ID.test(claimsIds[0])||accountIds.length!==1||accountIds[0].rawId!==claimsIds[0])unauthorized();
    googleSubject=claimsIds[0];
   }
-  const owner=await fixedRequest(fetcher,OWNER_ROOT+encodeURIComponent(claims.sub)+'?mask.fieldPaths=uid&mask.fieldPaths=enabled',{headers:{Authorization:'Bearer '+token}},32768);
+  const owner=parallelOwner??await ownerRequest();
   const fields=owner.data?.fields;
   if(owner.data?.name!=='projects/'+STUDIO_PROJECT+'/databases/(default)/documents/brandOwners/'+claims.sub||!isRecord(fields)||Object.keys(fields).length!==2||fields.enabled?.booleanValue!==true||fields.uid?.stringValue!==claims.sub||Object.keys(fields.enabled).length!==1||Object.keys(fields.uid).length!==1)unauthorized();
   if(claims.exp<=now())unauthorized();

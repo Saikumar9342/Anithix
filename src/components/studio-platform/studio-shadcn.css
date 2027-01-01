@@ -223,7 +223,7 @@
 .studio-halo .orbis-link-dialog .orbis-link-eyebrow{font-size:10px;letter-spacing:.13em;color:var(--halo-muted);font-weight:650;margin-top:4px}
 .studio-halo .orbis-link-dialog [data-slot=dialog-header]{gap:7px}
 .studio-halo .orbis-link-dialog [data-slot=dialog-title]{font-size:25px;letter-spacing:-.035em}
-.studio-halo .orbis-link-dialog .orbis-link-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:0;margin:0;list-style:none}
+.studio-halo .orbis-link-dialog .orbis-link-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:0;margin:0;list-style:none}
 .studio-halo .orbis-link-dialog .orbis-link-steps li{display:flex;align-items:center;gap:7px;min-width:0;border-radius:8px;padding:8px 6px;color:var(--halo-muted);font-size:11px;line-height:1.25;font-weight:600}
 .studio-halo .orbis-link-dialog .orbis-link-steps li>span{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:var(--halo-control);color:var(--halo-muted);border:1px solid var(--halo-border)}
 .studio-halo .orbis-link-dialog .orbis-link-steps li[data-step=current]{background:color-mix(in srgb,var(--halo-primary) 10%,var(--halo-card));color:var(--halo-strong)}
@@ -254,3 +254,16 @@
 .studio-halo .orbis-link-dialog .owner-code-boxes:focus-within .owner-code-cell[data-current=true]{outline:2px solid var(--halo-primary);outline-offset:2px}
 .studio-halo .orbis-link-dialog .owner-code-boxes input{position:absolute!important;inset:0!important;z-index:1;opacity:0!important;width:100%!important;height:100%!important;min-height:46px!important;cursor:text}
 @media(max-width:480px){.studio-halo [data-slot=dialog-content].orbis-link-dialog{padding:18px!important;gap:15px}.studio-halo .orbis-link-dialog .orbis-link-steps li{font-size:10px;gap:4px;padding:5px 3px}.studio-halo .orbis-link-dialog .orbis-link-steps li>span{width:20px;height:20px}.studio-halo .orbis-link-dialog [data-slot=dialog-title]{font-size:22px}.studio-halo .orbis-link-dialog .owner-code-cell{height:42px}}
+
+
+.studio-halo .orbis-link-progress{display:grid;gap:8px;padding:12px;border:1px solid var(--halo-border);border-radius:10px;background:var(--halo-control)}
+.studio-halo .orbis-link-progress>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;color:var(--halo-strong)}
+.studio-halo .orbis-link-progress>div:first-child>span{font-size:11px;color:var(--halo-muted);white-space:nowrap}
+.studio-halo .orbis-link-progress-track{height:5px;border-radius:999px;background:var(--halo-border);overflow:hidden}
+.studio-halo .orbis-link-progress-track>span{display:block;height:100%;border-radius:999px;background:var(--halo-primary);transition:width .2s ease}
+.studio-halo .orbis-link-progress-track>span[data-indeterminate=true]{width:32%;animation:orbis-link-progress 1.4s ease-in-out infinite}
+.studio-halo .orbis-link-progress p{margin:0;color:var(--halo-muted);font-size:11px;line-height:1.45}
+@keyframes orbis-link-progress{0%{transform:translateX(-100%)}100%{transform:translateX(410%)}}
+@media(prefers-reduced-motion:reduce){.studio-halo .orbis-link-progress-track>span[data-indeterminate=true]{animation:none;width:100%;opacity:.55}}
+
+@media(max-width:480px){.studio-halo .orbis-link-dialog .orbis-link-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
