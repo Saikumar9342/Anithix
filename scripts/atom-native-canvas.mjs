@@ -199,7 +199,7 @@ export function createBridge({studioOrigin,device,pairingCode=randomBytes(24).to
    await device.input(value);
    if(!valid(req)){json(res,401,{error:'Preview session expired'});return;}
    lastInputAt=now();session.last=now();json(res,200,{applied:true});return;
-  }catch{lastSize=null;json(res,409,{error:'Native preview paused; open Atom review on the dedicated emulator'});}
+  }catch{lastSize=null;if(mode==='private'&&req.url==='/frame'&&valid(req))session.last=now();json(res,409,{error:'Native preview paused; open Atom on the dedicated emulator'});}
   finally{busy=false;}
  });
  server.requestTimeout=8000;server.headersTimeout=5000;server.keepAliveTimeout=1000;

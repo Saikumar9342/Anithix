@@ -13,12 +13,12 @@ function chunk(type,data){const t=Buffer.from(type),size=Buffer.alloc(4),crc=Buf
 const w=120,h=220,header=Buffer.alloc(13);header.writeUInt32BE(w);header.writeUInt32BE(h,4);header[8]=8;header[9]=2;
 const rows=Buffer.alloc(h*(w*3+1));for(let y=0;y<h;y++){for(let x=0;x<w;x++){const i=y*(w*3+1)+1+x*3;rows[i]=30;rows[i+1]=90;rows[i+2]=150}}
 const frame=Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',header),chunk('IDAT',deflateSync(rows)),chunk('IEND',Buffer.alloc(0))]);
-let captured=0,inputs=0;
+let captured=0,inputs=0,privatePaused=false;
 const actual=process.env.ATOM_CANVAS_ACTUAL_EMULATOR==='1';
 const privateMode=process.env.ATOM_CANVAS_PRIVATE_FIXTURE==='1';if(actual&&privateMode)throw Error('Private mode uses a synthetic browser fixture only');
-const port=privateMode?PRIVATE_PORT:FIXED_PORT,protocol=privateMode?PRIVATE_PROTOCOL:PROTOCOL,localOrigin='http://127.0.0.1:'+port;
+const port=privateMode?Number(process.env.ATOM_PRIVATE_FIXTURE_PORT||PRIVATE_PORT):FIXED_PORT,protocol=privateMode?PRIVATE_PROTOCOL:PROTOCOL,localOrigin='http://127.0.0.1:'+port;
 const real=actual?createAdbDevice({adb:process.env.ATOM_CANVAS_EMULATOR_ADB,serial:'emulator-5570',adbPort:5048}):null;
-const device={async verify(){if(real)await real.verify()},async frame(){captured++;return real?real.frame():frame},async input(v){if(real)await real.input(v);inputs++},async applyDesign(v){if(real)await real.applyDesign(v)},async designStatus(){return real?real.designStatus():null}};
+const device={async verify(){if(real)await real.verify()},async frame(){if(privatePaused)throw Error('External Android activity');captured++;return real?real.frame():frame},async input(v){if(real)await real.input(v);inputs++},async applyDesign(v){if(real)await real.applyDesign(v)},async designStatus(){return real?real.designStatus():null}};
 const bridge=createHostedCompanion({port,device,mode:privateMode?'private':'synthetic'});
 await bridge.listen();
 const browser=await chromium.launch({headless:true,executablePath:path,args:['--no-first-run']});
@@ -53,7 +53,7 @@ try{
  assert(captured>0);assert(await page.evaluate(()=>{try{return !document.getElementById('native').contentWindow.document}catch{return true}}));
  // Parent can never use the sensitive endpoint directly or read its response.
  const parentDenied=await page.evaluate(async origin=>{try{const r=await fetch(origin+'/frame',{method:'POST',mode:'cors',targetAddressSpace:'loopback',headers:{'content-type':'application/json'},body:'{}'});return !r.ok}catch{return true}},localOrigin);
- assert(parentDenied);if(privateMode){assert(await embedded.locator('#geometryPanel').isHidden());console.log('PASS private fixture: no synthetic controls visible')}
+ assert(parentDenied);if(privateMode){assert(await embedded.locator('#geometryPanel').isHidden());privatePaused=true;await embedded.getByText('Continue in Android',{exact:true}).waitFor({timeout:15000}); const box=await embedded.locator('#waiting').boundingBox();assert(box&&box.height>350&&box.width>160);assert(await embedded.getByRole('img',{name:'Live private Atom Android app'}).isHidden());privatePaused=false;await embedded.getByRole('img',{name:'Live private Atom Android app'}).waitFor({timeout:15000});console.log('PASS private fixture: full phone hold, no sensitive frame, automatic resume and no synthetic controls')}
  if(actual){
   const nativeImage=embedded.getByRole('img',{name:privateMode?'Live private Atom Android app':'Live synthetic Atom Android emulator'});
   const dimensions=await nativeImage.evaluate(el=>[el.naturalWidth,el.naturalHeight]);

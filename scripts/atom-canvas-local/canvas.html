@@ -9,7 +9,7 @@
   <button id="pairButton" type="button">Pair dedicated emulator</button>
  </section>
  <section id="live" hidden aria-label="Live native preview">
-  <div class="screen"><div class="device"><img id="frame" alt="Live synthetic Atom Android emulator" hidden draggable="false"><p id="waiting">Waiting for a verified native frame…</p></div>
+  <div class="screen"><div class="device"><img id="frame" alt="Live synthetic Atom Android emulator" hidden draggable="false"><div id="waiting" role="status"><span class="waiting-orbit" aria-hidden="true"></span><strong id="waitingTitle">Opening Atom</strong><small id="waitingHint">Waiting for a verified native frame.</small></div></div>
   </div>
   <div class="local-tools"><div class="actions"><button id="back" type="button" disabled>Android back</button><button id="disconnect" hidden type="button">Disconnect</button><small id="interactionHelp">Tap or swipe within the native app.</small></div>
   <details id="geometryPanel"><summary>Local QA controls</summary><fieldset id="geometry" disabled><legend>Ephemeral geometry</legend>

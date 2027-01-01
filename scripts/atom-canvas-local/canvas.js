@@ -14,6 +14,7 @@ const controls=[
 let token='',frameUrl='',frameSize=null,frameAt=0,sending=false,fetching=false,pollId=null,drag=null,ended=false;
 function notify(state){if(window.parent!==window)window.parent.postMessage({protocol,state},hostedOrigin)}
 function status(message){$('status').textContent=message}
+function waiting(paused=false){$('waitingTitle').textContent=paused&&privateLive?'Continue in Android':'Opening Atom';$('waitingHint').textContent=paused&&privateLive?'Complete Google sign-in or the Android dialog in the emulator window. This screen resumes automatically when you return to Atom.':'Waiting for a verified native frame.';}
 function setFrame(data,width,height){
  if(frameUrl)URL.revokeObjectURL(frameUrl);
  frameUrl=URL.createObjectURL(data);frameSize={width,height};frameAt=Date.now();
@@ -50,7 +51,7 @@ async function poll(){
   if(r.headers.get('content-type')!=='image/png'||!Number.isInteger(width)||!Number.isInteger(height)||width<100||height<100||width>4096||height>4096)throw Error('frame invalid');
   const blob=await r.blob();if(blob.size>12*1024*1024||token!==current)return;
   setFrame(blob,width,height);
- }catch{if(token===current){clearFrame();status(privateLive?'Private preview paused. Return to Atom in the native Android window after sign-in or system picker.':'Preview paused. Keep the dedicated Atom review app in front.');notify('paused')}}
+ }catch{if(token===current){clearFrame();waiting(true);status(privateLive?'Private preview paused. Return to Atom in the native Android window after sign-in or system picker.':'Preview paused. Keep the dedicated Atom review app in front.');notify('paused')}}
  finally{fetching=false;if(token&&!ended)pollId=setTimeout(poll,800)}
 }
 $('pairButton').addEventListener('click',async event=>{
@@ -62,7 +63,7 @@ $('pairButton').addEventListener('click',async event=>{
   const data=await r.json();
   if(data.type!=='android-native'||data.package!==expectedPackage||!(/^[a-f0-9]{64}$/.test(data.token)))throw Error('invalid response');
   token=data.token;ended=false;$('code').value='';$('pair').hidden=true;$('live').hidden=false;$('disconnect').hidden=false;
-  status('Paired. Waiting for a real native frame…');notify('paired');
+  waiting();status('Paired. Waiting for a real native frame.');notify('paired');
  }catch{status('Pairing failed. Check the local companion, dedicated emulator, and one-time code.')}
  finally{sending=false;if(token)void poll()}
 });

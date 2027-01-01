@@ -56,3 +56,18 @@ test('private account mode has a distinct protocol, exact production package, lo
   assert.equal((await post('/frame',{},base,token)).status,401);
  }finally{await new Promise(resolve=>bridge.server.close(resolve))}
 });
+
+test('active private authentication hold can resume but cannot extend absolute expiry',async()=>{
+ let now=1000,paused=false;
+ const port=await freePort(),bridge=createHostedCompanion({port,mode:'private',pairingCode:code,now:()=>now,device:{async verify(){},async frame(){if(paused)throw Error('external Google activity');return png},async input(){throw Error('not used')},async applyDesign(){throw Error('not used')},async designStatus(){return null}}});
+ await bridge.listen();const base=bridge.localOrigin;
+ const post=(path,data,token)=>fetch(base+path,{method:'POST',headers:{Origin:base,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(data)});
+ try{
+  const r=await post('/pair',{code});const {token}=await r.json();assert.equal(r.status,200);
+  assert.equal((await post('/frame',{},token)).status,200);paused=true;
+  for(let i=0;i<10;i++){now+=60000;assert.equal((await post('/frame',{},token)).status,409);}
+  paused=false;now+=1000;assert.equal((await post('/frame',{},token)).status,200);
+  paused=true;for(let i=0;i<9;i++){now+=60000;assert.equal((await post('/frame',{},token)).status,409);}
+  now+=61000;assert.equal((await post('/frame',{},token)).status,401);
+ }finally{await new Promise(resolve=>bridge.server.close(resolve))}
+});

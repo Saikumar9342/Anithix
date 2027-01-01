@@ -20,6 +20,14 @@ try{for(const [width,height] of [[1536,960],[1536,680],[1280,720],[390,844]]){
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   }
  }
+ await familyButtons.filter({hasText:'Dock materials'}).click();
+ const specimen=page.locator('.native-collection');
+ assert(await specimen.getByText('Your portfolio is empty',{exact:true}).isVisible());
+ assert.equal(await specimen.locator('.collection-cover').count(),0);
+ await familyButtons.filter({hasText:'Project gallery'}).click();
+ assert(await specimen.locator('[data-artwork-source="neutral-placeholder"]').count()>0);
+ assert.equal(await specimen.locator('img[src*="/studio-artwork/"]').count(),0);
+ assert(!/Orbis|Graviton|Lumen|UniVault|Forge|Pulse/.test(await specimen.innerText()));
  assert.equal(variants,27);assert.deepEqual(errors,[]);
  console.log('PASS',width,height,'all '+variants+' native variants validated and rendered');
  }finally{await context.close()}
