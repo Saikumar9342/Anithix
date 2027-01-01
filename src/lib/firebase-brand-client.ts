@@ -15,6 +15,20 @@ export async function signInBrandGoogle():Promise<TotpChallenge|null>{
   return createTotpChallenge(resolver.hints,(id,code)=>authSdk.TotpMultiFactorGenerator.assertionForSignIn(id,code),value=>resolver.resolveSignIn(value));
  });
 }
+/** Refresh the current owner's existing Google + TOTP session without signing out.
+ * The server still checks the signed MFA claim, owner record and five-minute freshness. */
+export async function reauthenticateBrandGoogle(owner:Pick<User,'uid'>):Promise<TotpChallenge|null>{
+ const {auth,authSdk}=await load(),user=auth.currentUser;
+ if(!user||user.uid!==owner.uid||!user.emailVerified)throw Error('Verified owner required.');
+ const provider=new authSdk.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
+ const finish=async()=>{if(auth.currentUser?.uid!==owner.uid)throw Error('Owner changed.');const token=await auth.currentUser.getIdTokenResult(true);if(token.signInProvider!=='google.com'||token.signInSecondFactor!=='totp')throw Error('Authenticator verification required.');await verifyBrandOwner(auth.currentUser)};
+ const challenge=await googleSignInWithTotp(async()=>{await authSdk.reauthenticateWithPopup(user,provider)},error=>{
+  const resolver=authSdk.getMultiFactorResolver(auth,error as MultiFactorError);
+  return createTotpChallenge(resolver.hints,(id,code)=>authSdk.TotpMultiFactorGenerator.assertionForSignIn(id,code),async value=>{const result=await resolver.resolveSignIn(value);if(result.user.uid!==owner.uid)throw Error('Owner changed.');await finish()});
+ });
+ if(!challenge)await finish();
+ return challenge;
+}
 export const OWNER_TOTP_ENROLLMENT_ENABLED=process.env.NEXT_PUBLIC_ANITHIX_NATIVE_TOTP_ENROLLMENT==='1';
 export async function ownerTotpStatus(user:User){
  await verifyBrandOwner(user);const {auth,authSdk}=await load();if(auth.currentUser?.uid!==user.uid)throw Error('Owner changed.');
