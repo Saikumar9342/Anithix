@@ -78,3 +78,81 @@
  .studio-halo[data-studio-appearance] .native-workspace-header .native-workspace-actions>button{padding:4px 6px!important;font-size:11px;white-space:nowrap;gap:4px;min-height:36px!important}
  .studio-halo .native-workspace-header .native-workspace-actions>button svg{width:14px;height:14px}
 }
+
+/* Refine is the only existing-screen mode. Its four tool sections share a single inspector treatment. */
+.studio-halo[data-studio-appearance] .uc-toolbar .uc-modes,.studio-halo .native-workspace-header .native-canvas-modes{display:flex!important;align-items:center;flex:0 0 auto;gap:3px;padding:3px!important;border:1px solid var(--halo-divider);border-radius:11px;background:var(--halo-surface)}
+.studio-halo[data-studio-appearance] .uc-toolbar .uc-modes button,.studio-halo .native-canvas-modes button{min-height:34px!important;min-width:98px;justify-content:center!important;padding:5px 12px!important;gap:7px!important;font-size:13px;font-weight:650;line-height:1.2;white-space:nowrap}
+.studio-halo .native-workspace-actions .canvas-inspector-trigger,.studio-halo .uc-toolbar .canvas-inspector-trigger{min-height:34px;padding:5px 9px!important;border:1px solid var(--halo-divider)!important;border-radius:9px;white-space:nowrap;font-size:12px;margin:0}
+.studio-halo .native-workspace-header .native-workspace-actions{justify-content:flex-end;flex:0 1 auto}
+.studio-halo .canvas-inspector-header.canvas-overlay-heading{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;position:sticky;top:-12px;z-index:5;padding:3px 0 9px;margin:0 0 10px;box-shadow:0 8px 9px -9px #0003}
+.studio-halo .canvas-inspector-title{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left}
+.studio-halo .canvas-inspector-title>div{display:grid;gap:3px}
+.studio-halo .canvas-inspector-kicker{font-size:9px;font-weight:650;letter-spacing:.1em;text-transform:uppercase;color:var(--halo-muted)}
+.studio-halo .canvas-inspector-title strong{font-size:18px;line-height:1.15;font-weight:650;color:var(--halo-strong);letter-spacing:-.035em}
+.studio-halo .canvas-inspector-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:4px;padding:4px;background:var(--halo-surface);border:1px solid var(--halo-divider);border-radius:10px}
+.studio-halo[data-studio-appearance] .canvas-inspector-tabs button{flex-direction:column;justify-content:center;align-items:center;gap:4px;min-width:0;min-height:45px!important;border:1px solid transparent!important;border-radius:7px;padding:5px 3px!important;color:var(--halo-muted)!important;background:transparent!important;font-size:11px!important;white-space:nowrap;box-shadow:none}
+.studio-halo[data-studio-appearance] .canvas-inspector-tabs button[aria-pressed=true]{background:var(--halo-primary)!important;color:var(--halo-ink,#21180a)!important;border-color:var(--halo-primary)!important}
+.studio-halo[data-studio-appearance] .canvas-inspector-tabs button:not([aria-pressed=true]):hover{border-color:var(--halo-divider)!important;color:var(--halo-strong)!important;background:var(--halo-card)!important}
+.studio-halo .canvas-overlay-inspector,.studio-halo .canvas-foundation-view.canvas-overlay-inspector,.studio-halo .native-workspace-main .native-screen-controls{width:min(420px,calc(100vw - 24px))!important}
+.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-workbench[data-single-selector=true][data-focus-canvas=false] .ui-inspector,.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=arrange] .rl-grid[data-layers-collapsed=false] .rl-layers{
+ position:fixed!important;inset:var(--canvas-overlay-top,66px) 12px 12px auto!important;width:min(420px,calc(100vw - 24px))!important;max-height:none!important;max-width:100%;height:auto!important;overflow:auto!important;z-index:90;border-radius:14px!important;padding:12px!important;background:var(--halo-card)!important;overscroll-behavior:contain;box-shadow:0 16px 58px #0006!important
+}
+.studio-halo .canvas-foundation-view .design-head{padding:3px 0!important;gap:5px}
+.studio-halo .canvas-foundation-view .design-kicker,.studio-halo .canvas-foundation-view .design-head h1{display:none!important}
+.studio-halo .canvas-foundation-view .design-head p{font-size:11px}
+.studio-halo .canvas-foundation-view .design-notice{margin:8px 0;font-size:11px}
+.studio-halo .unified-canvas[data-editor-mode=compose] .uc-compose-note{padding:4px 10px!important;gap:6px!important;margin:0!important;font-size:10px!important;min-height:0}
+.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=compose] .vb-top{padding:6px 10px!important;gap:8px!important;border-bottom:1px solid var(--halo-divider)}
+.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=compose] .vb-title h1{font-size:19px!important;line-height:1.1;margin:0!important}
+.studio-halo .unified-canvas[data-editor-mode=compose] .vb-title .vb-kicker{display:none!important}
+.studio-halo .unified-canvas[data-editor-mode=compose] .vb-title small{font-size:10px!important}
+.studio-halo .unified-canvas[data-editor-mode=compose] .vb-title-icon{width:32px!important;height:32px!important;border-radius:9px!important}
+.studio-halo .unified-canvas[data-editor-mode=compose] .vb-screenbar{padding:4px 9px!important;min-height:0!important}
+.studio-halo .unified-canvas[data-editor-mode=compose] .vb-canvasbar{padding:5px 9px!important;min-height:0!important}
+.studio-halo .unified-canvas[data-editor-mode=compose] .vb-stage{padding:12px!important;min-height:0!important}
+.studio-halo .unified-canvas[data-editor-mode=compose] .vb-artboard[data-device=desktop]{max-width:min(1600px,100%)!important;width:100%}
+/* Docked Compose tools have their own edge controls and a user-resizable divider. */
+.studio-halo .vb-dock-divider{display:none}
+@media(min-width:1121px){
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=compose] .vb-body{
+  display:grid!important;position:relative;grid-template-columns:var(--vb-left-track) 30px minmax(0,1fr) 30px var(--vb-right-track)!important;
+  --vb-left-track:min(var(--vb-library-width),27%);--vb-right-track:min(var(--vb-inspector-width),30%);min-width:0;
+ }
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=compose] .vb-workspace[data-library-collapsed=true] .vb-body{--vb-left-track:0px}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=compose] .vb-workspace[data-inspector-collapsed=true] .vb-body{--vb-right-track:0px}
+ .studio-halo .unified-canvas[data-editor-mode=compose] .vb-body .vb-canvas{grid-column:3!important;grid-row:1;min-width:0;width:100%}
+ .studio-halo .unified-canvas[data-editor-mode=compose] .vb-body .vb-library,.studio-halo .unified-canvas[data-editor-mode=compose] .vb-body .vb-inspector{position:relative!important;inset:auto!important;width:auto!important;max-width:none!important;min-width:0;overflow:auto;grid-row:1;display:flex!important}
+ .studio-halo .vb-body .vb-library{grid-column:1}.studio-halo .vb-body .vb-inspector{grid-column:5}
+ .studio-halo .unified-canvas[data-editor-mode=compose] .vb-workspace[data-library-collapsed=true] .vb-library,.studio-halo .unified-canvas[data-editor-mode=compose] .vb-workspace[data-inspector-collapsed=true] .vb-inspector{display:none!important}
+ .studio-halo .vb-dock-divider{display:flex;flex-direction:column;align-items:center;grid-row:1;min-height:0;min-width:0;background:var(--halo-card);border-inline:1px solid var(--halo-divider)}
+ .studio-halo .vb-dock-left{grid-column:2}.studio-halo .vb-dock-right{grid-column:4}
+ .studio-halo .vb-dock-divider .studio-panel-toggle{width:26px!important;min-width:26px!important;height:32px!important;padding:0!important;margin:6px 0;border-radius:6px;justify-content:center}
+ .studio-halo .vb-dock-grip{display:grid;place-items:center;flex:1;width:100%;cursor:col-resize;touch-action:none;color:var(--halo-muted);outline-offset:-3px}
+ .studio-halo .vb-dock-grip:hover,.studio-halo .vb-dock-grip:focus-visible,.studio-halo .vb-dock-grip[data-dragging=true]{color:var(--halo-primary);background:color-mix(in srgb,var(--halo-primary) 12%,transparent)}
+ .studio-halo .vb-dock-grip[data-dragging=true]{user-select:none}
+}
+@media(max-width:760px){
+ .studio-halo .native-workspace-header .native-workspace-actions{flex:1 0 100%;justify-content:flex-start;gap:5px}
+ .studio-halo[data-studio-appearance] .unified-canvas .uc-toolbar .uc-modes{width:auto!important;order:0;justify-content:center}
+ .studio-halo[data-studio-appearance] .uc-toolbar .uc-modes button,.studio-halo .native-canvas-modes button{min-width:0;min-height:34px!important;font-size:12px;padding:5px 8px!important}
+ .studio-halo .uc-toolbar .canvas-inspector-trigger,.studio-halo .native-workspace-actions .canvas-inspector-trigger{font-size:11px;min-width:0;padding:5px 6px!important}
+ .studio-halo .uc-toolbar .uc-stage{display:none}
+ .studio-halo .canvas-overlay-inspector,.studio-halo .canvas-foundation-view.canvas-overlay-inspector,.studio-halo .native-workspace-main .native-screen-controls,.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-workbench[data-single-selector=true][data-focus-canvas=false] .ui-inspector,.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=arrange] .rl-grid[data-layers-collapsed=false] .rl-layers{inset:var(--canvas-overlay-top,94px) 6px 6px auto!important;width:calc(100vw - 12px)!important;z-index:90}
+}
+
+/* Spacious tool surfaces, compact actions: visually separate groups without sacrificing the stage. */
+.studio-halo .canvas-inspector-header.canvas-overlay-heading{padding:5px 0 13px;margin-bottom:14px;gap:12px}
+.studio-halo .canvas-inspector-tabs{gap:5px;padding:5px}
+.studio-halo[data-studio-appearance] .canvas-inspector-tabs button{min-height:48px!important;font-size:12px!important}
+.studio-halo[data-studio-appearance] .canvas-inspector-tabs button[aria-pressed=true] *{color:inherit!important}
+.studio-halo .canvas-inspector-title strong{font-size:20px}
+@media(min-width:761px){
+ .studio-halo .canvas-overlay-inspector,.studio-halo .native-workspace-main .native-screen-controls,.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=design] .reference-workbench[data-single-selector=true][data-focus-canvas=false] .ui-inspector,.studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=arrange] .rl-grid[data-layers-collapsed=false] .rl-layers{padding:16px!important}
+ .studio-halo .canvas-inspector-header.canvas-overlay-heading{top:-16px}
+ .studio-halo[data-studio-appearance] .unified-canvas[data-editor-mode=compose] .vb-top{padding:10px 14px!important}
+ .studio-halo .unified-canvas[data-editor-mode=compose] .vb-screenbar,.studio-halo .unified-canvas[data-editor-mode=compose] .vb-canvasbar{padding:7px 12px!important}
+ .studio-halo .unified-canvas[data-editor-mode=compose] .vb-stage{padding:18px!important}
+ .studio-halo .vb-body .vb-pane-head{padding:14px 16px}
+ .studio-halo .vb-body .vb-settings{padding:16px;gap:16px}
+ .studio-halo .vb-body .vb-library-items section{margin-top:16px}
+}
