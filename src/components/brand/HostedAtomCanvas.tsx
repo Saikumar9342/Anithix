@@ -51,7 +51,7 @@ export function HostedAtomCanvas({user}:{user:User}){
   finally{if(mount.current)setLaunching(false)}
  }
  function close(){setOpen(false);setState('closed');setNote('Local frame closed. No remote capture or publication is active.')}
- return <section className="hosted-atom-canvas" aria-label="Atom hosted local native Canvas">
+ return <section className="hosted-atom-canvas" data-state={state} aria-label="Atom hosted local native Canvas">
   <header><MonitorSmartphone size={20}/><div><strong>Atom · Native Android Canvas</strong><small>{state==='live'?'Live dedicated emulator · synthetic data':state==='paired'?'Paired · waiting for native frame':state==='paused'?'Native frame paused':state==='ready'?'Local companion · not paired':'Not connected'}</small></div>{open&&<Button variant="outline" size="studio" type="button" onClick={close}><Unplug size={15}/> Close local frame</Button>}</header>
   {open?<iframe ref={iframe} src={LOCAL_ORIGIN+'/canvas'} title="Private local Atom Android emulator and controls" sandbox="allow-scripts allow-same-origin" allow="loopback-network; camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'" referrerPolicy="no-referrer" />:<div className="hosted-atom-connect">
     <h3>Connect a local Android emulator</h3><p>Start the free Atom Canvas companion on this computer. Then connect here and pair its one-time code. Your real native preview stays in a separate localhost frame; the hosted Studio cannot read its screenshot or pairing code.</p>
