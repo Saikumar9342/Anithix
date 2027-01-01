@@ -29,3 +29,21 @@ main>small{font-size:10px;line-height:1.3}
 #geometryPanel fieldset{margin-top:6px}
 #live:has(#geometryPanel:not([open])){grid-template-columns:minmax(0,1fr) auto}
 @media(max-width:700px){#live:has(#geometryPanel:not([open])){grid-template-columns:minmax(0,1fr)}}
+/* Native frame is the primary canvas, not a thumbnail. Move controls alongside. */
+main:has(#live:not([hidden])){padding:5px 8px;gap:4px}
+main:has(#live:not([hidden]))>header{display:none}
+#live,#live:has(#geometryPanel:not([open])){width:100%;max-width:none;grid-template-columns:minmax(0,1fr) minmax(120px,155px);gap:8px;align-items:start}
+#live:has(#geometryPanel[open]){grid-template-columns:minmax(0,1fr) minmax(195px,270px)}
+.screen{align-self:start;width:100%;min-width:0}
+.device{min-height:0;padding:4px;border-radius:15px;max-width:100%}
+.device img{width:auto;height:auto;max-width:100%;max-height:max(160px,calc(100dvh - 38px));object-fit:contain}
+.local-tools{display:grid;gap:6px;min-width:0;align-self:start;padding-top:4px}
+.local-tools .actions{justify-content:flex-start}
+.local-tools .actions button{width:100%;font-size:12px;padding:6px 4px}
+.local-tools .actions small{font-size:10px;line-height:1.3}
+#geometryPanel summary{margin:0;white-space:normal;padding:7px;font-size:11px}
+#geometryPanel fieldset{padding:7px;gap:5px}
+#sliders{gap:6px}
+#status,main>small{font-size:10px;line-height:1.3}
+@media(max-width:560px){#live,#live:has(#geometryPanel[open]),#live:has(#geometryPanel:not([open])){grid-template-columns:minmax(0,1fr);gap:6px}.local-tools{max-width:100%;width:100%;padding-top:0}.local-tools .actions{display:grid;grid-template-columns:1fr 1fr}.local-tools .actions small{grid-column:1/-1}.device img{max-height:min(calc(100vw * 16 / 9 - 34px),calc(100dvh - 150px))}#geometryPanel[open] .actions{display:flex}#geometryPanel[open] .actions button{width:auto}}
+main:has(#live:not([hidden]))>small{display:none}

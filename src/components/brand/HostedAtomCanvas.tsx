@@ -1,8 +1,8 @@
 'use client';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import type {User} from 'firebase/auth';
 import {Button} from '@/components/ui/button';
-import {MonitorSmartphone,Link2,Unplug} from 'lucide-react';
+import {MonitorSmartphone,Link2,Unplug,Maximize2,Minimize2} from 'lucide-react';
 import {ownerTotpStatus} from '@/lib/firebase-brand-client';
 import './hosted-atom-canvas.css';
 
@@ -14,7 +14,8 @@ type LoopbackRequest=RequestInit&{targetAddressSpace:'loopback'};
 function exact(v:unknown,keys:string[]):v is Record<string,unknown>{return !!v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k))}
 export function HostedAtomCanvas({user}:{user:User}){
  const [auth,setAuth]=useState<'checking'|'owner'|'blocked'>('checking'),[launching,setLaunching]=useState(false),[open,setOpen]=useState(false),[state,setState]=useState<ViewState>('closed'),[note,setNote]=useState('');
- const iframe=useRef<HTMLIFrameElement>(null),mount=useRef(true);
+ const iframe=useRef<HTMLIFrameElement>(null),mount=useRef(true),section=useRef<HTMLElement>(null),header=useRef<HTMLElement>(null);
+ const [focused,setFocused]=useState(false),[frameHeight,setFrameHeight]=useState<number>();
  useEffect(()=>{mount.current=true;let active=true;
   ownerTotpStatus(user).then(v=>{if(active)setAuth(v.verifiedMfa?'owner':'blocked')}).catch(()=>{if(active)setAuth('blocked')});
   return()=>{active=false;mount.current=false};
@@ -35,6 +36,30 @@ export function HostedAtomCanvas({user}:{user:User}){
   const timer=setTimeout(()=>setNote('No verified local iframe response. Check browser loopback access, or use local Studio in Chrome on this computer.'),10000);
   return()=>clearTimeout(timer);
  },[open,state]);
+ useEffect(()=>{
+  const changed=()=>setFocused(document.fullscreenElement===section.current);
+  document.addEventListener('fullscreenchange',changed);return()=>document.removeEventListener('fullscreenchange',changed);
+ },[]);
+ useLayoutEffect(()=>{
+  if(!open)return;
+  const measure=()=>{const frame=iframe.current;if(!frame)return;
+   const top=frame.getBoundingClientRect().top;
+   const narrow=frame.clientWidth<=560;
+   const available=Math.floor(window.innerHeight-Math.max(top,0)-(state==='live'?6:18));
+   // Narrow local frames stack the QA tools below the screen; avoid a nested scroll pane.
+   const next=narrow?Math.max(1120,available):Math.max(400,available);
+   setFrameHeight(previous=>previous===next?previous:next);
+  };
+  const observer=new ResizeObserver(measure);if(header.current)observer.observe(header.current);
+  if(section.current)observer.observe(section.current);
+  measure();window.addEventListener('resize',measure);window.addEventListener('scroll',measure,{passive:true});
+  document.addEventListener('fullscreenchange',measure);
+  return()=>{observer.disconnect();window.removeEventListener('resize',measure);window.removeEventListener('scroll',measure);document.removeEventListener('fullscreenchange',measure)};
+ },[open,focused,state]);
+ async function toggleFocus(){
+  try{if(document.fullscreenElement===section.current)await document.exitFullscreen();else if(section.current&&document.fullscreenEnabled)await section.current.requestFullscreen();else setNote('Full-screen display is unavailable in this browser. Hide screen controls to give the emulator more room.')}
+  catch{setNote('Full-screen display could not be opened. Hide screen controls to give the emulator more room.')}
+ }
  async function connect(){
   if(auth!=='owner'||launching)return;
   if(window.location.origin!==HOSTED_ORIGIN||!window.isSecureContext){setNote('Open the verified Studio HTTPS domain on the computer running your emulator.');return}
@@ -50,10 +75,10 @@ export function HostedAtomCanvas({user}:{user:User}){
   }catch{if(mount.current)setNote('Local preview not connected. Start the Atom companion on this same computer, allow browser loopback access and retry. No phone or cloud connection is attempted.')}
   finally{if(mount.current)setLaunching(false)}
  }
- function close(){setOpen(false);setState('closed');setNote('Local frame closed. No remote capture or publication is active.')}
- return <section className="hosted-atom-canvas" data-state={state} aria-label="Atom hosted local native Canvas">
-  <header><MonitorSmartphone size={20}/><div><strong>Atom · Native Android Canvas</strong><small>{state==='live'?'Live dedicated emulator · synthetic data':state==='paired'?'Paired · waiting for native frame':state==='paused'?'Native frame paused':state==='ready'?'Local companion · not paired':'Not connected'}</small></div>{open&&<Button variant="outline" size="studio" type="button" onClick={close}><Unplug size={15}/> Close local frame</Button>}</header>
-  {open?<iframe ref={iframe} src={LOCAL_ORIGIN+'/canvas'} title="Private local Atom Android emulator and controls" sandbox="allow-scripts allow-same-origin" allow="loopback-network; camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'" referrerPolicy="no-referrer" />:<div className="hosted-atom-connect">
+ function close(){if(document.fullscreenElement===section.current)void document.exitFullscreen();setOpen(false);setState('closed');setNote('Local frame closed. No remote capture or publication is active.')}
+ return <section ref={section} className="hosted-atom-canvas" data-state={state} aria-label="Atom hosted local native Canvas">
+  <header ref={header}><MonitorSmartphone size={20}/><div><strong>Atom · Native Android Canvas</strong><small>{state==='live'?'Live dedicated emulator · synthetic data':state==='paired'?'Paired · waiting for native frame':state==='paused'?'Native frame paused':state==='ready'?'Local companion · not paired':'Not connected'}</small></div>{open&&<><Button variant="outline" size="studio" type="button" aria-pressed={focused} onClick={()=>void toggleFocus()}>{focused?<Minimize2 size={15}/>:<Maximize2 size={15}/>} {focused?'Restore display':'Maximize display'}</Button><Button variant="outline" size="studio" type="button" onClick={close}><Unplug size={15}/> Close local frame</Button></>}</header>
+  {open?<iframe ref={iframe} style={frameHeight?{height:frameHeight}:undefined} src={LOCAL_ORIGIN+'/canvas'} title="Private local Atom Android emulator and controls" sandbox="allow-scripts allow-same-origin" allow="loopback-network; camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'" referrerPolicy="no-referrer" />:<div className="hosted-atom-connect">
     <h3>Connect a local Android emulator</h3><p>Start the free Atom Canvas companion on this computer. Then connect here and pair its one-time code. Your real native preview stays in a separate localhost frame; the hosted Studio cannot read its screenshot or pairing code.</p>
     <p>USB is not required. A mobile browser cannot reach your laptop&apos;s local emulator. The native preview uses synthetic data only.</p>
     <Button type="button" size="studio" disabled={auth!=='owner'||launching} onClick={()=>void connect()}><Link2 size={15}/> {launching?'Connecting…':'Connect local emulator'}</Button>
