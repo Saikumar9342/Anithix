@@ -12,7 +12,11 @@ test('actual Atom appearance GET is independently opt-in and only reads fixed pu
   assert.equal((await GET(request)).status,503);assert.equal(count,0);
   process.env.ANITHIX_ATOM_APPEARANCE_CLOUD='1';
   const active=await GET(request);assert.equal(active.status,200);assert.equal(count,1);const snapshot=await active.json();assert.equal(snapshot.revision,4);assert.deepEqual(Object.keys(snapshot.products),['atom']);assert.equal(snapshot.products.atom.tokens.background,'#F3ECE7');assert.equal(active.headers.get('etag'),'"atom-appearance-v4"');
-  revision=3;assert.equal((await GET(request)).status,503);assert.equal(count,2);
-  process.env.ANITHIX_ATOM_APPEARANCE_MIN_BRAND_REVISION='bad';assert.equal((await GET(request)).status,503);assert.equal(count,2);
+  assert.match(active.headers.get('cache-control'),/s-maxage=5/);
+  const conditional=new Request(request.url,{headers:{'if-none-match':'"atom-appearance-v4"'}});
+  const cached=await GET(conditional);assert.equal(cached.status,304);assert.equal(await cached.text(),'');assert.equal(count,2);
+  revision=5;const updated=await GET(conditional);assert.equal(updated.status,200);assert.equal((await updated.json()).revision,5);assert.equal(count,3);
+  revision=3;assert.equal((await GET(conditional)).status,503);assert.equal(count,4);
+  process.env.ANITHIX_ATOM_APPEARANCE_MIN_BRAND_REVISION='bad';assert.equal((await GET(request)).status,503);assert.equal(count,4);
  }finally{globalThis.fetch=original;for(const [k,v] of Object.entries(before)){if(v===undefined)delete process.env[k];else process.env[k]=v;}}
 });

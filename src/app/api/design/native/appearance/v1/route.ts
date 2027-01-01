@@ -1,4 +1,5 @@
 import {GET as getBrand} from '@/app/api/brand/v1/route';
+import {atomPublishedResponse} from '@/lib/design-contract/atom-published-response';
 import {SITE_MODE} from '@/lib/site-mode';
 import {atomAppearanceMinimumRevision,composeAtomNativeAppearance} from '@/lib/design-contract/atom-live-appearance';
 export const dynamic='force-dynamic';
@@ -9,6 +10,6 @@ export async function GET(request:Request){
  try{
   const res=await getBrand(request);if(!res.ok)return fail();
   const snapshot=composeAtomNativeAppearance(await res.json(),minimum);
-  return Response.json(snapshot,{headers:{'Cache-Control':'public, max-age=60, must-revalidate, stale-if-error=3600',ETag:`"atom-appearance-v${snapshot.revision}"`}});
+  return atomPublishedResponse(snapshot,'atom-appearance',request);
  }catch{return fail()}
 }
