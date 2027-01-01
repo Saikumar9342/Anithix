@@ -1,0 +1,84 @@
+/* Eclipse & Porcelain: central Studio chrome only. Product iframe documents and
+   published design tokens are deliberately independent. No geometry changes. */
+.studio-halo[data-studio-appearance=dark]{
+ --halo-bg:#11101b;--halo-sidebar:#1c192b;--halo-card:#211e30;--halo-control:#2d293d;
+ --halo-border:#4c435b;--halo-divider:#393247;--halo-fg:#eae6f0;--halo-muted:#b9b1c8;--halo-strong:#fff9f4;
+ --halo-selected:#372c40;--halo-primary:#f1c682;--halo-ink:#26180e;--atelier-stage:#151321;--atelier-dot:#42374f;
+ --atelier-active:#382b40;--atelier-active-fg:#ffe0a5;--atelier-focus:#f1c682;
+ --studio-iris:#b7a4ff;--studio-iris-surface:#302642;--studio-rail-end:#171523;--studio-rail-highlight:#2e223b;
+ --studio-plate-start:#2b233b;--studio-plate-end:#201e2e;
+ --studio-action-sheen:linear-gradient(120deg,#ffdfa5 0%,#edbd78 62%,#dba266 100%);
+ --studio-selected-sheen:linear-gradient(110deg,#4a3546 0%,#342b40 65%,#2b2638 100%);
+ --studio-chrome-depth:0 9px 26px #0b071b45;--atelier-shadow:0 14px 35px #09071855;
+}
+.studio-halo[data-studio-appearance=light]{
+ --halo-bg:#f2ede8;--halo-sidebar:#e8deeb;--halo-card:#fffaf4;--halo-control:#f0e9f1;
+ --halo-border:#c5b7c9;--halo-divider:#e0d6df;--halo-fg:#31283b;--halo-muted:#62586b;--halo-strong:#261a32;
+ --halo-selected:#efdec8;--halo-primary:#78441b;--halo-ink:#fffaf4;--atelier-stage:#e9e0e9;--atelier-dot:#bcadca;
+ --atelier-active:#efdec8;--atelier-active-fg:#583415;--atelier-focus:#78441b;
+ --studio-iris:#695399;--studio-iris-surface:#e9def0;--studio-rail-end:#f3ebe5;--studio-rail-highlight:#e5d5ed;
+ --studio-plate-start:#f2e6f0;--studio-plate-end:#fffaf4;
+ --studio-action-sheen:linear-gradient(120deg,#78441b 0%,#925729 100%);
+ --studio-selected-sheen:linear-gradient(110deg,#ead2b8 0%,#eedfe8 75%,#e9e0ef 100%);
+ --studio-chrome-depth:0 9px 26px #4c2c4f15;--atelier-shadow:0 14px 35px #4c2c4f21;
+}
+.studio-halo[data-studio-appearance] .workspace-titlebar{
+ background:radial-gradient(ellipse at 0% 7%,color-mix(in srgb,var(--studio-product-glow,var(--studio-iris)) 17%,transparent),transparent 46%),linear-gradient(165deg,var(--studio-rail-highlight),var(--halo-sidebar) 42%,var(--studio-rail-end) 100%)!important;
+ border-color:var(--halo-divider)!important;
+}
+.studio-halo[data-studio-appearance] .workspace-wordmark{
+ border-color:color-mix(in srgb,var(--studio-iris) 28%,var(--halo-divider))!important;
+}
+.studio-halo[data-studio-appearance] .workspace-wordmark small{color:var(--studio-iris)!important}
+.studio-halo[data-studio-appearance] .workspace-wordmark b span{color:var(--halo-primary)!important}
+.studio-halo[data-studio-appearance] .workspace-product{
+ background:linear-gradient(125deg,color-mix(in srgb,var(--studio-product-glow,var(--studio-iris)) 13%,var(--halo-card)),var(--halo-card) 72%)!important;
+ border-color:color-mix(in srgb,var(--studio-product-glow,var(--studio-iris)) 45%,var(--halo-border))!important;
+ box-shadow:0 4px 14px #100c1b18!important;
+}
+.studio-halo[data-studio-appearance] .workspace-tabs button:not([aria-selected=true]):not(:disabled):hover{background:color-mix(in srgb,var(--studio-iris) 10%,var(--halo-card))!important;color:var(--halo-strong)!important;border-color:var(--halo-border)!important}
+.studio-halo[data-studio-appearance] .workspace-tabs button[aria-selected=true]{
+ background:var(--studio-selected-sheen)!important;color:var(--atelier-active-fg)!important;border-color:color-mix(in srgb,var(--halo-primary) 34%,var(--halo-border))!important;box-shadow:inset 3px 0 var(--halo-primary),var(--studio-chrome-depth)!important;
+}
+.studio-halo[data-studio-appearance] .workspace-theme-switch{background:linear-gradient(115deg,var(--studio-iris-surface),var(--halo-card))!important;color:var(--halo-strong)!important;border-color:color-mix(in srgb,var(--studio-iris) 38%,var(--halo-border))!important}
+.studio-halo[data-studio-appearance] .workspace-theme-switch svg{color:var(--studio-iris)!important}
+.studio-halo[data-studio-appearance] :is(.uc-toolbar,.unified-canvas .reference-top,.native-workspace-header,.vb-top,.vb-canvasbar,.vb-screenbar,.pnl-header,.lab-selection-head){
+ background:linear-gradient(112deg,var(--studio-plate-start),var(--studio-plate-end) 72%)!important;border-color:var(--halo-border)!important;
+}
+.studio-halo[data-studio-appearance] .reference-canvas-toolbar{
+ background:linear-gradient(110deg,color-mix(in srgb,var(--studio-product-glow,var(--studio-iris)) 9%,var(--halo-card)),var(--halo-card) 38%,var(--studio-plate-end))!important;
+ border-color:var(--halo-divider)!important;
+}
+.studio-halo[data-studio-appearance] .uc-heading h1,.studio-halo[data-studio-appearance] .native-workspace-header h1{letter-spacing:-.043em;color:var(--halo-strong)!important}
+.studio-halo[data-studio-appearance] :is(.uc-modes,.native-canvas-modes,.canvas-inspector-tabs,.real-preview-zoom){background:var(--halo-bg)!important;border-color:var(--halo-border)!important}
+.studio-halo[data-studio-appearance] :is(.uc-modes,.native-canvas-modes,.canvas-inspector-tabs,.ui-device-switch,.reference-versionbar,.vb-devices) button[aria-pressed=true]:not(:disabled){
+ background:var(--studio-action-sheen)!important;color:var(--halo-ink)!important;border-color:var(--halo-primary)!important;box-shadow:inset 0 1px 0 #ffffff2a!important;
+}
+.studio-halo[data-studio-appearance] :is(.uc-modes,.native-canvas-modes,.canvas-inspector-tabs,.ui-device-switch,.reference-versionbar,.vb-devices) button[aria-pressed=true] :is(span,svg,small,b){color:inherit!important}
+.studio-halo[data-studio-appearance] .real-preview-zoom button[aria-pressed=true]{background:var(--studio-selected-sheen)!important;color:var(--atelier-active-fg)!important;border-color:color-mix(in srgb,var(--halo-primary) 45%,var(--halo-border))!important}
+.studio-halo[data-studio-appearance] :is(.canvas-overlay-inspector,.native-workspace-main .native-screen-controls,.ui-inspector,.rl-layers,.vb-library,.vb-inspector){
+ border-color:var(--halo-border)!important;background:linear-gradient(165deg,var(--studio-plate-start),var(--halo-card) 210px)!important;
+}
+.studio-halo[data-studio-appearance] .canvas-inspector-header.canvas-overlay-heading{background:var(--studio-plate-start)!important}
+.studio-halo[data-studio-appearance] .canvas-inspector-kicker{color:var(--studio-iris)!important}
+.studio-halo[data-studio-appearance] :is(.studio-style-recipes,.studio-type-playground,.design-controls,.design-preview-area,.vb-dock-divider){background:var(--halo-card)!important;border-color:var(--halo-border)!important}
+.studio-halo[data-studio-appearance] :is(.vb-stage,.clab-canvas,.native-runtime-stage){
+ background-color:var(--atelier-stage)!important;
+ background-image:radial-gradient(ellipse at 45% 5%,color-mix(in srgb,var(--studio-iris) 9%,transparent),transparent 60%),radial-gradient(circle,var(--atelier-dot) .75px,transparent .75px)!important;
+ background-size:auto,20px 20px!important;
+}
+.studio-halo[data-studio-appearance] .vb-dock-grip:is(:hover,:focus-visible,[data-dragging=true]){background:color-mix(in srgb,var(--studio-iris) 15%,transparent)!important;color:var(--studio-iris)!important}
+.studio-halo[data-studio-appearance] .real-preview-status.applied .real-status-dot{background:#71bf9e!important}
+.studio-halo[data-studio-appearance] .real-preview-status.connecting .real-status-dot,.studio-halo[data-studio-appearance] .real-preview-status.waiting .real-status-dot{background:var(--studio-iris)!important}
+
+/* One signature artwork in the existing spare navigation space, never over the
+   actual preview. Compact rails, short viewports and mobile hide it. */
+.studio-halo .workspace-signature-art{display:none}
+.studio-halo .entrance-editorial .editorial-image{object-position:78% center!important}
+@media(min-width:1200px) and (min-height:650px){
+ .studio-halo[data-navigation-collapsed=false] .workspace-signature-art{
+  display:block;order:2;flex:1 1 0;min-height:0;max-height:112px;width:100%;margin:8px 0 2px;
+  border:1px solid color-mix(in srgb,var(--studio-iris) 36%,var(--halo-border));border-radius:11px;
+  background:linear-gradient(110deg,#1712212a,transparent 55%),url('/studio/eclipse-sculpture-small.webp') 74% center/cover no-repeat;
+ }
+}
