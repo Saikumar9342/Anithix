@@ -1,5 +1,8 @@
 param([string]$RuntimeRoot = 'D:\AtomNativeCanvas-0101')
 $ErrorActionPreference='Stop'
+$node=(Get-Command node.exe -ErrorAction SilentlyContinue).Source
+if(!$node){$node=Join-Path $env:ProgramFiles 'nodejs\node.exe'}
+if(!(Test-Path -LiteralPath $node)){throw 'Node.js is missing from this Windows installation'}
 $root=(Resolve-Path -LiteralPath $RuntimeRoot).Path
 $sdk=Join-Path $root 'android-sdk'
 $adb=Join-Path $sdk 'platform-tools\adb.exe'
@@ -50,9 +53,22 @@ try{
  if($LASTEXITCODE -ne 0){throw 'Synthetic preview APK installation failed'}
  & $adb -P $adbPort -s $serial shell input keyevent 82
  & $adb -P $adbPort -s $serial shell am start -n "$previewPackage/com.finsol.portfolio_mobile.MainActivity"
- Start-Sleep -Seconds 6
+ if($LASTEXITCODE -ne 0){throw 'Synthetic Atom app could not launch'}
+ # Cold Android startup can display the keyguard or startup overlay.
+ # Never weaken the exact package foreground check in the bridge.
+ $focused=$false
+ for($i=0;$i -lt 40;$i++){
+  if(!(Is-Dedicated)){throw 'Dedicated emulator identity lost during app startup'}
+  $windows=(& $adb -P $adbPort -s $serial shell dumpsys window 2>$null)
+  $current=$windows|Where-Object {$_ -match 'mCurrentFocus='}|Select-Object -First 1
+  $activity=$windows|Where-Object {$_ -match 'mFocusedApp='}|Select-Object -First 1
+  if($current -like "* $previewPackage/*" -and $activity -like "* $previewPackage/*"){$focused=$true;break}
+  Start-Sleep -Seconds 2
+ }
+ if(!$focused){throw 'Atom did not reach the foreground within 80 seconds; no bridge was started'}
  Write-Host 'The hosted Studio can now connect on this same computer. Keep this terminal open.'
- & node (Join-Path $PSScriptRoot 'atom-hosted-local-canvas.mjs') --adb $adb --serial $serial --adb-port $adbPort
+ & $node (Join-Path $PSScriptRoot 'atom-hosted-local-canvas.mjs') --adb $adb --serial $serial --adb-port $adbPort
+ if($LASTEXITCODE -ne 0){throw "Local Canvas companion exited with code $LASTEXITCODE"}
 }finally{
  if($startedHere -and (Is-Dedicated)){
   & $adb -P $adbPort -s $serial emu kill
