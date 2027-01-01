@@ -12,10 +12,18 @@
 .studio-halo [data-slot=checkbox-indicator]{display:grid;place-items:center;color:inherit}
 .studio-halo [data-slot=radio-group-item][data-state=checked]{border-color:var(--halo-primary)!important;color:var(--halo-primary)!important}
 .studio-halo [data-slot=radio-group-indicator]{display:grid;place-items:center}
-.studio-halo [data-slot=switch]{width:36px;height:21px;display:inline-flex;align-items:center;background:var(--halo-border)!important;border:1px solid transparent!important;border-radius:99px!important;cursor:pointer;padding:2px!important}
+/* Tailwind v4 translate utilities use an independent transform property.
+   Reset it inside Studio so only the exact track-derived travel is applied. */
+.studio-halo [data-slot=switch]{
+ --studio-switch-width:36px;--studio-switch-height:21px;--studio-switch-thumb:15px;--studio-switch-inset:2px;--studio-switch-border:1px;
+ --studio-switch-travel:calc(var(--studio-switch-width) - var(--studio-switch-thumb) - var(--studio-switch-inset) - var(--studio-switch-inset) - var(--studio-switch-border) - var(--studio-switch-border));
+ box-sizing:border-box;flex:none;width:var(--studio-switch-width);min-width:var(--studio-switch-width);height:var(--studio-switch-height);min-height:var(--studio-switch-height);display:inline-flex;align-items:center;justify-content:flex-start;background:var(--halo-border)!important;border:var(--studio-switch-border) solid transparent!important;border-radius:99px!important;cursor:pointer;padding:var(--studio-switch-inset)!important
+}
+.studio-halo [data-slot=switch][data-size=sm]{--studio-switch-width:28px;--studio-switch-height:18px;--studio-switch-thumb:12px}
 .studio-halo [data-slot=switch][data-state=checked]{background:var(--halo-primary)!important}
-.studio-halo [data-slot=switch-thumb]{display:block;width:15px;height:15px;border-radius:50%;background:var(--halo-card)!important;transform:translateX(0);transition:transform .16s ease}
-.studio-halo [data-slot=switch][data-state=checked] [data-slot=switch-thumb]{background:var(--halo-ink)!important;transform:translateX(15px)}
+.studio-halo [data-slot=switch]>[data-slot=switch-thumb]{box-sizing:border-box;display:block;flex:none;width:var(--studio-switch-thumb);height:var(--studio-switch-thumb);border-radius:50%;background:var(--halo-muted)!important;translate:none!important;transform:translateX(0);transition:transform .16s ease}
+.studio-halo [data-slot=switch][data-state=checked]>[data-slot=switch-thumb]{background:var(--halo-ink)!important;transform:translateX(var(--studio-switch-travel))}
+.studio-halo [data-slot=switch][data-state=checked]:dir(rtl)>[data-slot=switch-thumb]{transform:translateX(calc(0px - var(--studio-switch-travel)))}
 .studio-halo [data-slot=slider]{height:30px;min-width:0;position:relative;display:flex;align-items:center;touch-action:none;user-select:none}
 .studio-halo [data-slot=slider-track]{height:6px;flex:1;border-radius:10px;background:var(--halo-border)!important;position:relative}
 .studio-halo [data-slot=slider-range]{height:100%;position:absolute;background:var(--halo-primary)!important}
@@ -49,7 +57,12 @@
 .studio-halo .pw-settings [data-slot=select-trigger]{max-width:200px}
 .studio-halo .pw-platform [data-slot=radio-group-item]{position:static;opacity:1}
 @media(max-width:650px){.studio-halo .clab .clab-selection.shadcn-selection{padding:15px}.studio-halo .pw-settings [data-slot=select-trigger]{max-width:none}.studio-halo .clab .clab-bundle-bar [data-slot=select-trigger]{min-width:0}}
-@media(prefers-reduced-motion:reduce){.studio-halo [data-slot=switch-thumb]{transition:none}}
+/* Keep both the track and thumb static for Studio or OS reduced-motion mode;
+   specificity prevents the generic state-transition recipe from overriding it. */
+.studio-halo[data-studio-motion=reduced] [data-slot=switch],.studio-halo[data-studio-motion=reduced] [data-slot=switch]>[data-slot=switch-thumb]{transition:none!important;animation:none!important}
+@media(prefers-reduced-motion:reduce){
+ .studio-halo[data-studio-appearance] [data-slot=switch],.studio-halo[data-studio-appearance] [data-slot=switch]>[data-slot=switch-thumb]{transition:none!important;animation:none!important}
+}
 .studio-halo .pw-platform-radio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;grid-column:1/-1}
 .studio-halo .clab-skeleton [data-slot=skeleton]{background:var(--halo-border)!important}
 .studio-halo .clab .clab-data-list [data-slot=accordion-trigger]{color:var(--halo-fg)!important;gap:8px;text-align:left;padding:10px}
