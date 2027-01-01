@@ -412,3 +412,11 @@
 @media(max-width:420px){
  .studio-halo[data-studio-appearance] .identity-section-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+.studio-halo[data-studio-appearance] :is(.native-workspace-actions,.hosted-atom-canvas header,.hosted-atom-connect,.canvas-foundation-view) > [data-slot=button]{
+  box-sizing:border-box;width:auto;max-width:100%;min-height:36px;height:auto;flex:0 1 auto;
+  padding:8px 11px!important;gap:6px;border:1px solid var(--halo-border)!important;
+  border-radius:8px!important;white-space:normal;line-height:1.3;
+}
+.studio-halo[data-studio-appearance] .hosted-atom-connect > [data-slot=button]:not(:disabled){
+  background:var(--halo-primary)!important;color:var(--halo-ink)!important;border-color:var(--halo-primary)!important;
+}
