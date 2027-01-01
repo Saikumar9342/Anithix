@@ -13,3 +13,4 @@
 .hosted-atom-canvas:fullscreen>small{flex:0 0 auto}
 @media(max-width:800px){.hosted-atom-canvas[data-state=live] iframe{height:max(1120px,calc(100dvh + 200px))}}
 .hosted-atom-canvas[data-state=live]>small{display:none}
+.atom-preview-modes{display:flex;gap:8px;flex-wrap:wrap}.atom-preview-modes button{min-height:40px;width:auto;padding:8px 14px}.atom-preview-modes button[aria-pressed=true]{border-color:var(--halo-primary);color:var(--halo-primary);background:var(--halo-control)}

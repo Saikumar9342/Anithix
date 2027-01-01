@@ -1,8 +1,11 @@
 'use strict';
 // All secrets/frames remain in this loopback document. No messages with data.
 const hostedOrigin='https://studio.anithix.com';
-const protocol='anithix-atom-local-canvas-v1';
+const privateLive=document.body.dataset.mode==='private';
+const protocol=privateLive?'anithix-atom-private-canvas-v1':'anithix-atom-local-canvas-v1';
+const expectedPackage=privateLive?'com.finsol.portfolio_mobile':'com.finsol.portfolio_mobile.review.canvas';
 const $=id=>document.getElementById(id);
+if(privateLive){$('runtimeMode').textContent='Private local · live Atom account';$('pairDescription').textContent='Your real Atom account stays on this device. Pair only on your own laptop. Sign in, type sensitive information, and use Android system pickers in the native Android window; external app screens are never captured.';$('interactionHelp').textContent='Tap or swipe Atom here; use the native window for Google sign-in, keyboard or system pickers.';$('runtimeDisclaimer').textContent='Real account changes are live. Local-only screen frames; no cloud relay or local draft publishing.';$('geometryPanel').hidden=true;$('frame').alt='Live private Atom Android app';}
 const controls=[
  ['cardRadiusPx','Card radius',0,48,24],['cardPaddingPx','Card padding',4,24,12],
  ['mosaicGapPx','Gallery gap',2,32,10],['navHeightPx','Dock height',44,80,58],
@@ -15,8 +18,8 @@ function setFrame(data,width,height){
  if(frameUrl)URL.revokeObjectURL(frameUrl);
  frameUrl=URL.createObjectURL(data);frameSize={width,height};frameAt=Date.now();
  $('frame').src=frameUrl;$('frame').hidden=false;$('waiting').hidden=true;
- $('geometry').disabled=false;$('back').disabled=false;
- status('Live native Android · synthetic data only');notify('live');
+ $('geometry').disabled=privateLive;$('back').disabled=false;
+ status(privateLive?'Live Android · private real account':'Live native Android · synthetic data only');notify('live');
 }
 function clearFrame(){
  if(frameUrl)URL.revokeObjectURL(frameUrl);frameUrl='';frameSize=null;frameAt=0;
@@ -47,7 +50,7 @@ async function poll(){
   if(r.headers.get('content-type')!=='image/png'||!Number.isInteger(width)||!Number.isInteger(height)||width<100||height<100||width>4096||height>4096)throw Error('frame invalid');
   const blob=await r.blob();if(blob.size>12*1024*1024||token!==current)return;
   setFrame(blob,width,height);
- }catch{if(token===current){clearFrame();status('Preview paused. Keep the dedicated Atom review app in front.');notify('paused')}}
+ }catch{if(token===current){clearFrame();status(privateLive?'Private preview paused. Return to Atom in the native Android window after sign-in or system picker.':'Preview paused. Keep the dedicated Atom review app in front.');notify('paused')}}
  finally{fetching=false;if(token&&!ended)pollId=setTimeout(poll,800)}
 }
 $('pairButton').addEventListener('click',async event=>{
@@ -57,7 +60,7 @@ $('pairButton').addEventListener('click',async event=>{
  try{
   const r=await request('/pair',{code},'');if(!r.ok)throw Error('pair failed');
   const data=await r.json();
-  if(data.type!=='android-native'||data.package!=='com.finsol.portfolio_mobile.review.canvas'||!(/^[a-f0-9]{64}$/.test(data.token)))throw Error('invalid response');
+  if(data.type!=='android-native'||data.package!==expectedPackage||!(/^[a-f0-9]{64}$/.test(data.token)))throw Error('invalid response');
   token=data.token;ended=false;$('code').value='';$('pair').hidden=true;$('live').hidden=false;$('disconnect').hidden=false;
   status('Paired. Waiting for a real native frame…');notify('paired');
  }catch{status('Pairing failed. Check the local companion, dedicated emulator, and one-time code.')}
@@ -84,7 +87,7 @@ for(const [key,label,min,max,value] of controls){
 }
 $('reset').addEventListener('click',()=>{for(const [key,,, ,value] of controls){$(key).value=value;$(key).dispatchEvent(new Event('input'))}});
 $('apply').addEventListener('click',async()=>{
- if(!token||sending||!frameSize)return;sending=true;$('geometry').disabled=true;$('draftStatus').textContent='Applying local native draft…';
+ if(privateLive||!token||sending||!frameSize)return;sending=true;$('geometry').disabled=true;$('draftStatus').textContent='Applying local native draft…';
  try{
   await waitFrameRequest();
   const shape=Object.fromEntries(controls.map(([key])=>[key,Number($(key).value)]));

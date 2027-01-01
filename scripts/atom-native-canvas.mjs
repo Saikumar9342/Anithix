@@ -13,6 +13,9 @@ import {NATIVE_DEFAULT_PRODUCTS,NATIVE_GEOMETRY_RANGES,validateNativeSnapshot} f
 const exec=promisify(execFile);
 export const PACKAGE='com.finsol.portfolio_mobile.review.canvas';
 export const AVD='AtomStudioCanvas';
+export const LIVE_AVD='AtomPrivateLive';
+export const LIVE_PACKAGE='com.finsol.portfolio_mobile';
+function nativeMode(mode){if(mode==='synthetic')return {avd:AVD,packageName:PACKAGE,drafts:true};if(mode==='private')return {avd:LIVE_AVD,packageName:LIVE_PACKAGE,drafts:false};throw Error('Unknown native preview mode')}
 const IDLE_MS=120000, SESSION_MS=20*60000, CODE_MS=5*60000;
 const maxFrameBytes=12*1024*1024;
 export const draftKeys=['cardRadiusPx','cardPaddingPx','mosaicGapPx','navHeightPx','toolbarIconPx','mosaicTileHeightPx'];
@@ -49,7 +52,9 @@ export function buildNativeDraft(input,revision,now=Date.now()){
  return validateNativeSnapshot({schemaVersion:1,revision,publishedAt:new Date(now).toISOString(),products:{atom:{...NATIVE_DEFAULT_PRODUCTS.atom,geometry}}},{now});
 }
 function equal(a,b){if(typeof a!=='string'||typeof b!=='string')return false;const x=Buffer.from(a),y=Buffer.from(b);return x.length===y.length&&timingSafeEqual(x,y)}
-export function createAdbDevice({adb,serial,adbPort=5037}){
+export function createAdbDevice({adb,serial,adbPort=5037,mode='synthetic'}){
+ const scope=nativeMode(mode);
+ if(mode==='private'&&(serial!=='emulator-5572'||adbPort!==5049))throw Error('Private mode requires its dedicated AVD and ADB port');
  if(!isAbsolute(adb)||!/^adb(?:\.exe)?$/i.test(basename(adb))||!/^emulator-\d{4}$/.test(serial)||
     !Number.isInteger(adbPort)||adbPort<1024||adbPort>65535)throw Error('Dedicated emulator and absolute ADB executable required');
  // execFile, never shell interpolation. Serial is constant throughout this object.
@@ -62,15 +67,15 @@ export function createAdbDevice({adb,serial,adbPort=5037}){
  async function verifyDedicated(){
   const qemu=await run(['shell','getprop','ro.kernel.qemu']);
   const avd=await run(['emu','avd','name']);
-  if(qemu!=='1'||avd.split(/\r?\n/)[0].trim()!==AVD)throw Error('Not the dedicated Atom Studio emulator');
+  if(qemu!=='1'||avd.split(/\r?\n/)[0].trim()!==scope.avd)throw Error('Not the dedicated Atom Studio emulator');
  }
  async function verifyForeground(){
   await verifyDedicated();
   const windows=await run(['shell','dumpsys','window']);
   const current=windows.split(/\r?\n/).find(x=>x.includes('mCurrentFocus='));
   const focused=windows.split(/\r?\n/).find(x=>x.includes('mFocusedApp='));
-  const ours=line=>!!line&&line.includes(' '+PACKAGE+'/');
-  if(!ours(current)||!ours(focused))throw Error('Open Atom review on the dedicated emulator');
+  const ours=line=>!!line&&line.includes(' '+scope.packageName+'/');
+  if(!ours(current)||!ours(focused))throw Error('Open Atom in the dedicated emulator; external sign-in and picker windows remain private');
  }
  return {
   async verify(){await verifyForeground();},
@@ -81,6 +86,7 @@ export function createAdbDevice({adb,serial,adbPort=5037}){
    return result;
   },
   async applyDesign(snapshot){
+   if(!scope.drafts)throw Error('Private account mode cannot write local design drafts');
    await verifyForeground();
    const raw=JSON.stringify(snapshot);
    if(raw.length>16384)throw Error('Draft too large');
@@ -95,6 +101,7 @@ export function createAdbDevice({adb,serial,adbPort=5037}){
    });
   },
   async designStatus(){
+   if(!scope.drafts)return null;
    await verifyForeground();
    try{
     const data=await run(['shell','run-as',PACKAGE,'cat','cache/studio-native-preview-ack.json']);
@@ -111,7 +118,8 @@ export function createAdbDevice({adb,serial,adbPort=5037}){
   },
  };
 }
-export function createBridge({studioOrigin,device,pairingCode=randomBytes(24).toString('hex'),now=Date.now}){
+export function createBridge({studioOrigin,device,pairingCode=randomBytes(24).toString('hex'),now=Date.now,mode='synthetic'}){
+ const scope=nativeMode(mode);
  const origin=validateStudioOrigin(studioOrigin);
  if(!/^[a-f0-9]{48}$/.test(pairingCode))throw Error('Invalid pairing code');
  const opened=now();let session=null,used=false,busy=false,lastSize=null,lastFrameAt=0,lastInputAt=0,pairAttempts=0,lastDraft=0;
@@ -152,11 +160,12 @@ export function createBridge({studioOrigin,device,pairingCode=randomBytes(24).to
     }
     await device.verify();used=true;
     session={token:randomBytes(32).toString('hex'),expires:now()+SESSION_MS,last:now()};
-    json(res,200,{token:session.token,expires:session.expires,type:'android-native',package:PACKAGE});return;
+    json(res,200,{token:session.token,expires:session.expires,type:'android-native',package:scope.packageName});return;
    }catch{json(res,409,{error:'Dedicated Atom emulator is not ready'});return;}
    finally{busy=false;}
   }
   if(!valid(req)){json(res,401,{error:'Pair again: preview session expired'});return;}
+  if(!scope.drafts&&['/draft','/draft-status'].includes(req.url)){json(res,403,{error:'Local drafts are not available in private account mode'});return;}
   if(req.url==='/close'){clear();json(res,200,{closed:true});return;}
   if(busy){json(res,409,{error:'Preview busy'});return;}
   busy=true;

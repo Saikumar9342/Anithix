@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {deflateSync} from 'node:zlib';
-import {createHostedCompanion,STUDIO_ORIGIN,FIXED_PORT} from './atom-hosted-local-canvas.mjs';
+import {createHostedCompanion,STUDIO_ORIGIN,FIXED_PORT,PRIVATE_PORT,PROTOCOL,PRIVATE_PROTOCOL} from './atom-hosted-local-canvas.mjs';
 import {createAdbDevice} from './atom-native-canvas.mjs';
 const path=process.env.ATOM_CANVAS_CHROME;
 if(!path||process.env.ATOM_CANVAS_HOSTED_BROWSER_TEST!=='1')throw Error('Explicit synthetic browser test required');
@@ -15,9 +15,11 @@ const rows=Buffer.alloc(h*(w*3+1));for(let y=0;y<h;y++){for(let x=0;x<w;x++){con
 const frame=Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',header),chunk('IDAT',deflateSync(rows)),chunk('IEND',Buffer.alloc(0))]);
 let captured=0,inputs=0;
 const actual=process.env.ATOM_CANVAS_ACTUAL_EMULATOR==='1';
+const privateMode=process.env.ATOM_CANVAS_PRIVATE_FIXTURE==='1';if(actual&&privateMode)throw Error('Private mode uses a synthetic browser fixture only');
+const port=privateMode?PRIVATE_PORT:FIXED_PORT,protocol=privateMode?PRIVATE_PROTOCOL:PROTOCOL,localOrigin='http://127.0.0.1:'+port;
 const real=actual?createAdbDevice({adb:process.env.ATOM_CANVAS_EMULATOR_ADB,serial:'emulator-5570',adbPort:5048}):null;
 const device={async verify(){if(real)await real.verify()},async frame(){captured++;return real?real.frame():frame},async input(v){if(real)await real.input(v);inputs++},async applyDesign(v){if(real)await real.applyDesign(v)},async designStatus(){return real?real.designStatus():null}};
-const bridge=createHostedCompanion({port:FIXED_PORT,device});
+const bridge=createHostedCompanion({port,device,mode:privateMode?'private':'synthetic'});
 await bridge.listen();
 const browser=await chromium.launch({headless:true,executablePath:path,args:['--no-first-run']});
 try{
@@ -25,9 +27,9 @@ try{
  // No network request to production: all hosted requests are intercepted.
  await context.route(STUDIO_ORIGIN+'/**',route=>route.fulfill({contentType:'text/html',body:
  '<!doctype html><html><body><h2>Synthetic HTTPS-origin QA (not deployed Studio)</h2><button id="connect">Connect synthetic frame</button><p id="state">idle</p><p id="message"></p><script>'+
- 'const origin="http://127.0.0.1:18784";document.getElementById("connect").onclick=async()=>{try{const r=await fetch(origin+"/ready",{mode:"cors",targetAddressSpace:"loopback",credentials:"omit"});if(!r.ok)throw Error();await r.json();const f=document.createElement("iframe");f.src=origin+"/canvas";f.id="native";f.title="Synthetic local companion";f.sandbox="allow-scripts allow-same-origin";f.allow="loopback-network";f.width=900;f.height=700;document.body.appendChild(f);document.getElementById("state").textContent="ready"}catch{document.getElementById("state").textContent="blocked"}};'+
- 'window.addEventListener("message",event=>{const f=document.getElementById("native");if(event.origin===origin&&event.source===f?.contentWindow&&event.data.protocol==="anithix-atom-local-canvas-v1")document.getElementById("message").textContent=event.data.state});</script></body></html>'}));
- const page=await context.newPage();page.on('pageerror',e=>console.log('fixture page error',e.message));page.on('console',m=>{if(m.type()==='error')console.log('fixture console',m.text())});page.on('response',r=>{if(r.url().startsWith('http://127.0.0.1:18784/'))console.log('fixture response',new URL(r.url()).pathname,r.status())});await page.goto(STUDIO_ORIGIN+'/synthetic-native-canvas-test');
+ 'const origin='+JSON.stringify(localOrigin)+';document.getElementById("connect").onclick=async()=>{try{const r=await fetch(origin+"/ready",{mode:"cors",targetAddressSpace:"loopback",credentials:"omit"});if(!r.ok)throw Error();await r.json();const f=document.createElement("iframe");f.src=origin+"/canvas";f.id="native";f.title="Synthetic local companion";f.sandbox="allow-scripts allow-same-origin";f.allow="loopback-network";f.width=900;f.height=700;document.body.appendChild(f);document.getElementById("state").textContent="ready"}catch{document.getElementById("state").textContent="blocked"}};'+
+ 'window.addEventListener("message",event=>{const f=document.getElementById("native");if(event.origin===origin&&event.source===f?.contentWindow&&event.data.protocol==='+JSON.stringify(protocol)+')document.getElementById("message").textContent=event.data.state});</script></body></html>'}));
+ const page=await context.newPage();page.on('pageerror',e=>console.log('fixture page error',e.message));page.on('console',m=>{if(m.type()==='error')console.log('fixture console',m.text())});page.on('response',r=>{if(r.url().startsWith(localOrigin+'/'))console.log('fixture response',new URL(r.url()).pathname,r.status())});await page.goto(STUDIO_ORIGIN+'/synthetic-native-canvas-test');
  assert(await page.evaluate(()=>window.isSecureContext));
  const root=await browser.newBrowserCDPSession();
  const {browserContextIds}=await root.send('Target.getBrowserContexts');
@@ -46,14 +48,14 @@ try{
  assert(await page.evaluate(()=>{try{return !document.getElementById('native').contentWindow.document}catch{return true}}));
  await embedded.getByLabel('One-time companion code').fill(bridge.pairingCode);
  await embedded.getByRole('button',{name:'Pair dedicated emulator'}).click();
- try{await embedded.getByRole('img',{name:'Live synthetic Atom Android emulator'}).waitFor({timeout:15000});}catch(e){console.log('local fixture status',await embedded.locator('#status').textContent());throw e}
+ try{await embedded.getByRole('img',{name:privateMode?'Live private Atom Android app':'Live synthetic Atom Android emulator'}).waitFor({timeout:15000});}catch(e){console.log('local fixture status',await embedded.locator('#status').textContent());throw e}
  await page.locator('#message').getByText('live',{exact:true}).waitFor({timeout:15000});
  assert(captured>0);assert(await page.evaluate(()=>{try{return !document.getElementById('native').contentWindow.document}catch{return true}}));
  // Parent can never use the sensitive endpoint directly or read its response.
- const parentDenied=await page.evaluate(async()=>{try{const r=await fetch('http://127.0.0.1:18784/frame',{method:'POST',mode:'cors',targetAddressSpace:'loopback',headers:{'content-type':'application/json'},body:'{}'});return !r.ok}catch{return true}});
- assert(parentDenied);
+ const parentDenied=await page.evaluate(async origin=>{try{const r=await fetch(origin+'/frame',{method:'POST',mode:'cors',targetAddressSpace:'loopback',headers:{'content-type':'application/json'},body:'{}'});return !r.ok}catch{return true}},localOrigin);
+ assert(parentDenied);if(privateMode){assert(await embedded.locator('#geometryPanel').isHidden());console.log('PASS private fixture: no synthetic controls visible')}
  if(actual){
-  const nativeImage=embedded.getByRole('img',{name:'Live synthetic Atom Android emulator'});
+  const nativeImage=embedded.getByRole('img',{name:privateMode?'Live private Atom Android app':'Live synthetic Atom Android emulator'});
   const dimensions=await nativeImage.evaluate(el=>[el.naturalWidth,el.naturalHeight]);
   assert.deepEqual(dimensions,[1080,1920]);
   await embedded.locator('#geometryPanel summary').click();

@@ -7,16 +7,20 @@ import {createAdbDevice,createBridge} from './atom-native-canvas.mjs';
 export const STUDIO_ORIGIN='https://studio.anithix.com';
 export const PROTOCOL='anithix-atom-local-canvas-v1';
 export const FIXED_PORT=18784;
+export const PRIVATE_PORT=18785;
+export const PRIVATE_PROTOCOL='anithix-atom-private-canvas-v1';
 const files=new Map([
  ['/canvas',['text/html; charset=utf-8',readFileSync(new URL('./atom-canvas-local/canvas.html',import.meta.url))]],
  ['/canvas-client.js',['text/javascript; charset=utf-8',readFileSync(new URL('./atom-canvas-local/canvas.js',import.meta.url))]],
  ['/canvas.css',['text/css; charset=utf-8',readFileSync(new URL('./atom-canvas-local/canvas.css',import.meta.url))]],
 ]);
-export function createHostedCompanion({device,port=FIXED_PORT,pairingCode,now}){
+export function createHostedCompanion({device,mode='synthetic',port=mode==='private'?PRIVATE_PORT:FIXED_PORT,pairingCode,now}){
+ if(!['synthetic','private'].includes(mode))throw Error('Unknown preview mode');
+ const protocol=mode==='private'?PRIVATE_PROTOCOL:PROTOCOL;
  if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Invalid local port');
  const localOrigin='http://127.0.0.1:'+port;
  // The sensitive bridge sees ONLY the local iframe Origin, not hosted Studio.
- const bridge=createBridge({studioOrigin:localOrigin,device,pairingCode,now});
+ const bridge=createBridge({studioOrigin:localOrigin,device,pairingCode,now,mode});
  const server=bridge.server,handler=server.listeners('request')[0];
  server.removeListener('request',handler);
  server.on('request',(req,res)=>{
@@ -31,7 +35,7 @@ export function createHostedCompanion({device,port=FIXED_PORT,pairingCode,now}){
    res.setHeader('X-Content-Type-Options','nosniff');
    if(req.method==='OPTIONS'){res.statusCode=204;res.end();return}
    res.setHeader('Content-Type','application/json');
-   res.end(JSON.stringify({protocol:PROTOCOL,frameOrigin:localOrigin}));return;
+   res.end(JSON.stringify({protocol,frameOrigin:localOrigin}));return;
   }
   const file=files.get(req.url);
   if(file&&req.method==='GET'){
@@ -42,7 +46,7 @@ export function createHostedCompanion({device,port=FIXED_PORT,pairingCode,now}){
    res.setHeader('Referrer-Policy','no-referrer');
    res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), payment=(), clipboard-read=(), clipboard-write=()');
    res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Cache-Control','no-store');
-   res.setHeader('Content-Type',file[0]);res.end(file[1]);return;
+   res.setHeader('Content-Type',file[0]);res.end(req.url==='/canvas'&&mode==='private'?file[1].toString('utf8').replace('<body>','<body data-mode="private">'):file[1]);return;
   }
   // Host-origin requests to /pair, /frame, /input, /draft, /close fail the
   // original loopback-only origin test; they cannot read or send controls.
@@ -53,12 +57,13 @@ export function createHostedCompanion({device,port=FIXED_PORT,pairingCode,now}){
 async function main(){
  const argv=process.argv.slice(2),read=name=>{const i=argv.indexOf(name);return i<0?undefined:argv[i+1]};
  if(argv.includes('--help')){console.log('node scripts/atom-hosted-local-canvas.mjs --adb <absolute adb path> --serial emulator-5570 [--adb-port 5048]');return}
- const device=createAdbDevice({adb:read('--adb')??'',serial:read('--serial')??'',adbPort:Number(read('--adb-port')??5048)});
+ const mode=argv.includes('--private-live')?'private':'synthetic';
+ const device=createAdbDevice({adb:read('--adb')??'',serial:read('--serial')??'',adbPort:Number(read('--adb-port')??(mode==='private'?5049:5048)),mode});
  await device.verify();
- const bridge=createHostedCompanion({device});
+ const bridge=createHostedCompanion({device,mode});
  await bridge.listen();
  console.log('Open Atom Canvas on https://studio.anithix.com on THIS computer. Allow loopback access when prompted.');
  console.log('Paste this one-time code INTO THE LOCAL FRAME within five minutes: '+bridge.pairingCode);
- console.log('Synthetic review emulator only. Nothing is routed through the cloud. Close this terminal to stop.');
+ console.log(mode==='private'?'Private live Atom only. Sign in and use system pickers in the native Android window; frames stay in the local browser. Close this terminal to stop.':'Synthetic review emulator only. Nothing is routed through the cloud. Close this terminal to stop.');
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)main().catch(e=>{console.error(e.message);process.exitCode=1});

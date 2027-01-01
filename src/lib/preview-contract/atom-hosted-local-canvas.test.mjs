@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:net';
-import {createHostedCompanion,STUDIO_ORIGIN,PROTOCOL} from '../../../scripts/atom-hosted-local-canvas.mjs';
+import {createHostedCompanion,STUDIO_ORIGIN,PROTOCOL,PRIVATE_PROTOCOL} from '../../../scripts/atom-hosted-local-canvas.mjs';
 
 async function freePort(){const probe=createServer();await new Promise(resolve=>probe.listen(0,'127.0.0.1',resolve));const port=probe.address().port;await new Promise(resolve=>probe.close(resolve));return port}
 const code='ab'.repeat(24);
@@ -28,5 +28,31 @@ test('hosted origin can see only readiness, while frame secrets and native actio
   const real=await post('/frame',{},base,token);assert.equal(real.status,200);assert.equal(real.headers.get('content-type'),'image/png');assert.deepEqual(Buffer.from(await real.arrayBuffer()),png);assert.equal(captures,1);
   assert.equal((await post('/input',{kind:'tap',x:5,y:5},base,token)).status,200);assert.equal(inputs,1);
   assert.equal((await post('/close',{},base,token)).status,200);assert.equal((await post('/frame',{},base,token)).status,401);
+ }finally{await new Promise(resolve=>bridge.server.close(resolve))}
+});
+
+test('private account mode has a distinct protocol, exact production package, local frames only and no draft capability',async()=>{
+ let captures=0,inputs=0,drafts=0;
+ const port=await freePort();
+ const bridge=createHostedCompanion({port,mode:'private',pairingCode:code,device:{async verify(){},async frame(){captures++;return png},async input(){inputs++},async applyDesign(){drafts++},async designStatus(){drafts++;return 1}}});
+ await bridge.listen();const base=bridge.localOrigin;
+ const post=(path,data,origin,token)=>fetch(base+path,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(data)});
+ try{
+  const ready=await fetch(base+'/ready',{headers:{Origin:STUDIO_ORIGIN}});
+  assert.deepEqual(await ready.json(),{protocol:PRIVATE_PROTOCOL,frameOrigin:base});
+  const frame=await fetch(base+'/canvas',{headers:{Origin:STUDIO_ORIGIN}});
+  assert.equal(frame.headers.get('access-control-allow-origin'),null);
+  assert.match(frame.headers.get('content-security-policy'),/connect-src 'self'/);
+  assert.match(await frame.text(),/data-mode="private"/);
+  const paired=await post('/pair',{code},base);assert.equal(paired.status,200);const result=await paired.json();
+  assert.equal(result.package,'com.finsol.portfolio_mobile');const token=result.token;
+  for(const route of ['/frame','/input','/draft','/draft-status','/close'])assert.equal((await post(route,{},STUDIO_ORIGIN,token)).status,403);
+  for(const route of ['/draft','/draft-status'])assert.equal((await post(route,{},base,token)).status,403);
+  assert.equal(drafts,0);
+  assert.equal((await post('/frame',{},base,token)).status,200);assert.equal(captures,1);
+  assert.equal((await post('/input',{kind:'tap',x:5,y:5},base,token)).status,200);assert.equal(inputs,1);
+  assert.equal((await post('/input',{kind:'text',text:'password'},base,token)).status,409);
+  assert.equal((await post('/close',{},base,token)).status,200);
+  assert.equal((await post('/frame',{},base,token)).status,401);
  }finally{await new Promise(resolve=>bridge.server.close(resolve))}
 });
