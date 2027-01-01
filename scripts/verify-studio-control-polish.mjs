@@ -8,7 +8,7 @@ try{
   const context=await browser.newContext({viewport:{width,height:960},reducedMotion:'reduce'});
   try{
    await context.route('**/*',r=>new URL(r.request().url()).origin===origin.origin?r.continue():r.abort());
-   await context.addInitScript(t=>localStorage.setItem('anithix-studio:atelier-appearance',t),theme);
+   await context.addInitScript(({theme,origin})=>{if(window.location.origin===origin){localStorage.setItem('anithix-studio:atelier-appearance',theme)}},{theme,origin:origin.origin});
    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
    const visit=async(path,selector)=>{await page.goto(new URL(path,origin).href,{waitUntil:'domcontentloaded',timeout:120000});await page.locator(selector).waitFor({timeout:60000});};
    const verifyOverflow=async(tag)=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),tag+' horizontal overflow '+width+' '+theme);
