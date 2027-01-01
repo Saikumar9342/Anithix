@@ -1,0 +1,13 @@
+export const ORBIS_PREVIEW_SSO_ORIGIN:'https://orbis.anithix.com';
+export const ORBIS_PREVIEW_LINK_URL:string;
+export const ORBIS_PREVIEW_SSO_PATH:string;
+export type SsoLink={state:'requested'|'approved'|'active'|'revoked';linkId:string;proofHash?:string};
+export type SsoLinkStart={linkId:string;interactionCode:string;expiresAt:number};
+export type SsoChallenge={nonce:string;requestId:string;challenge:string};
+export type PreviewTicket={code:string;expiresAt:number};
+export function readSsoLink(v:unknown):SsoLink|null;
+export function readLinkStart(v:unknown,now?:number):SsoLinkStart;
+export function readPreviewTicket(v:unknown,now?:number):PreviewTicket;
+export function readSsoChallenge(event:MessageEvent,frame:Window|null,nonce:string|null):SsoChallenge|null;
+export function ssoCodeMessage(challenge:SsoChallenge,ticket:PreviewTicket,now?:number):{type:'ANITHIX_PREVIEW_SSO_CODE';schemaVersion:1;productId:'orbis'}&SsoChallenge&PreviewTicket;
+export function readSsoResult(event:MessageEvent,frame:Window|null,nonce:string|null,requestId:string|null):'active'|'failed'|null;

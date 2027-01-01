@@ -136,3 +136,15 @@ Primary identity references:
 - https://firebase.google.com/docs/rules/rules-and-auth
 - https://docs.cloud.google.com/identity-platform/docs/reference/rest/v1/ProviderUserInfo
 - https://firebase.google.com/docs/auth/admin/verify-id-tokens
+
+## Studio Canvas client
+The flag NEXT_PUBLIC_ANITHIX_ORBIS_PREVIEW_SSO_ENABLED must remain off until
+both server sides and the durable Orbis store are verified. The verified owner
+sees one compact Link Orbis control in Refine and Arrange. Link codes are
+temporary in-memory values, never passed in URLs. The Orbis top-level account
+verification page is fixed and opens without an opener. Confirmation and revoke
+are explicit actions. Only an exact Orbis frame, nonce, random 32-character
+request ID and SHA256 challenge can receive a 30-second proof-bound code;
+the Studio Firebase token stays on its original same-origin endpoint.
+Run node scripts/verify-orbis-preview-sso-browser.mjs for an intercepted
+browser exercise of the real React control with synthetic-only account data.
