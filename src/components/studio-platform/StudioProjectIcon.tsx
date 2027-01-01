@@ -8,7 +8,7 @@ import './studio-project-icons.css';
 
 // Existing application artwork; Studio uploads take precedence without modifying runtime files.
 const runtimeIcons:Record<UiProductId,{src?:string;fallback?:string;kind:'app'|'renderer'|'unavailable';label:string}>={
- atom:{src:'/runtime-icons/atom.webp',fallback:'/runtime-icons/atom.png',kind:'app',label:'Atom Android launcher'},
+ atom:{src:'/runtime-icons/atom-approved-128.png',fallback:'/runtime-icons/atom-native-mark.svg',kind:'app',label:'Atom native mobile launcher'},
  orbis:{src:'/runtime-icons/orbis-vortex.png',kind:'app',label:'Orbis Vortex app identity'},
  graviton:{src:'/runtime-icons/graviton.webp',fallback:'/runtime-icons/graviton.png',kind:'app',label:'Graviton configured app icon'},
  lumen:{src:'/runtime-icons/lumen.webp',fallback:'/runtime-icons/lumen.png',kind:'app',label:'Portfolio website configured icon'},

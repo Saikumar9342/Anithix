@@ -2,6 +2,7 @@
 import type {User,MultiFactorError} from 'firebase/auth';
 import {googleSignInWithTotp,createTotpChallenge,beginTotpEnrollment,type TotpChallenge} from './owner-totp-contract';
 import {CLOUD_CONFIG,isCloudConfigured,validatePublicProducts,PUBLIC_IDS,sdkSnapshot,type PublicProducts} from '@/lib/brand-cloud-contract';
+import {prepareApprovedAtomIdentity,assertApprovedAtomOnly} from './brand-contract/atom-identity-scope';
 import type {BrandSnapshot} from '@/lib/brand-contract/brand-consumer.mjs';
 let cached:Promise<Awaited<ReturnType<typeof init>>>|null=null;
 async function init(){if(!isCloudConfigured())throw new Error('Brand service environment is not configured.');const [appSdk,authSdk,fs]=await Promise.all([import('firebase/app'),import('firebase/auth'),import('firebase/firestore')]);const name='anithix-brand-only';const app=appSdk.getApps().find(x=>x.name===name)||appSdk.initializeApp(CLOUD_CONFIG,name);return {auth:authSdk.getAuth(app),db:fs.getFirestore(app),authSdk,fs}}
@@ -47,3 +48,20 @@ export async function publishCloudBrand(user:User,baseRevision:number,products:P
 export async function getBrandVersions(user:User):Promise<BrandSnapshot[]>{await verifyBrandOwner(user);const {db,fs}=await load();const q=fs.query(fs.collection(db,'brandVersions'),fs.orderBy('revision','desc'),fs.limit(8));const rows=await fs.getDocsFromServer(q);return rows.docs.map(d=>sdkSnapshot(d.data()));}
 
 export const loadBrandSdk=load;
+
+async function verifyAtomIdentityOwner(user:User){const status=await ownerTotpStatus(user);if(!status.verifiedMfa)throw Error('Verified multifactor owner session required.')}
+export async function prepareAtomIdentityDraft(user:User,base:number,local:PublicProducts){
+ await verifyAtomIdentityOwner(user);const [live,stored]=await Promise.all([currentCloudBrand(),getCloudDraft(user)]);
+ return prepareApprovedAtomIdentity(live,base,local,stored);
+}
+export async function saveAtomIdentityDraft(user:User,base:number,products:PublicProducts){
+ await verifyAtomIdentityOwner(user);const [live,stored]=await Promise.all([currentCloudBrand(),getCloudDraft(user)]);
+ prepareApprovedAtomIdentity(live,base,products,stored);const checked=assertApprovedAtomOnly(live,base,products);
+ await saveCloudDraft(user,base,checked);
+}
+export async function publishAtomIdentity(user:User,base:number,products:PublicProducts){
+ await verifyAtomIdentityOwner(user);const live=await currentCloudBrand(),checked=assertApprovedAtomOnly(live,base,products);
+ const result=await publishCloudBrand(user,base,checked);
+ if(JSON.stringify(validatePublicProducts(result.products))!==JSON.stringify(checked))throw Error('Published identity could not be verified.');
+ return result;
+}
