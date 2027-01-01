@@ -23,7 +23,7 @@ function ownerFixture(changes={}){
   if(url==='https://firestore.googleapis.com/v1/projects/anithix-studio/databases/(default)/documents/brandOwners/'+owner+'?mask.fieldPaths=uid&mask.fieldPaths=enabled'){assert.match(opts.headers.Authorization,/^Bearer /);return ok({name:'projects/anithix-studio/databases/(default)/documents/brandOwners/'+owner,fields:{uid:{stringValue:owner},enabled:{booleanValue:!changes.ownerDenied}}})}
   throw Error('No real network allowed');
  };
- return {calls,verifyOwner:createStudioOwnerVerifier({apiKey,fetcher,now:()=>clock})}
+ return {calls,verifyOwner:createStudioOwnerVerifier({apiKey,fetcher,now:()=>clock,requireGoogleSubject:changes.requireGoogleSubject===true})}
 }
 test('signed Studio token verifies only pinned Google endpoints and current user owner record',async()=>{
  const f=ownerFixture();assert.deepEqual(await f.verifyOwner(jwt()),{uid:owner,owner:true,fresh:true,mfa:true});assert.equal(f.calls.length,3);assert.equal(f.calls[2].opts.headers.Authorization,'Bearer '+jwt());await f.verifyOwner(jwt());assert.equal(f.calls.length,5,'Only signing certs cached; revocation and owner rechecked');
@@ -119,4 +119,32 @@ test('actual deployment bindings remain gated and can complete a private owner-t
  assert.equal((await bindServiceRead({...env,ANITHIX_LOWCODE_OWNER_PROBE:'1'},fetcher)(readRequest())).status,503);
  const response=await bindServiceRead(env,fetcher)(readRequest());assert.equal(response.status,200);const result=await response.json();assert.equal(result.hash,value.hash);assert.equal(result.revision,1);assert.equal(result.product,'orbis');
  assert.notEqual((await bindServiceRead(env,fetcher)(readRequest())).status,200); // Separate function instances share durable ledger.
+});
+
+test('preview-specific owner verifier binds immutable Google subject, not email',async()=>{
+ const googleSubject='verified_google_subject',claims={...base,firebase:{...base.firebase,identities:{'google.com':[googleSubject]}}};
+ const verified=ownerFixture({requireGoogleSubject:true,account:{providerUserInfo:[{providerId:'google.com',rawId:googleSubject}]}});
+ assert.deepEqual(await verified.verifyOwner(jwt(claims)),{uid:owner,owner:true,fresh:true,mfa:true,googleSubject});
+ for(const rawId of [undefined,'different_google_subject']){
+  const mismatch=ownerFixture({requireGoogleSubject:true,account:{providerUserInfo:[{providerId:'google.com',rawId}]}});
+  await assert.rejects(mismatch.verifyOwner(jwt(claims)));
+ }
+ const noProviderClaim=ownerFixture({requireGoogleSubject:true,account:{providerUserInfo:[{providerId:'google.com',rawId:googleSubject}]}});
+ await assert.rejects(noProviderClaim.verifyOwner(jwt()));
+ const ambiguous=ownerFixture({requireGoogleSubject:true,account:{providerUserInfo:[{providerId:'google.com',rawId:googleSubject},{providerId:'google.com',rawId:googleSubject}]}});
+ await assert.rejects(ambiguous.verifyOwner(jwt(claims)));
+});
+
+test('preview freshness code is returned only after signed Google identity and exact owner verification',async()=>{
+ const googleSubject='verified_google_subject',claims={...base,auth_time:clock-301,firebase:{...base.firebase,identities:{'google.com':[googleSubject]}}};
+ const account={validSince:String(clock-500),providerUserInfo:[{providerId:'google.com',rawId:googleSubject}]};
+ const owner=ownerFixture({requireGoogleSubject:true,account});
+ await assert.rejects(owner.verifyOwner(jwt(claims)),{code:'FRESH_MFA_REQUIRED'});assert.equal(owner.calls.length,3);
+ const denied=ownerFixture({requireGoogleSubject:true,account,ownerDenied:true});
+ await assert.rejects(denied.verifyOwner(jwt(claims)),e=>e.code!=='FRESH_MFA_REQUIRED');
+ const revoked=ownerFixture({requireGoogleSubject:true,account:{...account,validSince:String(clock-100)}});
+ await assert.rejects(revoked.verifyOwner(jwt(claims)),e=>e.code!=='FRESH_MFA_REQUIRED');
+ const noMfa=ownerFixture({requireGoogleSubject:true,account});
+ const googleOnly={...claims,auth_time:clock-5,firebase:{sign_in_provider:'google.com',identities:{'google.com':[googleSubject]}}};
+ await assert.rejects(noMfa.verifyOwner(jwt(googleOnly)),{code:'FRESH_MFA_REQUIRED'});
 });
