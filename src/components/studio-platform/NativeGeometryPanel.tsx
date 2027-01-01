@@ -10,7 +10,8 @@ import {Badge} from '@/components/ui/badge';
 import {StudioSelect} from '@/components/ui/studio-select';
 import {Dialog,DialogContent,DialogDescription,DialogFooter,DialogHeader,DialogTitle} from '@/components/ui/dialog';
 import {PREVIEW} from '@/lib/brand-manifest';
-import {listenBrandAuth} from '@/lib/firebase-brand-client';
+import {listenBrandAuth,OWNER_TOTP_ENROLLMENT_ENABLED} from '@/lib/firebase-brand-client';
+import {OwnerTotpEnrollment} from './OwnerTotpEnrollment';
 import {NATIVE_DESIGN_CLOUD_ENABLED} from '@/lib/native-design-cloud-contract';
 import {readNativeOwner,saveNativeDraft,publishNativeDesign} from '@/lib/firebase-native-design-client';
 import {NATIVE_DEFAULT_PRODUCTS,NATIVE_GEOMETRY_RANGES,NATIVE_NAV_STYLES,NATIVE_CARD_SHAPES,NATIVE_THUMB_SHAPES,NATIVE_MOSAIC_LAYOUTS,NATIVE_COVER_POLICIES,NATIVE_DOCK_STYLES,NATIVE_LOGIN_STYLES,NATIVE_LOGIN_TONES,NATIVE_ARTWORK_STYLES,NATIVE_WORKSPACE_STYLES,NATIVE_PROJECT_MOSAIC_STYLES,NATIVE_TUTORIAL_STYLES,NATIVE_TUTORIAL_TONES,NATIVE_LAUNCH_STYLES,NATIVE_LAUNCH_TONES,NATIVE_TUTORIAL_IDS,NATIVE_TUTORIAL_CATALOG,type NativeTutorialId,nativeProfileOptions,nativeNavMetrics,nativeGalleryMetrics,nativeOverviewMetrics,nativeGeometryValues,nativeNotchPath,createNativeDesignDraft,validateNativeProducts,type NativeDesignProduct,type NativeDesignProducts,type NativeDesignSnapshot,type NativeGeometryKey} from '@/lib/design-contract/native-consumer.mjs';
@@ -157,6 +158,7 @@ export function NativeGeometryPanel({appearance}:{appearance:DesignProduct}){
  async function publish(){if(!user||!ready||busy||!saved||!review)return;setBusy(true);try{const result=await publishNativeDesign(user,revision,draft);setRevision(result.revision);setHistory(h=>[result,...h].slice(0,12));setSaved(false);setReview(false);setNote('Native geometry revision '+result.revision+' verified on the server. Only enabled native adapters can apply it.')}catch{setNote('Could not verify publication. Reload before retrying.')}finally{setBusy(false)}}
  return <section className="native-geometry-panel" aria-label="Native geometry control plane">
   <div className="design-subhead"><div><p className="design-kicker">NATIVE DESIGN REGISTRY / ATOM</p><h2>Shape &amp; motion studio</h2><p>Mapped native geometry. Changes are validated data, not downloaded scripts.</p></div><Badge variant="outline">{ready?'MFA verified · v'+revision:'Local draft · not live'}</Badge></div>
+  {!PREVIEW&&NATIVE_DESIGN_CLOUD_ENABLED&&OWNER_TOTP_ENROLLMENT_ENABLED&&user&&!ready&&!busy&&<OwnerTotpEnrollment key={user.uid} user={user}/>}
   <div className="native-tools"><Button variant="ghost" onClick={()=>{change(APPROVED_NATIVE_DRAFT.atom);setNote('Native geometry restored to the shared defaults.')}} disabled={busy}><RefreshCw size={16}/> Reset geometry</Button><Button variant="outline" onClick={()=>exportDraft(revision,draft)} disabled={busy}><Download size={16}/> Geometry JSON</Button><Button onClick={save} disabled={!ready||busy}>Save geometry draft</Button><Button onClick={()=>setReview(true)} disabled={!ready||busy||!saved}>Review &amp; publish geometry</Button></div>
   <p role="status" className="design-notice"><ShieldCheck size={16}/>{note}</p>
   <div className="native-columns">

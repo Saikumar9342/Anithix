@@ -1,11 +1,37 @@
 'use client';
-import type {User} from 'firebase/auth';
+import type {User,MultiFactorError} from 'firebase/auth';
+import {googleSignInWithTotp,createTotpChallenge,beginTotpEnrollment,type TotpChallenge} from './owner-totp-contract';
 import {CLOUD_CONFIG,isCloudConfigured,validatePublicProducts,PUBLIC_IDS,sdkSnapshot,type PublicProducts} from '@/lib/brand-cloud-contract';
 import type {BrandSnapshot} from '@/lib/brand-contract/brand-consumer.mjs';
 let cached:Promise<Awaited<ReturnType<typeof init>>>|null=null;
 async function init(){if(!isCloudConfigured())throw new Error('Brand service environment is not configured.');const [appSdk,authSdk,fs]=await Promise.all([import('firebase/app'),import('firebase/auth'),import('firebase/firestore')]);const name='anithix-brand-only';const app=appSdk.getApps().find(x=>x.name===name)||appSdk.initializeApp(CLOUD_CONFIG,name);return {auth:authSdk.getAuth(app),db:fs.getFirestore(app),authSdk,fs}}
 const load=()=>cached||(cached=init().catch(e=>{cached=null;throw e}));
-export async function signInBrandGoogle(){const {auth,authSdk}=await load();await authSdk.setPersistence(auth,authSdk.browserSessionPersistence);const provider=new authSdk.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});await authSdk.signInWithPopup(auth,provider)}
+export async function signInBrandGoogle():Promise<TotpChallenge|null>{
+ const {auth,authSdk}=await load();await authSdk.setPersistence(auth,authSdk.browserSessionPersistence);
+ const provider=new authSdk.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
+ return googleSignInWithTotp(()=>authSdk.signInWithPopup(auth,provider),error=>{
+  const resolver=authSdk.getMultiFactorResolver(auth,error as MultiFactorError);
+  return createTotpChallenge(resolver.hints,(id,code)=>authSdk.TotpMultiFactorGenerator.assertionForSignIn(id,code),value=>resolver.resolveSignIn(value));
+ });
+}
+export const OWNER_TOTP_ENROLLMENT_ENABLED=process.env.NEXT_PUBLIC_ANITHIX_NATIVE_TOTP_ENROLLMENT==='1';
+export async function ownerTotpStatus(user:User){
+ await verifyBrandOwner(user);const {auth,authSdk}=await load();if(auth.currentUser?.uid!==user.uid)throw Error('Owner changed.');
+ const factors=authSdk.multiFactor(user).enrolledFactors,token=await user.getIdTokenResult(true);
+ return {hasFactors:factors.length>0,hasTotp:factors.some(f=>f.factorId===authSdk.TotpMultiFactorGenerator.FACTOR_ID),verifiedMfa:token.signInSecondFactor==='totp'||token.signInSecondFactor==='phone'};
+}
+export async function beginOwnerTotp(user:User,backupAcknowledged:boolean){
+ const {auth,authSdk}=await load(),factor=authSdk.multiFactor(user),provider=new authSdk.GoogleAuthProvider();
+ provider.setCustomParameters({prompt:'select_account'});
+ const isCurrent=()=>auth.currentUser?.uid===user.uid&&user.emailVerified;
+ return beginTotpEnrollment({
+  verify:async()=>{await verifyBrandOwner(user)},isCurrent,hasFactors:()=>factor.enrolledFactors.length>0,
+  reauthenticate:async()=>{await authSdk.reauthenticateWithPopup(user,provider)},
+  generate:async()=>authSdk.TotpMultiFactorGenerator.generateSecret(await factor.getSession()),
+  enroll:(secret,code)=>factor.enroll(authSdk.TotpMultiFactorGenerator.assertionForEnrollment(secret,code),'Anithix Studio authenticator')
+ },OWNER_TOTP_ENROLLMENT_ENABLED,backupAcknowledged);
+}
+
 export async function signOutBrand(){const {auth,authSdk}=await load();await authSdk.signOut(auth)}
 export async function listenBrandAuth(callback:(user:User|null)=>void,onError?:(error:Error)=>void){const {auth,authSdk}=await load();return authSdk.onAuthStateChanged(auth,callback,onError)}
 export async function verifyBrandOwner(user:User){const {auth,fs,db}=await load();if(auth.currentUser?.uid!==user.uid||!user.emailVerified)throw new Error('Verified Google owner account required.');const token=await user.getIdTokenResult();if(token.signInProvider!=='google.com')throw new Error('Google sign-in required.');const access=await fs.getDocFromServer(fs.doc(db,'brandOwners',user.uid));const record=access.data();if(!access.exists()||record?.enabled!==true||record.uid!==user.uid)throw new Error('Authenticated, but no provisioned owner access.');return user.uid;}

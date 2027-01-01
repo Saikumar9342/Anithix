@@ -8,6 +8,8 @@ import {StudioSelect} from '@/components/ui/studio-select';
 import {SignatureIcon} from '@/components/studio-platform/SignatureIcon';
 import {useEffect,useState,type ChangeEvent} from 'react';
 import type {User} from 'firebase/auth';
+import type {TotpChallenge} from '@/lib/owner-totp-contract';
+import {OwnerTotpChallenge} from './OwnerTotpChallenge';
 import {ShieldCheck,AlertTriangle,LogOut,Save,Send,History,Check} from 'lucide-react';
 import {isCloudConfigured,PUBLIC_IDS,defaultPublicProducts,validatePublicProducts,type PublicId,type PublicProducts} from '@/lib/brand-cloud-contract';
 import {ICON_KEYS,validateProduct,type BrandProduct,type BrandSnapshot} from '@/lib/brand-contract/brand-consumer.mjs';
@@ -15,7 +17,7 @@ import * as cloud from '@/lib/firebase-brand-client';
 import {defaultManifest} from '@/lib/brand-manifest';
 import {ProductIcon} from './ProductVisual';
 export function CloudBrandConsole({selectedProduct,onProductChange,onOpenCanvas,workspaceSignOut=false,onBusyChange}:{selectedProduct?:PublicId;onProductChange?:(id:PublicId)=>void;onOpenCanvas?:()=>void;workspaceSignOut?:boolean;onBusyChange?:(busy:boolean)=>void}={}){
- const [user,setUser]=useState<User|null>(null),[verified,setVerified]=useState(false),[busy,setBusy]=useState(true),[ready,setReady]=useState(false),[message,setMessage]=useState('Checking configuration…'),[localId,setLocalId]=useState<PublicId>('atom'),[base,setBase]=useState(0),[products,setProducts]=useState<PublicProducts>(defaultPublicProducts),[saved,setSaved]=useState(false),[history,setHistory]=useState<BrandSnapshot[]>([]),[confirm,setConfirm]=useState(false),[mobilePane,setMobilePane]=useState<'settings'|'preview'>('settings');
+ const [totpChallenge,setTotpChallenge]=useState<TotpChallenge|null>(null),[user,setUser]=useState<User|null>(null),[verified,setVerified]=useState(false),[busy,setBusy]=useState(true),[ready,setReady]=useState(false),[message,setMessage]=useState('Checking configuration…'),[localId,setLocalId]=useState<PublicId>('atom'),[base,setBase]=useState(0),[products,setProducts]=useState<PublicProducts>(defaultPublicProducts),[saved,setSaved]=useState(false),[history,setHistory]=useState<BrandSnapshot[]>([]),[confirm,setConfirm]=useState(false),[mobilePane,setMobilePane]=useState<'settings'|'preview'>('settings');
  useEffect(()=>{onBusyChange?.(busy)},[busy,onBusyChange]);
  const [section,setSection]=useState<IdentitySection>('details');
  const id=selectedProduct??localId;const setId=(key:PublicId)=>{setLocalId(key);onProductChange?.(key)};
@@ -54,7 +56,7 @@ export function CloudBrandConsole({selectedProduct,onProductChange,onOpenCanvas,
   <header className="identity-page-head">
    <div className="identity-page-title"><p className="brand-kicker"><ShieldCheck size={15}/> PRIVATE BRAND SYSTEM</p><h1 className="brand-display">Identity</h1><p>Shape the identity of your product. Review the mark, palette and type before publishing.</p></div>
    {!workspaceSignOut&&<div className="identity-head-actions">
-    {user?<Button variant="outline" size="studio" type="button" className="brand-secondary identity-signout" disabled={busy} onClick={()=>run(cloud.signOutBrand)}><LogOut size={15}/> Sign out</Button>:<Button variant="default" size="studio" type="button" className="brand-primary" disabled={busy||!isCloudConfigured()} onClick={()=>run(cloud.signInBrandGoogle)}>Sign in with Google</Button>}
+    {totpChallenge&&!user?<OwnerTotpChallenge challenge={totpChallenge} onDone={()=>setTotpChallenge(null)}/>:user?<Button variant="outline" size="studio" type="button" className="brand-secondary identity-signout" disabled={busy} onClick={()=>run(cloud.signOutBrand)}><LogOut size={15}/> Sign out</Button>:<Button variant="default" size="studio" type="button" className="brand-primary" disabled={busy||!isCloudConfigured()} onClick={()=>run(async()=>setTotpChallenge(await cloud.signInBrandGoogle()))}>Sign in with Google</Button>}
    </div>}
   </header>
   <div className="identity-command-bar">
