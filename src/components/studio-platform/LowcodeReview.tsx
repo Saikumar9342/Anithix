@@ -11,7 +11,7 @@ import {StudioSelect} from '@/components/ui/studio-select';
 const endpoint='http://127.0.0.1:46327';
 export function LowcodeReview({doc,cloud=false}:{doc:Composition;cloud?:boolean}){
  const [open,setOpen]=useState(false),[map,setMap]=useState<Record<string,Mapping>>({}),[token,setToken]=useState(''),[revision,setRevision]=useState(0),[draftVersion,setDraftVersion]=useState(0),[rollback,setRollback]=useState('1'),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
- const atom=doc.product==='atom';const [version,setVersion]=useState(1);const allowV2=!atom&&(!cloud||process.env.NEXT_PUBLIC_ANITHIX_LOWCODE_CAPABILITY_V2==='1');const selectedVersion=allowV2?version:1,manifest=atom?atomManifest:capabilityManifest(selectedVersion);
+ const atom=doc.product==='atom';const [version,setVersion]=useState(1);const allowV2=!atom&&process.env.NEXT_PUBLIC_ANITHIX_LOWCODE_CAPABILITY_V2==='1';const selectedVersion=allowV2?version:1,manifest=atom?atomManifest:capabilityManifest(selectedVersion);
  const [reviewed,setReviewed]=useState<{definition:string;hash:string;capabilityHash:string;revision:number;draftVersion:number}|null>(null);
  const patch=(id:string,value:Mapping)=>{setMap(m=>({...m,[id]:{...m[id],...value}}));setReviewed(null)};
  const compile=()=>JSON.stringify(atom?compileAtomComposition(doc,map):compileComposition(doc,map,selectedVersion));
