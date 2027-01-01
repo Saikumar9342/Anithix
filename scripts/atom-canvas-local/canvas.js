@@ -1,4 +1,5 @@
 'use strict';
+import {atomMirrorReady,atomMirrorResult,readAtomMirrorConfig} from '/draft-mirror-contract.js';
 // All secrets/frames remain in this loopback document. No messages with data.
 const hostedOrigin='https://studio.anithix.com';
 const privateLive=document.body.dataset.mode==='private';
@@ -11,6 +12,7 @@ const controls=[
  ['mosaicGapPx','Gallery gap',2,32,10],['navHeightPx','Dock height',44,80,58],
  ['toolbarIconPx','Toolbar icon',24,32,30],['mosaicTileHeightPx','Card height',96,240,154],
 ];
+let mirrorNonce=null,mirrorLast=0,mirrorQueued=null,mirrorTimer=null;
 let token='',frameUrl='',frameSize=null,frameAt=0,sending=false,fetching=false,pollId=null,drag=null,ended=false;
 function notify(state){if(window.parent!==window)window.parent.postMessage({protocol,state},hostedOrigin)}
 function status(message){$('status').textContent=message}
@@ -19,19 +21,19 @@ function setFrame(data,width,height){
  if(frameUrl)URL.revokeObjectURL(frameUrl);
  frameUrl=URL.createObjectURL(data);frameSize={width,height};frameAt=Date.now();
  $('frame').src=frameUrl;$('frame').hidden=false;$('waiting').hidden=true;
- $('geometry').disabled=privateLive;$('back').disabled=false;
+ $('geometry').disabled=privateLive||!!mirrorNonce||sending;$('mirrorToggle').disabled=privateLive;$('back').disabled=false;
  status(privateLive?'Live Android · private real account':'Live native Android · synthetic data only');notify('live');
 }
 function clearFrame(){
  if(frameUrl)URL.revokeObjectURL(frameUrl);frameUrl='';frameSize=null;frameAt=0;
  $('frame').removeAttribute('src');$('frame').hidden=true;$('waiting').hidden=false;
- $('geometry').disabled=true;$('back').disabled=true;
+ $('geometry').disabled=true;$('mirrorToggle').disabled=true;$('back').disabled=true;
 }
 async function request(path,data,session=token,keepalive=false){
  return fetch(path,{method:'POST',headers:{'content-type':'application/json',...(session?{authorization:'Bearer '+session}:{})},credentials:'omit',cache:'no-store',redirect:'error',body:JSON.stringify(data),keepalive});
 }
 function finish(message='Native session closed. Restart the local companion for a new one-time code.',send=true){
- const current=token;token='';ended=true;if(pollId)clearTimeout(pollId);
+ const current=token;stopMirror();token='';ended=true;if(pollId)clearTimeout(pollId);
  clearFrame();$('pair').hidden=false;$('live').hidden=true;$('disconnect').hidden=true;
  $('code').value='';status(message);notify('closed');
  if(current&&send)void request('/close',{},current,true).catch(()=>{});
@@ -87,17 +89,28 @@ for(const [key,label,min,max,value] of controls){
  title.append(name,out);field.append(title,input);$('sliders').append(field);
 }
 $('reset').addEventListener('click',()=>{for(const [key,,, ,value] of controls){$(key).value=value;$(key).dispatchEvent(new Event('input'))}});
-$('apply').addEventListener('click',async()=>{
- if(privateLive||!token||sending||!frameSize)return;sending=true;$('geometry').disabled=true;$('draftStatus').textContent='Applying local native draft…';
- try{
-  await waitFrameRequest();
-  const shape=Object.fromEntries(controls.map(([key])=>[key,Number($(key).value)]));
-  const result=await request('/draft',shape);if(!result.ok)throw Error();
-  const data=await result.json();if(data.transferred!==true||!Number.isSafeInteger(data.revision))throw Error();
-  let applied=false;for(let i=0;i<8&&token;i++){await new Promise(r=>setTimeout(r,500));const r=await request('/draft-status',{});if(r.ok){const ack=await r.json();if(ack.applied===true&&ack.revision===data.revision){applied=true;break}}}
-  $('draftStatus').textContent=applied?'Applied by actual native renderer. Local QA only.':'Transferred; native renderer has not acknowledged this revision.';
- }catch{$('draftStatus').textContent='Draft not confirmed. Check the local emulator.'}
- finally{sending=false;$('geometry').disabled=!frameSize}
+function stopMirror(){mirrorNonce=null;mirrorLast=0;mirrorQueued=null;if(mirrorTimer)clearTimeout(mirrorTimer);mirrorTimer=null;$('mirrorToggle').setAttribute('aria-pressed','false');$('mirrorToggle').textContent='Mirror six Studio draft controls';$('mirrorStatus').textContent='Local consent required. Only six geometry controls can mirror.';if(!privateLive&&window.parent!==window)window.parent.postMessage(atomMirrorReady(null),hostedOrigin);}
+$('mirrorToggle').addEventListener('click',()=>{
+ if(privateLive||!token||!frameSize)return;
+ if(mirrorNonce){stopMirror();$('geometry').disabled=false;return;}
+ mirrorNonce=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');mirrorLast=0;$('mirrorToggle').textContent='Stop Studio draft mirror';$('mirrorToggle').setAttribute('aria-pressed','true');$('geometry').disabled=true;$('mirrorStatus').textContent='Mirroring six validated Studio draft geometry controls. No publication or private data.';window.parent.postMessage(atomMirrorReady(mirrorNonce),hostedOrigin);
 });
-window.addEventListener('pagehide',()=>{if(token)void request('/close',{},token,true).catch(()=>{});token='';ended=true;if(pollId)clearTimeout(pollId);if(frameUrl)URL.revokeObjectURL(frameUrl)});
+async function applyDraft(shape){
+ if(privateLive||!token||sending||!frameSize)return false;
+ const current=token;sending=true;$('geometry').disabled=true;$('draftStatus').textContent='Applying local native draft.';
+ try{
+  await waitFrameRequest();if(token!==current)return false;
+  const result=await request('/draft',shape,current);if(!result.ok)throw Error();
+  const data=await result.json();if(data.transferred!==true||!Number.isSafeInteger(data.revision))throw Error();
+  let applied=false;for(let i=0;i<8&&token===current;i++){await new Promise(r=>setTimeout(r,500));if(token!==current)break;const r=await request('/draft-status',{},current);if(r.ok){const ack=await r.json();if(ack.applied===true&&ack.revision===data.revision){applied=true;break}}}
+  if(token===current)$('draftStatus').textContent=applied?'Applied by actual native renderer. Local QA only.':'Transferred; native renderer has not acknowledged this revision.';return applied&&token===current;
+ }catch{if(token===current)$('draftStatus').textContent='Draft not confirmed. Check the local emulator.';return false;}
+ finally{sending=false;$('geometry').disabled=!frameSize||!!mirrorNonce;}
+}
+function queueMirror(){if(mirrorTimer)clearTimeout(mirrorTimer);mirrorTimer=setTimeout(async()=>{mirrorTimer=null;if(!mirrorQueued||!mirrorNonce||!token||privateLive)return;if(!frameSize){const message=mirrorQueued;mirrorQueued=null;window.parent.postMessage(atomMirrorResult(message.nonce,message.requestId,false),hostedOrigin);return;}if(sending){queueMirror();return;}const message=mirrorQueued;mirrorQueued=null;
+ for(const [key] of controls){$(key).value=message.geometry[key];$(key).dispatchEvent(new Event('input'));}
+ const applied=await applyDraft(message.geometry);if(mirrorNonce===message.nonce&&token){window.parent.postMessage(atomMirrorResult(message.nonce,message.requestId,applied),hostedOrigin);$('mirrorStatus').textContent=applied?'Actual synthetic Android renderer confirmed the six-field draft.':'Native renderer has not confirmed the draft.';}if(mirrorQueued)queueMirror();},180);}
+window.addEventListener('message',event=>{if(privateLive||!token||!mirrorNonce||ended)return;const message=readAtomMirrorConfig(event,window.parent,mirrorNonce,mirrorLast);if(!message)return;mirrorLast=message.requestId;mirrorQueued=message;queueMirror();});
+$('apply').addEventListener('click',async()=>{if(mirrorNonce)return;await applyDraft(Object.fromEntries(controls.map(([key])=>[key,Number($(key).value)])));});
+window.addEventListener('pagehide',()=>{stopMirror();if(token)void request('/close',{},token,true).catch(()=>{});token='';ended=true;if(pollId)clearTimeout(pollId);if(frameUrl)URL.revokeObjectURL(frameUrl)});
 notify('ready');

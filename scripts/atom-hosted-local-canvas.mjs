@@ -11,6 +11,7 @@ export const PRIVATE_PORT=18785;
 export const PRIVATE_PROTOCOL='anithix-atom-private-canvas-v1';
 const files=new Map([
  ['/canvas',['text/html; charset=utf-8',readFileSync(new URL('./atom-canvas-local/canvas.html',import.meta.url))]],
+ ['/draft-mirror-contract.js',['text/javascript; charset=utf-8',readFileSync(new URL('../src/lib/preview-contract/atom-draft-mirror.mjs',import.meta.url))]],
  ['/canvas-client.js',['text/javascript; charset=utf-8',readFileSync(new URL('./atom-canvas-local/canvas.js',import.meta.url))]],
  ['/canvas.css',['text/css; charset=utf-8',readFileSync(new URL('./atom-canvas-local/canvas.css',import.meta.url))]],
 ]);

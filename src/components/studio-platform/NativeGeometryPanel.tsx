@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useRef,useState,type CSSProperties} from 'react';
+import {pickAtomMirrorGeometry,type AtomMirrorGeometry} from '@/lib/preview-contract/atom-draft-mirror.mjs';
 import type {User} from 'firebase/auth';
 import {ArrowLeft,ArrowUpRight,Bell,Grid2X2,House,Layers,FilePenLine,RefreshCw,Search,ShieldCheck,UserRound,Download,Plus,Link2,Unlink,MoreHorizontal,Globe,Folder,MessageCircle,ChartNoAxesColumn,Palette,Monitor,Lightbulb,Code,BriefcaseBusiness,Mail,Menu,Lock,ChevronRight,FileText,type LucideIcon} from 'lucide-react';
 import {Button} from '@/components/ui/button';
@@ -140,7 +141,7 @@ function NativeSpecimen({product,appearance,textScale,replay,initialTab='Home'}:
 
 const registrySections=[{id:'style',label:'Appearance'},{id:'layout',label:'Layout'},{id:'controls',label:'Controls'},{id:'cards',label:'Cards'},{id:'navigation',label:'Navigation'},{id:'motion',label:'Motion'},{id:'history',label:'Revisions'}] as const;
 type RegistrySection=typeof registrySections[number]['id'];
-export function NativeGeometryPanel({appearance,embedded=false,sectionRequest}:{appearance:DesignProduct;embedded?:boolean;sectionRequest?:{sequence:number;section:RegistrySection}}){
+export function NativeGeometryPanel({appearance,embedded=false,sectionRequest,onMirrorGeometry}:{appearance:DesignProduct;embedded?:boolean;onMirrorGeometry?:(geometry:AtomMirrorGeometry)=>void;sectionRequest?:{sequence:number;section:RegistrySection}}){
  const [section,setSection]=useState<RegistrySection>('style');
  const [appliedSequence,setAppliedSequence]=useState(0);
  if(sectionRequest&&sectionRequest.sequence!==appliedSequence){setAppliedSequence(sectionRequest.sequence);setSection(sectionRequest.section)}
@@ -156,6 +157,7 @@ export function NativeGeometryPanel({appearance,embedded=false,sectionRequest}:{
   return()=>{stopped=true;++epoch;unsubscribe?.()};
  },[]);
  const product=draft.atom,geometry=nativeGeometryValues(product),policy=nativeProfileOptions(product);
+ useEffect(()=>{onMirrorGeometry?.(pickAtomMirrorGeometry(nativeGeometryValues(product)))},[onMirrorGeometry,product]);
  const change=(next:NativeDesignProduct)=>{setDraft(validateNativeProducts({atom:next}));setSaved(false);setReview(false);setGuide(null)};
  const chooseGuide=(id:NativeTutorialId|null)=>{setGuide(id);if(id){const screen=NATIVE_TUTORIAL_CATALOG[id].screen;setCollectionScreen(screen==='home'?'Workspace':screen==='projects'?'Projects':'Resume')}};
  const moveGuide=(id:NativeTutorialId,delta:number)=>{const list=[...policy.tutorialSteps],i=list.indexOf(id),j=i+delta;if(j<0||j>=list.length)return;[list[i],list[j]]=[list[j],list[i]];change({...product,tutorialSteps:list})};

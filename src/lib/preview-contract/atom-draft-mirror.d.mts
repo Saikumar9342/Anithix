@@ -1,0 +1,10 @@
+export type AtomMirrorGeometry=Readonly<Record<'cardRadiusPx'|'cardPaddingPx'|'mosaicGapPx'|'navHeightPx'|'toolbarIconPx'|'mosaicTileHeightPx',number>>;
+export const ATOM_MIRROR_HOST:string,ATOM_MIRROR_PROTOCOL:string;
+export const ATOM_MIRROR_RANGES:Readonly<Record<keyof AtomMirrorGeometry,readonly [number,number]>>;
+export function validateAtomMirrorGeometry(v:unknown):AtomMirrorGeometry;
+export function pickAtomMirrorGeometry(v:Record<string,number>):AtomMirrorGeometry;
+export function atomMirrorReady(nonce:string|null):{protocol:string;type:'ATOM_DRAFT_MIRROR_READY';nonce:string|null};
+export function atomMirrorConfig(nonce:string,requestId:number,geometry:AtomMirrorGeometry):{protocol:string;type:'ATOM_DRAFT_MIRROR_CONFIG';nonce:string;requestId:number;geometry:AtomMirrorGeometry};
+export function atomMirrorResult(nonce:string,requestId:number,applied:boolean):{protocol:string;type:'ATOM_DRAFT_MIRROR_RESULT';nonce:string;requestId:number;applied:boolean};
+export function readAtomMirrorConfig(event:MessageEvent,parent:Window,nonce:string,last:number):ReturnType<typeof atomMirrorConfig>|null;
+export function readAtomMirrorEvent(event:MessageEvent,frame:Window|null|undefined,origin:string):ReturnType<typeof atomMirrorReady>|ReturnType<typeof atomMirrorResult>|null;
