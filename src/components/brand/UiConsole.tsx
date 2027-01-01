@@ -1,5 +1,4 @@
 'use client';
-import {NativeImage} from "@/components/ui/native-image";
 import dynamic from 'next/dynamic';
 import {Input} from '@/components/ui/input';
 import {Button} from '@/components/ui/button';
@@ -157,8 +156,8 @@ export function UiConsole({selectedProduct,onProductChange,onOpenIdentity,onOpen
  if(authFailure&&!ready)return <section className="studio-reload-loader studio-reload-error" aria-label="Studio access not verified"><div className="studio-reload-center"><StudioFoldMark size={64}/><h1>Studio is locked</h1><p role="alert">{message}</p><div className="studio-reload-actions"><Button type="button" onClick={()=>window.location.reload()}>Try again</Button>{user&&<Button type="button" variant="outline" disabled={busy} onClick={()=>run(auth.signOutBrand)}>Sign out</Button>}</div></div></section>;
  if(!ready)return <section className="studio-entrance entrance-editorial" aria-label="Private Studio sign in">
   <div className="editorial-art" aria-hidden="true">
-   <NativeImage src="/studio/eclipse-sculpture.webp" alt="" width={1200} height={800} fetchPriority="high" className="editorial-image"/>
-   <div className="editorial-art-top"><span>ANITHIX STUDIO</span><span>01 / FORM</span></div>
+   <div className="editorial-image"/>
+
    <div className="editorial-caption"><span>THE DESIGN WORKSPACE</span><strong>Bring every product<br/> into focus.</strong><p>One place to shape what you build.</p></div>
   </div>
   <div className="editorial-form-area">
