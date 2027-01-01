@@ -1,0 +1,65 @@
+'use client';
+import {useEffect,useRef,useState} from 'react';
+import type {User} from 'firebase/auth';
+import {Button} from '@/components/ui/button';
+import {MonitorSmartphone,Link2,Unplug} from 'lucide-react';
+import {ownerTotpStatus} from '@/lib/firebase-brand-client';
+import './hosted-atom-canvas.css';
+
+const HOSTED_ORIGIN='https://studio.anithix.com';
+const LOCAL_ORIGIN='http://127.0.0.1:18784';
+const PROTOCOL='anithix-atom-local-canvas-v1';
+type ViewState='closed'|'ready'|'paired'|'live'|'paused';
+type LoopbackRequest=RequestInit&{targetAddressSpace:'loopback'};
+function exact(v:unknown,keys:string[]):v is Record<string,unknown>{return !!v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k))}
+export function HostedAtomCanvas({user}:{user:User}){
+ const [auth,setAuth]=useState<'checking'|'owner'|'blocked'>('checking'),[launching,setLaunching]=useState(false),[open,setOpen]=useState(false),[state,setState]=useState<ViewState>('closed'),[note,setNote]=useState('');
+ const iframe=useRef<HTMLIFrameElement>(null),mount=useRef(true);
+ useEffect(()=>{mount.current=true;let active=true;
+  ownerTotpStatus(user).then(v=>{if(active)setAuth(v.verifiedMfa?'owner':'blocked')}).catch(()=>{if(active)setAuth('blocked')});
+  return()=>{active=false;mount.current=false};
+ },[user]);
+ useEffect(()=>{
+  const receive=(event:MessageEvent)=>{
+   if(event.origin!==LOCAL_ORIGIN||event.source!==iframe.current?.contentWindow||!exact(event.data,['protocol','state'])||event.data.protocol!==PROTOCOL||!['closed','ready','paired','live','paused'].includes(String(event.data.state)))return;
+   const next=event.data.state as ViewState;setState(next);
+   if(next==='ready')setNote('Private local frame loaded. Enter its one-time companion code.');
+   if(next==='live')setNote('Actual native emulator connected locally. No hosted screenshot relay or publication.');
+   if(next==='paused')setNote('Native rendering paused. Keep the dedicated review app open in its emulator.');
+   if(next==='closed')setNote('The local pairing session closed. Restart the companion for a fresh code.');
+  };
+  window.addEventListener('message',receive);return()=>window.removeEventListener('message',receive);
+ },[]);
+ useEffect(()=>{
+  if(!open||state!=='closed')return;
+  const timer=setTimeout(()=>setNote('No verified local iframe response. Check browser loopback access, or use local Studio in Chrome on this computer.'),10000);
+  return()=>clearTimeout(timer);
+ },[open,state]);
+ async function connect(){
+  if(auth!=='owner'||launching)return;
+  if(window.location.origin!==HOSTED_ORIGIN||!window.isSecureContext){setNote('Open the verified Studio HTTPS domain on the computer running your emulator.');return}
+  setLaunching(true);setNote('Connecting to your computer. Allow Loopback Network Access if your browser asks.');
+  try{
+   let denied=false;try{denied=(await navigator.permissions.query({name:'loopback-network' as PermissionName})).state==='denied'}catch{}
+   if(denied){setNote('Loopback access is blocked. Allow it for studio.anithix.com in your browser site permissions, then retry.');return}
+   const options:LoopbackRequest={method:'GET',mode:'cors',credentials:'omit',cache:'no-store',redirect:'error',targetAddressSpace:'loopback',signal:AbortSignal.timeout(30000)};
+   const response=await fetch(LOCAL_ORIGIN+'/ready',options);
+   if(!response.ok)throw Error('Local companion unavailable');
+   const value=await response.json();if(!exact(value,['protocol','frameOrigin'])||value.protocol!==PROTOCOL||value.frameOrigin!==LOCAL_ORIGIN)throw Error('Wrong companion');
+   if(mount.current){setOpen(true);setState('closed');setNote('Companion found. Enter the one-time code inside the private local frame.')}
+  }catch{if(mount.current)setNote('Local preview not connected. Start the Atom companion on this same computer, allow browser loopback access and retry. No phone or cloud connection is attempted.')}
+  finally{if(mount.current)setLaunching(false)}
+ }
+ function close(){setOpen(false);setState('closed');setNote('Local frame closed. No remote capture or publication is active.')}
+ return <section className="hosted-atom-canvas" aria-label="Atom hosted local native Canvas">
+  <header><MonitorSmartphone size={20}/><div><strong>Atom · Native Android Canvas</strong><small>{state==='live'?'Live dedicated emulator · synthetic data':state==='paired'?'Paired · waiting for native frame':state==='paused'?'Native frame paused':state==='ready'?'Local companion · not paired':'Not connected'}</small></div>{open&&<Button variant="outline" size="studio" type="button" onClick={close}><Unplug size={15}/> Close local frame</Button>}</header>
+  {open?<iframe ref={iframe} src={LOCAL_ORIGIN+'/canvas'} title="Private local Atom Android emulator and controls" sandbox="allow-scripts allow-same-origin" allow="loopback-network; camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'" referrerPolicy="no-referrer" />:<div className="hosted-atom-connect">
+    <h3>Connect a local Android emulator</h3><p>Start the free Atom Canvas companion on this computer. Then connect here and pair its one-time code. Your real native preview stays in a separate localhost frame; the hosted Studio cannot read its screenshot or pairing code.</p>
+    <p>USB is not required. A mobile browser cannot reach your laptop&apos;s local emulator. The native preview uses synthetic data only.</p>
+    <Button type="button" size="studio" disabled={auth!=='owner'||launching} onClick={()=>void connect()}><Link2 size={15}/> {launching?'Connecting…':'Connect local emulator'}</Button>
+    {auth!=='owner'&&<small role="status">{auth==='checking'?'Verifying your owner and multifactor access…':'A verified owner/multifactor session is required. Re-sign in using your enrolled authenticator if needed.'}</small>}
+   </div>}
+  {note&&<p role="status">{note}</p>}
+  <small>Local preview only. Publication, full element mapping and native account data are independent. No public relay, server-side device access, or remote screenshot upload.</small>
+ </section>
+}
