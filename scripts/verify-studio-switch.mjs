@@ -10,8 +10,11 @@ try{
    await context.route('**/*',route=>new URL(route.request().url()).origin===origin.origin?route.continue():route.abort());
    await context.addInitScript(theme=>localStorage.setItem('anithix-studio:atelier-appearance',theme),appearance);
    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
-   await page.goto(new URL('/admin/ui?tab=design&product=atom',origin).href,{waitUntil:'domcontentloaded'});
+   await page.goto(new URL('/admin/ui?tab=canvas&product=atom',origin).href,{waitUntil:'domcontentloaded'});
    await page.locator('.studio-halo[data-studio-appearance='+appearance+']').waitFor({timeout:60000});
+   const screenControls=page.getByRole('button',{name:'Screen controls',exact:true});
+   if(await screenControls.isVisible())await screenControls.click();
+   await page.getByRole('navigation',{name:'Native editing sections'}).getByRole('button',{name:'Navigation',exact:true}).click();
    const tutorial=page.getByRole('switch',{name:'Tutorial enabled',exact:true}),arrows=page.getByRole('switch',{name:'Decorative card arrows',exact:true});
    await tutorial.waitFor({timeout:60000});
    async function geometry(locator,state){
