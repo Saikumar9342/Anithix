@@ -382,3 +382,33 @@
  .studio-halo[data-studio-appearance] .identity-board-footer .identity-board-open{min-height:40px;justify-content:center;width:100%}
 }
 
+
+/* Consistent breathing room for workspace actions moved between panels.
+   Keep compact intrinsic widths; only option grids intentionally fill rows. */
+.studio-halo[data-studio-appearance] .identity-section-nav button{
+  box-sizing:border-box;min-height:38px;height:auto;padding:8px 8px!important;line-height:1.25;
+}
+.studio-halo[data-studio-appearance] .identity-board-footer .identity-board-open{
+  box-sizing:border-box;width:auto;max-width:100%;min-height:38px;height:auto;
+  padding:8px 12px!important;gap:7px;border:1px solid var(--halo-border)!important;
+  border-radius:8px!important;white-space:normal;line-height:1.35;
+}
+.studio-halo[data-studio-appearance] .pw-workspace-v2 .pw-empty button{
+  box-sizing:border-box;min-height:35px;height:auto;width:auto;max-width:100%;
+  padding:7px 11px!important;gap:6px;border:1px solid var(--halo-border)!important;
+  border-radius:8px!important;line-height:1.35;
+}
+.studio-halo[data-studio-appearance] .pw-workspace-v2 .pw-neutral-badge{
+  box-sizing:border-box;min-height:25px;padding:4px 8px!important;gap:5px;line-height:1.3;
+  border-radius:999px!important;font-size:11px;
+}
+.studio-halo[data-studio-appearance] .ui-reference-ready .ui-inspector .ui-property-tabs{
+  display:flex;flex-wrap:wrap;gap:4px;padding:5px;justify-content:flex-start;align-items:center;
+}
+.studio-halo[data-studio-appearance] .ui-reference-ready .ui-inspector .ui-property-tabs button{
+  box-sizing:border-box;flex:0 1 auto;width:auto;height:auto;min-height:36px;
+  padding:7px 9px!important;line-height:1.25;white-space:nowrap;border-radius:7px!important;
+}
+@media(max-width:420px){
+ .studio-halo[data-studio-appearance] .identity-section-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
