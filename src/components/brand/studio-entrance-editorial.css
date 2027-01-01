@@ -86,12 +86,25 @@
 .studio-halo .entrance-editorial .owner-totp-challenge[data-presentation=entrance] label{
  width:min(100%,320px);gap:8px;font-size:13px;font-weight:600;color:var(--halo-strong)!important;
 }
-.studio-halo .entrance-editorial .owner-totp-challenge[data-presentation=entrance] .owner-auth-code input{
- min-height:58px!important;padding:12px 16px!important;border-radius:12px!important;
- background:var(--halo-control)!important;border:1px solid var(--halo-border)!important;color:var(--halo-strong)!important;
- font:600 24px/1.15 ui-monospace,SFMono-Regular,Consolas,monospace!important;letter-spacing:.55em!important;
- box-shadow:none!important;
+.studio-halo .entrance-editorial .owner-code-boxes{
+ position:relative;display:grid;width:100%;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;min-width:0;cursor:text;
 }
+.studio-halo .entrance-editorial .owner-code-cell{
+ min-width:0;height:58px;display:grid;place-items:center;border-radius:10px;
+ border:1px solid var(--halo-border);background:var(--halo-control);color:var(--halo-strong);
+ font:600 26px/1 ui-monospace,SFMono-Regular,Consolas,monospace;box-sizing:border-box;
+ transition:border-color .12s,background .12s;
+}
+.studio-halo .entrance-editorial .owner-code-cell[data-filled=true]{border-color:var(--halo-primary)}
+.studio-halo .entrance-editorial .owner-code-boxes:focus-within .owner-code-cell[data-current=true]{
+ outline:2px solid var(--halo-primary);outline-offset:2px;background:var(--halo-card);
+}
+.studio-halo .entrance-editorial .owner-totp-challenge[data-presentation=entrance] .owner-code-boxes input{
+ position:absolute!important;inset:0!important;z-index:1;width:100%!important;height:100%!important;
+ min-height:58px!important;opacity:0!important;cursor:text!important;outline:none!important;margin:0!important;
+}
+.studio-halo .entrance-editorial .owner-code-boxes:has(input:disabled){opacity:.65;cursor:wait}
+@media(max-width:360px){.studio-halo .entrance-editorial .owner-code-boxes{gap:6px}.studio-halo .entrance-editorial .owner-code-cell{height:52px}.studio-halo .entrance-editorial .owner-totp-challenge[data-presentation=entrance] .owner-code-boxes input{min-height:52px!important}}
 .studio-halo .entrance-editorial .owner-totp-challenge[data-presentation=entrance] :is(input,select):focus-visible{outline:2px solid var(--halo-primary)!important;outline-offset:3px;box-shadow:none!important}
 .studio-halo .entrance-editorial .owner-totp-challenge[data-presentation=entrance] .owner-auth-actions{gap:10px;flex-wrap:wrap}
 .studio-halo .entrance-editorial .owner-totp-challenge[data-presentation=entrance] .owner-auth-actions>button{
