@@ -103,12 +103,20 @@ test('actual deployment bindings remain gated and can complete a private owner-t
  const env={ANITHIX_LOWCODE_RUNTIME_PROVISIONED:'1',ANITHIX_LOWCODE_RUNTIME_PROJECT:'anithix-runtime-config',ANITHIX_LOWCODE_RUNTIME_SERVICE_ACCOUNT_JSON:JSON.stringify(serviceAccount),NEXT_PUBLIC_FIREBASE_API_KEY:apiKey,ANITHIX_LOWCODE_CLOUD:'1',ANITHIX_LOWCODE_SERVICE_READ:'1',ANITHIX_LOWCODE_ORBIS_BINDING_JSON:JSON.stringify(binding),ANITHIX_LOWCODE_ORBIS_SERVICE_KEY:key.toString('base64url')};
  const request=body=>new Request('https://studio.anithix.com/api/lowcode/v1/review',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+jwt(goodClaims)},body:JSON.stringify(body)});
  for(const changed of [{...env,ANITHIX_LOWCODE_RUNTIME_PROVISIONED:'0'},{...env,ANITHIX_LOWCODE_RUNTIME_PROJECT:'anithix-studio'},{...env,ANITHIX_LOWCODE_CLOUD:'0'}])assert.equal((await bindPrivateReview(changed,fetcher)(request({operation:'state'}))).status,503);
+ const probeEnv={...env,ANITHIX_LOWCODE_CLOUD:'0',ANITHIX_LOWCODE_OWNER_PROBE:'1',ANITHIX_LOWCODE_SERVICE_READ:'0'};
+ const probe=bindPrivateReview(probeEnv,fetcher);
+ assert.equal((await probe(request({operation:'state'}))).status,200);
+ for(const operation of ['save','publish','rollback'])assert.equal((await probe(request({operation}))).status,403);
+ assert.equal((await probe(new Request('https://studio.anithix.com/api/lowcode/v1/review',{method:'POST',body:'{}'}))).status,401);
+ assert.equal(rest.docs().size,0);
+ const both=bindPrivateReview({...probeEnv,ANITHIX_LOWCODE_CLOUD:'1'},fetcher);assert.equal((await both(request({operation:'save'}))).status,403);
  const handler=bindPrivateReview(env,fetcher);
  const state=await handler(request({operation:'state'}));assert.equal(state.status,200);assert.deepEqual(await state.json(),{revision:0,draftVersion:0});
  const save=await handler(request({operation:'save',revision:0,draftVersion:0,definition:definition()}));assert.equal(save.status,200);const value=await save.json();
  const publication=await handler(request({operation:'publish',revision:0,draftVersion:1,hash:value.hash,capabilityHash:value.capabilityHash,confirm:true}));assert.equal(publication.status,200);
  const body=JSON.stringify(binding),nonce=randomBytes(16).toString('hex'),timestamp=String(t),hash=createHash('sha256').update(body).digest('hex'),signature=createHmac('sha256',key).update(timestamp+'.'+nonce+'.'+hash).digest('hex');
  const readRequest=()=>new Request('https://studio.anithix.com/api/lowcode/v1/service/read',{method:'POST',headers:{'Content-Type':'application/json','X-Anithix-Service-Timestamp':timestamp,'X-Anithix-Service-Nonce':nonce,'X-Anithix-Service-Signature':signature},body});
+ assert.equal((await bindServiceRead({...env,ANITHIX_LOWCODE_OWNER_PROBE:'1'},fetcher)(readRequest())).status,503);
  const response=await bindServiceRead(env,fetcher)(readRequest());assert.equal(response.status,200);const result=await response.json();assert.equal(result.hash,value.hash);assert.equal(result.revision,1);assert.equal(result.product,'orbis');
  assert.notEqual((await bindServiceRead(env,fetcher)(readRequest())).status,200); // Separate function instances share durable ledger.
 });

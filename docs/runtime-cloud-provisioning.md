@@ -26,6 +26,7 @@ must not be pointed at the Studio or portfolio projects.
   that exact project/address; the pinned OAuth token URI is required.
 - `ANITHIX_LOWCODE_RUNTIME_PROVISIONED=1`: explicit provisioning gate, **only after**
   the database, deny-all rules, isolated role and credential have been independently verified.
+- `ANITHIX_LOWCODE_OWNER_PROBE=1`: separately permits only authenticated owner state reads before publication. It overrides both cloud writes and service-read activation even if those flags are set. Enable `NEXT_PUBLIC_ANITHIX_LOWCODE_OWNER_PROBE=1` for the read-only check in Orbis Canvas Screens & APIs; no product data or drafts are changed.
 - `ANITHIX_LOWCODE_CLOUD=1`: separately activates POST /api/lowcode/v1/review.
 - `ANITHIX_LOWCODE_CAPABILITY_V2=1`: separately enables persisted v2 definitions;
   v1 otherwise remains the only accepted persisted capability.
