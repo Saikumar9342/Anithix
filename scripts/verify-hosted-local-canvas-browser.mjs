@@ -56,6 +56,7 @@ try{
   const nativeImage=embedded.getByRole('img',{name:'Live synthetic Atom Android emulator'});
   const dimensions=await nativeImage.evaluate(el=>[el.naturalWidth,el.naturalHeight]);
   assert.deepEqual(dimensions,[1080,1920]);
+  await embedded.locator('#geometryPanel summary').click();
   const radius=embedded.getByRole('slider',{name:'Card radius'});await radius.focus();await radius.press('End');
   await embedded.getByRole('button',{name:'Apply to native preview'}).click();
   await embedded.getByText('Applied by actual native renderer. Local QA only.',{exact:true}).waitFor({timeout:20000});
