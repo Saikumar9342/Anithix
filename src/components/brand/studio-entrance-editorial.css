@@ -15,7 +15,7 @@
 .studio-halo.studio-unified:has(.entrance-editorial) .workspace-main{width:100%!important;max-width:none!important;flex:1;padding:0!important}
 .studio-halo.studio-unified .studio-entrance.entrance-editorial{
  --entrance-art:url('/studio/eclipse-sculpture.webp');--entrance-blend:screen;
- display:grid!important;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(24px,4vw,72px);
+ display:grid!important;grid-template-columns:minmax(0,1.17fr) minmax(0,.83fr);gap:clamp(20px,3vw,58px);
  padding:0 clamp(24px,4.5vw,86px) 20px!important;margin:0!important;border-radius:0!important;
  position:relative;isolation:isolate;min-height:calc(100dvh - 66px)!important;align-items:stretch!important;
  align-content:stretch!important;color:var(--halo-fg)!important;background:var(--halo-card)!important;overflow:hidden!important;
@@ -28,27 +28,27 @@
  background:transparent;border:0;border-radius:0;color:var(--halo-strong);
 }
 .entrance-editorial .editorial-image{
- position:absolute;pointer-events:none;inset:0 -5% 19% -6%;
+ position:absolute;pointer-events:none;inset:-4% -12% 14% -16%;
  background-image:var(--entrance-art);background-position:75% center;background-repeat:no-repeat;background-size:cover;
  mix-blend-mode:var(--entrance-blend);
- mask-image:linear-gradient(to right,transparent 0%,#000 10%,#000 78%,transparent 100%),linear-gradient(to bottom,transparent 0%,#000 9%,#000 70%,transparent 100%);
+ mask-image:linear-gradient(to right,transparent 0%,#000 15%,#000 75%,transparent 100%),linear-gradient(to bottom,transparent 0%,#000 12%,#000 65%,transparent 100%);
  mask-composite:intersect;
 }
-.studio-halo[data-studio-appearance=dark] .entrance-editorial .editorial-image{filter:saturate(.68)}
+.studio-halo[data-studio-appearance=dark] .entrance-editorial .editorial-image{filter:grayscale(1) contrast(1.04)}
 .entrance-editorial .editorial-caption{
  position:absolute;z-index:1;bottom:clamp(28px,5vh,68px);left:0;right:24px;color:var(--halo-strong);
 }
 .entrance-editorial .editorial-caption>span{font-size:10px;letter-spacing:.18em;font-weight:650;color:var(--halo-muted)}
-.entrance-editorial .editorial-caption strong{display:block;margin:12px 0 14px;font-size:clamp(34px,3.8vw,64px);line-height:1.03;letter-spacing:-.055em;font-weight:600;color:var(--halo-strong)}
+.entrance-editorial .editorial-caption strong{display:block;margin:12px 0 14px;font-size:clamp(34px,3.1vw,53px);line-height:1.03;letter-spacing:-.055em;font-weight:600;color:var(--halo-strong)}
 .entrance-editorial .editorial-caption p{font-size:15px;line-height:1.5;margin:0;color:var(--halo-muted)}
-.entrance-editorial .editorial-form-area{position:relative;z-index:2;display:grid;place-items:center;min-width:0;padding:36px 12px 72px}
-.entrance-editorial .editorial-form{width:min(100%,410px);min-width:0}
+.entrance-editorial .editorial-form-area{position:relative;z-index:2;display:grid;place-items:center;min-width:0;padding:36px 12px 52px}
+.entrance-editorial .editorial-form{width:min(100%,420px);min-width:0}
 .entrance-editorial .editorial-kicker{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:650;letter-spacing:.16em;color:var(--halo-muted);margin-bottom:22px}
 .entrance-editorial .editorial-dot{width:7px;height:7px;flex:none;border-radius:50%;background:var(--halo-primary)}
 .entrance-editorial .editorial-form h1{font:650 clamp(39px,4vw,57px)/1.06 system-ui,-apple-system,BlinkMacSystemFont,Arial,sans-serif;letter-spacing:-.055em;color:var(--halo-strong)!important;margin:0 0 14px}
 .entrance-editorial .editorial-form h1 span{color:var(--halo-muted)}
 .entrance-editorial .editorial-intro{font-size:15px;line-height:1.75;color:var(--halo-muted)!important;margin:0 0 32px;max-width:340px}
-.studio-halo .entrance-editorial .editorial-signin{width:100%;height:54px;display:flex;align-items:center;justify-content:flex-start;gap:13px;padding:0 18px;border-radius:10px;font-size:14px;font-weight:600;background:var(--halo-primary)!important;color:var(--halo-ink)!important;border:1px solid transparent!important;box-shadow:none!important}
+.studio-halo .entrance-editorial .editorial-signin{width:100%;max-width:380px;height:54px;display:flex;align-items:center;justify-content:flex-start;gap:13px;padding:0 18px;border-radius:10px;font-size:14px;font-weight:600;background:var(--halo-primary)!important;color:var(--halo-ink)!important;border:1px solid transparent!important;box-shadow:none!important}
 .studio-halo .entrance-editorial .editorial-signin svg{width:19px;height:19px;flex:none}
 .studio-halo .entrance-editorial .editorial-signin svg:last-child{margin-left:auto;width:17px;height:17px}
 .studio-halo .entrance-editorial .editorial-signin:not(:disabled):hover{opacity:.87}
@@ -57,15 +57,13 @@
 .entrance-editorial .editorial-auth-status{font-size:12px;line-height:1.5;color:var(--halo-muted)!important;margin:14px 0 0;min-height:18px}
 .entrance-editorial .editorial-security{display:flex;align-items:center;gap:9px;border-top:1px solid var(--halo-divider);margin-top:26px;padding-top:18px;color:var(--halo-muted)!important;font-size:12px;line-height:1.45}
 .entrance-editorial .editorial-security svg{flex:none}
-.entrance-editorial .editorial-footer{position:absolute;bottom:10px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;color:var(--halo-muted);font-size:9px;letter-spacing:.1em;font-weight:500;padding-right:210px}
-@media(max-width:1050px){.entrance-editorial .editorial-footer{padding-right:0;bottom:48px}.entrance-editorial .editorial-form-area{padding-bottom:95px}}
 @media(max-width:900px){
  .studio-halo.studio-unified .studio-entrance.entrance-editorial{grid-template-columns:1fr!important;gap:0;min-height:calc(100dvh - 60px)!important;padding:0 20px 54px!important;align-content:start!important}
  .entrance-editorial .editorial-art{min-height:0;height:clamp(170px,28dvh,300px)}
  .entrance-editorial .editorial-image{inset:-12px -5% 0 -5%;background-size:cover;background-position:74% 54%;mask-image:linear-gradient(to right,transparent 0%,#000 10%,#000 83%,transparent 100%),linear-gradient(to bottom,transparent 0%,#000 6%,#000 58%,transparent 100%)}
  .entrance-editorial .editorial-caption{bottom:4px;left:0;right:0}
  .entrance-editorial .editorial-caption>span,.entrance-editorial .editorial-caption p{display:none}
- .entrance-editorial .editorial-caption strong{font-size:clamp(23px,5vw,28px);line-height:1.02;margin:0;letter-spacing:-.04em}
+ .entrance-editorial .editorial-caption strong{font-size:clamp(19px,4.3vw,23px);line-height:1.18;margin:0;letter-spacing:-.035em}
  .entrance-editorial .editorial-caption strong br{display:none}
  .entrance-editorial .editorial-form-area{padding:24px 0 0;place-items:start center}
  .entrance-editorial .editorial-form{width:min(100%,410px)}
@@ -74,9 +72,34 @@
  .entrance-editorial .editorial-intro{font-size:14px;line-height:1.55;margin-bottom:22px}
  .entrance-editorial .editorial-auth-status{margin-top:11px}
  .entrance-editorial .editorial-security{margin-top:16px;padding-top:12px}
- .entrance-editorial .editorial-footer{position:static;justify-self:center;width:min(100%,410px);padding-top:23px}
  .studio-halo.studio-unified:has(.entrance-editorial) .workspace-theme-switch{width:40px!important;padding:7px!important}
  .studio-halo.studio-unified:has(.entrance-editorial) .workspace-theme-switch>span{display:none!important}
 }
 @media(max-width:360px){.entrance-editorial .editorial-art{height:170px}.entrance-editorial .editorial-form h1{font-size:35px}}
+/* Same entrance, second authentication state. Keep the native single password
+   field, so paste, keyboard navigation and accessibility stay intact. */
+.studio-halo .entrance-editorial .owner-totp-challenge[data-presentation=entrance]{
+ width:100%;padding:0!important;margin:0!important;gap:15px;justify-items:start;
+ background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ color:var(--halo-fg)!important;
+}
+.studio-halo .entrance-editorial .owner-totp-challenge[data-presentation=entrance] label{
+ width:min(100%,320px);gap:8px;font-size:13px;font-weight:600;color:var(--halo-strong)!important;
+}
+.studio-halo .entrance-editorial .owner-totp-challenge[data-presentation=entrance] .owner-auth-code input{
+ min-height:58px!important;padding:12px 16px!important;border-radius:12px!important;
+ background:var(--halo-control)!important;border:1px solid var(--halo-border)!important;color:var(--halo-strong)!important;
+ font:600 24px/1.15 ui-monospace,SFMono-Regular,Consolas,monospace!important;letter-spacing:.55em!important;
+ box-shadow:none!important;
+}
+.studio-halo .entrance-editorial .owner-totp-challenge[data-presentation=entrance] :is(input,select):focus-visible{outline:2px solid var(--halo-primary)!important;outline-offset:3px;box-shadow:none!important}
+.studio-halo .entrance-editorial .owner-totp-challenge[data-presentation=entrance] .owner-auth-actions{gap:10px;flex-wrap:wrap}
+.studio-halo .entrance-editorial .owner-totp-challenge[data-presentation=entrance] .owner-auth-actions>button{
+ min-height:46px!important;width:auto!important;inline-size:fit-content!important;padding:10px 18px!important;border-radius:9px!important;font-size:14px!important;font-weight:600;
+}
+.studio-halo .entrance-editorial .owner-totp-challenge[data-presentation=entrance] .owner-auth-actions>button:first-child{background:var(--halo-primary)!important;border:1px solid transparent!important;color:var(--halo-ink)!important}
+.studio-halo .entrance-editorial .owner-totp-challenge[data-presentation=entrance] .owner-auth-actions>button:first-child:disabled{opacity:.65!important}
+.studio-halo .entrance-editorial .owner-totp-challenge[data-presentation=entrance] .owner-auth-actions>button:last-child{background:transparent!important;color:var(--halo-fg)!important;border:1px solid var(--halo-border)!important}
+.studio-halo .entrance-editorial .owner-totp-challenge[data-presentation=entrance] p[role=alert]{color:var(--halo-fg)!important;font-size:13px;line-height:1.5}
+.entrance-editorial[data-auth-phase=verification] .editorial-intro{margin-bottom:23px}
 @media(prefers-reduced-motion:reduce){.entrance-editorial *{transition:none!important;animation:none!important}}
