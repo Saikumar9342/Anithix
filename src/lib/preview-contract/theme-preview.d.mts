@@ -1,0 +1,10 @@
+import type {DesignProduct} from "../design-contract/design-consumer.mjs";
+export const THEME_CAPABILITY:string;
+export const THEME_CONFIG:string;
+export const THEME_APPLIED:string;
+export function themeCapability(nonce:string):object;
+export function readThemeCapability(event:MessageEvent,frame:Window|null,nonce:string):boolean;
+export function themeConfig(nonce:string,requestId:number,baseRevision:number,design:DesignProduct|null,validate:(v:unknown)=>DesignProduct):object;
+export function readThemeConfig(event:MessageEvent,options:{parent:Window;nonce:string;lastRequest?:number;validate:(v:unknown)=>DesignProduct}):{requestId:number;baseRevision:number;design:DesignProduct|null}|null;
+export function themeApplied(nonce:string,request:{requestId:number;baseRevision:number}):object;
+export function readThemeApplied(event:MessageEvent,frame:Window|null,nonce:string,pending:{requestId:number;baseRevision:number}|null):boolean;

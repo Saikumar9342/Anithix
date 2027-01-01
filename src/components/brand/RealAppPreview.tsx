@@ -6,6 +6,8 @@ import {ArrowUpRight,Link2Off,LockKeyhole,RefreshCw} from 'lucide-react';
 import {useBrand} from './BrandProvider';
 import {ProductIcon} from './ProductVisual';
 import {SignatureLoader} from '@/components/studio-platform/SignatureIcon';
+import {readThemeCapability,themeConfig,readThemeApplied} from '@/lib/preview-contract/theme-preview.mjs';
+import {validateDesignProduct,type DesignProduct} from '@/lib/design-contract/design-consumer.mjs';
 import {readExtendedPositionsCapability,readElementOverridesCapability,type PreviewMode} from '@/lib/preview-contract/orbis-bridge.mjs';
 import {hasExtendedPositionUiOptions,withoutExtendedPositionUiOptions,hasElementOverrides,withoutElementOverrides} from '@/lib/ui-contract/ui-consumer.mjs';
 import {UI_EXTENDED_POSITIONS_READY,UI_ELEMENT_OVERRIDES_READY} from '@/lib/ui-cloud-contract';
@@ -16,7 +18,8 @@ import {layoutConfig,readLayoutApplied,type DashboardLayout} from '@/lib/preview
 import "./real-app-preview.css";
 import {layerSelect,readPageLayers,readLayerSelected,type PageLayerState,type LayerSelection} from "@/lib/preview-contract/page-layers.mjs";
 type LayerPick={page:string;revision:number;id:string|null;offset:number;trigger:number};
-type AppPreviewProps={id:UiProductId;mode:PreviewMode;settings:UiProduct;device:"desktop"|"tablet"|"mobile";onApplied:(applied:boolean)=>void;layout?:DashboardLayout;onLayoutApplied?:(applied:boolean)=>void;onPageLayers?:(value:PageLayerState|null)=>void;layerPick?:LayerPick;onLayerSelected?:(applied:boolean)=>void;onExtendedPositionsReady?:(available:boolean)=>void;onElementOverridesReady?:(available:boolean)=>void;toolsHost?:HTMLDivElement|null};
+type ThemeDraft={design:DesignProduct;baseRevision:number};
+type AppPreviewProps={themeDraft?:ThemeDraft|null;id:UiProductId;mode:PreviewMode;settings:UiProduct;device:"desktop"|"tablet"|"mobile";onApplied:(applied:boolean)=>void;layout?:DashboardLayout;onLayoutApplied?:(applied:boolean)=>void;onPageLayers?:(value:PageLayerState|null)=>void;layerPick?:LayerPick;onLayerSelected?:(applied:boolean)=>void;onExtendedPositionsReady?:(available:boolean)=>void;onElementOverridesReady?:(available:boolean)=>void;toolsHost?:HTMLDivElement|null};
 
 export const ORBIS_EMBED_READY=process.env.NEXT_PUBLIC_ANITHIX_ORBIS_EMBED_READY==='1';
 export const GRAVITON_EMBED_READY=process.env.NEXT_PUBLIC_ANITHIX_GRAVITON_EMBED_READY==='1';
@@ -39,12 +42,16 @@ function Disconnected({id}:{id:UiProductId}){
  const {manifest}=useBrand(),brand=manifest.products[id];
  return <section className="real-disconnected" aria-label="Real application not connected"><div className="real-disconnected-icon"><ProductIcon id={id} brand={brand}/><span><Link2Off size={19}/></span></div><h3>{brand.name}</h3><p>Real app preview not connected</p><p>{DISCONNECTED_REASON[id]}</p><OpenApp id={id}>Open {brand.name}</OpenApp><small>Configuration is read-only until a verified live preview is connected.</small></section>
 }
-function EmbeddedApp({id,mode,settings,device,onApplied,layout,onLayoutApplied,onPageLayers,layerPick,onLayerSelected,onExtendedPositionsReady,onElementOverridesReady,toolsHost}:AppPreviewProps){
+function EmbeddedApp({id,mode,settings,device,onApplied,layout,onLayoutApplied,onPageLayers,layerPick,onLayerSelected,onExtendedPositionsReady,onElementOverridesReady,toolsHost,themeDraft=null}:AppPreviewProps){
  const {manifest}=useBrand(),name=manifest.products[id].name,connection=getPreviewConnection(id)!,origin=connection.origin,design=connection.kind==='desktop-design',website=connection.kind==='website';
  const frame=useRef<HTMLIFrameElement>(null),deviceBox=useRef<HTMLDivElement>(null),[size,setSize]=useState({width:0,height:0}),[desktopSizing,setDesktopSizing]=useState<"live"|"tall"|"fit">("live"),[session,setSession]=useState(0),[nonce,setNonce]=useState<string|null>(null),[status,setStatus]=useState<Status>('connecting'),[extendedSupported,setExtendedSupported]=useState(false),[elementsSupported,setElementsSupported]=useState(false);
  const transport=useRef(false),pending=useRef<number|null>(null),sequence=useRef(0),nonceRef=useRef<string|null>(null),timer=useRef<ReturnType<typeof setTimeout>|null>(null),lastSent=useRef(''),latest=useRef({mode,settings}),notify=useRef(onApplied);
  const extendedNegotiated=useRef(false),elementNegotiated=useRef(false),baseApplied=useRef(false),extendedNotify=useRef(onExtendedPositionsReady),elementNotify=useRef(onElementOverridesReady);
  const key=useMemo(()=>JSON.stringify({mode,config:mode==='draft'?settings:null}),[mode,settings]);
+ const [themeSupported,setThemeSupported]=useState(false),[themeStatus,setThemeStatus]=useState<'idle'|'awaiting'|'applied'|'unavailable'>('idle');
+ const themeNegotiated=useRef(false),themeSequence=useRef(0),themeSent=useRef(''),themePending=useRef<{requestId:number;baseRevision:number}|null>(null),themeTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+ const themeKey=useMemo(()=>JSON.stringify(themeDraft),[themeDraft]);
+ const clearThemeTimer=()=>{if(themeTimer.current)clearTimeout(themeTimer.current);themeTimer.current=null};
  const layoutRequest=useRef(0),layoutPending=useRef<number|null>(null),layoutSent=useRef(''),layoutTimer=useRef<ReturnType<typeof setTimeout>|null>(null),layoutLatest=useRef({layout,onLayoutApplied});
  const layerPage=useRef<PageLayerState|null>(null),layerPending=useRef<LayerSelection|null>(null),layerSequence=useRef(0),layerLatest=useRef({onPageLayers,onLayerSelected});
  const layoutKey=useMemo(()=>JSON.stringify(layout??null),[layout]);
@@ -62,8 +69,14 @@ function EmbeddedApp({id,mode,settings,device,onApplied,layout,onLayoutApplied,o
  useEffect(()=>{
   // eslint-disable-next-line react-hooks/set-state-in-effect -- Fail closed when secure handshake randomness is unavailable.
   let n:string;try{n=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')}catch{setStatus('timeout');notify.current(false);return}
-  transport.current=false;pending.current=null;sequence.current=0;nonceRef.current=n;lastSent.current='';extendedNegotiated.current=false;elementNegotiated.current=false;baseApplied.current=false;extendedNotify.current?.(false);elementNotify.current?.(false);setExtendedSupported(false);setElementsSupported(false);notify.current(false);layoutRequest.current=0;layoutPending.current=null;layoutSent.current='';layoutLatest.current.onLayoutApplied?.(false);clearLayout();setStatus('connecting');layerPage.current=null;layerPending.current=null;layerSequence.current=0;layerLatest.current.onPageLayers?.(null);layerLatest.current.onLayerSelected?.(false);wait();
+  transport.current=false;pending.current=null;sequence.current=0;nonceRef.current=n;themeNegotiated.current=false;themeSequence.current=0;themeSent.current='';themePending.current=null;clearThemeTimer();setThemeSupported(false);setThemeStatus('idle');lastSent.current='';extendedNegotiated.current=false;elementNegotiated.current=false;baseApplied.current=false;extendedNotify.current?.(false);elementNotify.current?.(false);setExtendedSupported(false);setElementsSupported(false);notify.current(false);layoutRequest.current=0;layoutPending.current=null;layoutSent.current='';layoutLatest.current.onLayoutApplied?.(false);clearLayout();setStatus('connecting');layerPage.current=null;layerPending.current=null;layerSequence.current=0;layerLatest.current.onPageLayers?.(null);layerLatest.current.onLayerSelected?.(false);wait();
   function receive(event:MessageEvent){
+   if(id==='orbis'&&baseApplied.current&&readThemeCapability(event,frame.current?.contentWindow||null,n)){
+    if(!themeNegotiated.current){themeNegotiated.current=true;setThemeSupported(true)}return;
+   }
+   if(id==='orbis'&&readThemeApplied(event,frame.current?.contentWindow||null,n,themePending.current)){
+    themePending.current=null;clearThemeTimer();setThemeStatus('applied');return;
+   }
    if(id==='orbis'&&baseApplied.current&&readExtendedPositionsCapability(event,frame.current?.contentWindow||null,n)){
     if(!extendedNegotiated.current){extendedNegotiated.current=true;setExtendedSupported(true);extendedNotify.current?.(true);if(wireInput().key!==lastSent.current)sendLatest()}
     return;
@@ -79,12 +92,21 @@ function EmbeddedApp({id,mode,settings,device,onApplied,layout,onLayoutApplied,o
    if(id==='orbis'&&transport.current&&layoutPending.current!==null&&readLayoutApplied(event,frame.current?.contentWindow||null,n,layoutPending.current)){
     layoutPending.current=null;clearLayout();if(JSON.stringify(layoutLatest.current.layout??null)===layoutSent.current)layoutLatest.current.onLayoutApplied?.(true);return;
    }
-   const kind=readAppPreviewEvent(id,event,frame.current?.contentWindow||null,n,pending.current);if(kind==='disconnected'){transport.current=false;pending.current=null;lastSent.current='';extendedNegotiated.current=false;elementNegotiated.current=false;baseApplied.current=false;extendedNotify.current?.(false);elementNotify.current?.(false);setExtendedSupported(false);setElementsSupported(false);clearTimer();clearLayout();layoutPending.current=null;layoutSent.current='';layoutLatest.current.onLayoutApplied?.(false);setStatus('timeout');notify.current(false);layerPage.current=null;layerPending.current=null;layerLatest.current.onPageLayers?.(null);layerLatest.current.onLayerSelected?.(false);return}if(kind==='ready'&&!transport.current){transport.current=true;sendLatest()}else if(kind==='applied'){pending.current=null;clearTimer();const currentKey=wireInput().key;if(currentKey===lastSent.current){baseApplied.current=true;setStatus('applied');notify.current(exactDraftCovered())}else sendLatest()}}
+   const kind=readAppPreviewEvent(id,event,frame.current?.contentWindow||null,n,pending.current);if(kind==='disconnected'){themeNegotiated.current=false;themePending.current=null;themeSent.current='';clearThemeTimer();setThemeSupported(false);setThemeStatus('unavailable');transport.current=false;pending.current=null;lastSent.current='';extendedNegotiated.current=false;elementNegotiated.current=false;baseApplied.current=false;extendedNotify.current?.(false);elementNotify.current?.(false);setExtendedSupported(false);setElementsSupported(false);clearTimer();clearLayout();layoutPending.current=null;layoutSent.current='';layoutLatest.current.onLayoutApplied?.(false);setStatus('timeout');notify.current(false);layerPage.current=null;layerPending.current=null;layerLatest.current.onPageLayers?.(null);layerLatest.current.onLayerSelected?.(false);return}if(kind==='ready'&&!transport.current){transport.current=true;sendLatest()}else if(kind==='applied'){pending.current=null;clearTimer();const currentKey=wireInput().key;if(currentKey===lastSent.current){baseApplied.current=true;setStatus('applied');notify.current(exactDraftCovered())}else sendLatest()}}
   window.addEventListener('message',receive);setNonce(n);
-  return()=>{window.removeEventListener('message',receive);clearTimer();clearLayout();transport.current=false;pending.current=null;layoutPending.current=null;nonceRef.current=null;extendedNegotiated.current=false;elementNegotiated.current=false;baseApplied.current=false;extendedNotify.current?.(false);elementNotify.current?.(false);notify.current(false);layoutLatest.current.onLayoutApplied?.(false);layerLatest.current.onPageLayers?.(null);layerLatest.current.onLayerSelected?.(false)};
+  return()=>{window.removeEventListener('message',receive);clearTimer();clearLayout();clearThemeTimer();themeNegotiated.current=false;themePending.current=null;themeSent.current='';transport.current=false;pending.current=null;layoutPending.current=null;nonceRef.current=null;extendedNegotiated.current=false;elementNegotiated.current=false;baseApplied.current=false;extendedNotify.current?.(false);elementNotify.current?.(false);notify.current(false);layoutLatest.current.onLayoutApplied?.(false);layerLatest.current.onPageLayers?.(null);layerLatest.current.onLayerSelected?.(false)};
   // A fresh session is exclusively created by explicit Retry; device resizing does not reload the app.
   // eslint-disable-next-line react-hooks/exhaustive-deps
  },[session]);
+ useEffect(()=>{
+  const n=nonceRef.current,w=frame.current?.contentWindow;
+  if(id!=='orbis'||!themeSupported||!n||!w||!themeNegotiated.current||!baseApplied.current)return;
+  if(themeSent.current===themeKey)return;
+  // No initial clear is required. A later clear restores the consuming app's published palette.
+  if(!themeSent.current&&themeDraft===null){themeSent.current=themeKey;return}
+  try{const requestId=++themeSequence.current,baseRevision=themeDraft?.baseRevision??0;const message=themeConfig(n,requestId,baseRevision,themeDraft?.design??null,validateDesignProduct);themeSent.current=themeKey;themePending.current={requestId,baseRevision};clearThemeTimer();queueMicrotask(()=>{if(themePending.current?.requestId===requestId)setThemeStatus('awaiting')});themeTimer.current=setTimeout(()=>{themePending.current=null;setThemeStatus('unavailable')},WAIT_MS);w.postMessage(message,origin)}catch{queueMicrotask(()=>setThemeStatus('unavailable'))}
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- send only when validated profile or connection changes
+ },[themeKey,themeSupported,status,session]);
  useEffect(()=>{if(!transport.current)return;if(lastSent.current===wireInput().key&&pending.current===null){if(!exactDraftCovered())notify.current(false);return}sendLatest()
   // eslint-disable-next-line react-hooks/exhaustive-deps
  },[key]);
@@ -107,11 +129,12 @@ function EmbeddedApp({id,mode,settings,device,onApplied,layout,onLayoutApplied,o
  const detail=design?'Native activity and account data are unavailable.':website?'Public website only; portfolio editor is not connected.':privacy;
  const toolbar=<div className="real-preview-toolbar real-preview-compact-tools"><span className={'real-preview-status '+status} role="status" title={label}><span className="real-status-dot"/><span className="real-status-short" aria-hidden="true">{status==='applied'?(elementsIncomplete?'Elements pending':positionsIncomplete?'Positions pending':'Confirmed'):status==='timeout'?'Not connected':'Connecting'}</span><span className="real-a11y">{label}</span></span>{device==="desktop"&&<div className="real-preview-zoom" role="group" aria-label="Desktop preview sizing"><Button type="button" variant="ghost" size="studio" aria-pressed={desktopSizing==="live"} title="Use the full available canvas at actual size" onClick={()=>setDesktopSizing("live")}>Live size</Button><Button type="button" variant="ghost" size="studio" aria-pressed={desktopSizing==="tall"} title="Inspect a full-height 900 pixel application viewport without scaling" onClick={()=>setDesktopSizing("tall")}>Full height</Button><Button type="button" variant="ghost" size="studio" aria-pressed={desktopSizing==="fit"} title="Fit a fixed 1280 pixel desktop viewport" onClick={()=>setDesktopSizing("fit")}>Fit 1280</Button></div>}<details className="real-preview-inspect"><summary className="real-preview-scale" aria-label="Preview details" title={dimensions}><LockKeyhole size={13}/>{Math.round(scale*100)}%</summary><div className="real-preview-detail-card"><strong>{dimensions}</strong><p>{detail}</p></div></details><OpenApp id={id} compact label={'Open '+name}>Open {name}</OpenApp>{status==='timeout'&&<Button variant="outline" size="studio" className="brand-secondary real-retry" title={label} onClick={()=>{setNonce(null);setSession(v=>v+1)}}><RefreshCw size={15}/> Retry</Button>}</div>;
  return <div className="real-preview" data-preview-sizing={device==="desktop"?desktopSizing:"device"} data-tools-docked={!!toolsHost}>{toolsHost?createPortal(toolbar,toolsHost):toolbar}
+  {id==="orbis"&&themeDraft&&<span role="status" className="real-preview-scale">{themeStatus==="applied"?"Theme draft applied (not published)":themeStatus==="unavailable"?"Theme draft not confirmed":themeSupported?"Applying theme draft…":"Waiting for theme preview capability"}</span>}
   <div ref={deviceBox} className={'real-device real-device-'+device} data-live-size={live} style={{'--real-viewport-width':virtualWidth+'px','--real-viewport-height':virtualHeight+'px','--real-scale':scale,'--real-scaled-height':virtualHeight*scale+'px'} as CSSProperties}>{nonce?<iframe key={nonce} ref={frame} src={appPreviewUrl(id,nonce)} title={"Actual "+name+(design?" desktop renderer preview":website?" website preview":" application preview")} sandbox="allow-scripts allow-same-origin" referrerPolicy="no-referrer" allow="camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'"/>:<div className="real-connection-empty"><SignatureLoader id={id} reduced={manifest.products[id].theme.motion==='off'} label={'Connecting to '+name}/></div>}</div>
  </div>
 }
-export function RealAppPreview({id,mode,settings,device,onApplied,layout,onLayoutApplied,onPageLayers,layerPick,onLayerSelected,onExtendedPositionsReady,onElementOverridesReady,toolsHost}:AppPreviewProps){
+export function RealAppPreview({id,mode,settings,device,onApplied,layout,onLayoutApplied,onPageLayers,layerPick,onLayerSelected,onExtendedPositionsReady,onElementOverridesReady,toolsHost,themeDraft=null}:AppPreviewProps){
  useEffect(()=>{onApplied(false);onExtendedPositionsReady?.(false);onElementOverridesReady?.(false)},[id,onApplied,onExtendedPositionsReady,onElementOverridesReady]);
- if(isRealEmbedEnabled(id))return <EmbeddedApp key={id} id={id} mode={isNativeDesign(id)?'draft':mode} settings={settings} device={isMobileDesign(id)?'mobile':device} onApplied={onApplied} layout={layout} onLayoutApplied={onLayoutApplied} onPageLayers={onPageLayers} layerPick={layerPick} onLayerSelected={onLayerSelected} onExtendedPositionsReady={onExtendedPositionsReady} onElementOverridesReady={onElementOverridesReady} toolsHost={toolsHost}/>;
+ if(isRealEmbedEnabled(id))return <EmbeddedApp key={id} id={id} mode={isNativeDesign(id)?'draft':mode} settings={settings} device={isMobileDesign(id)?'mobile':device} onApplied={onApplied} layout={layout} onLayoutApplied={onLayoutApplied} onPageLayers={onPageLayers} layerPick={layerPick} onLayerSelected={onLayerSelected} onExtendedPositionsReady={onExtendedPositionsReady} onElementOverridesReady={onElementOverridesReady} toolsHost={toolsHost} themeDraft={themeDraft}/>;
  return <Disconnected id={id}/>;
 }
