@@ -7,11 +7,11 @@ const jersey = localFont({src:"./fonts/Jersey15-Regular.woff2",variable:"--font-
 
 export const metadata: Metadata = {
   title: {
-    default: "ANITHIX — Building Intelligent Products For The Future",
+    default: "ANITHIX — Personal product brand by Sai Kumar",
     template: "%s | ANITHIX",
   },
   description:
-    "Anithix builds AI-powered software, automation platforms, and developer tools designed for the next generation of creators and businesses.",
+    "Anithix is the personal product brand of Sai Kumar Pasumarthi, an independent developer building creative, AI-enabled and digital tools.",
   keywords: ["Anithix", "AI software", "Graviton", "Atom", "Orbis", "intelligent products"],
   authors: [{ name: "Anithix", url: "https://anithix.com" }],
   creator: "Anithix",
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: "https://anithix.com",
-    title: "ANITHIX — Building Intelligent Products For The Future",
+    title: "ANITHIX — Personal product brand by Sai Kumar",
     description: "Explore the Anithix ecosystem — AI-powered software and developer tools.",
     siteName: "ANITHIX",
   },
