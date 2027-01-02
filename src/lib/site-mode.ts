@@ -32,3 +32,10 @@ export function siteRedirect(mode:SiteMode,pathname:string,method='GET',search='
  }
  return null;
 }
+
+/** Public-only, exact GET/HEAD flagship home; protect the release assets in other modes. */
+export function publicExperienceRoute(mode:SiteMode,pathname:string,method='GET'):'rewrite'|'deny'|null{
+ const read=method==='GET'||method==='HEAD';
+ if(pathname==='/experience'||pathname.startsWith('/experience/'))return mode==='public'&&read?null:'deny';
+ return mode==='public'&&read&&pathname==='/'?'rewrite':null;
+}
